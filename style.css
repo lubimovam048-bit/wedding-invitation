@@ -122,11 +122,11 @@ body {
 /* ---------- Content ---------- */
 .content {
   position: relative; z-index: 1;
-  --menu-o: 0;
-  max-width: 640px; margin: 0 auto;
-  padding: 0 16px 80px;
-  display: flex; flex-direction: column; gap: 20px;
+  /* приглашение «наезжает» на конец hero: к концу полёта карточка уже стоит по центру */
+  margin-top: -112vh; margin-top: -112svh;
+  pointer-events: none;
 }
+.content > * { pointer-events: auto; }
 .menu {
   position: sticky; top: 12px; z-index: 5;
   display: flex; gap: 2px; justify-content: safe center;
@@ -262,60 +262,81 @@ html.is-intro, html.is-intro body { overflow: hidden; }
   .intro__word.is-in { animation-duration: 0.01s; opacity: 1; }
 }
 
-/* ---------- Приглашение-открытка ---------- */
-.letter {
-  position: relative;
-  perspective: 1800px;
-  margin-top: 6vh;
-  transform: translateX(var(--letter-x, 0)) rotate(var(--letter-rot, 0deg));
-  transform-origin: 50% 0;
-  will-change: transform, mask-image;
+
+/* ---------- Карточка в полёте (3D) ---------- */
+.card3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+/* ---------- Приглашение: карточка 10:15 со слайдами ---------- */
+.invite { position: relative; height: calc(var(--slides, 7) * 100vh); pointer-events: none; }
+.invite__stage {
+  position: sticky; top: 0; height: 100vh; height: 100svh;
+  display: grid; place-items: center;
 }
-.letter__body {
-  position: relative;
+.invite__card {
+  --w: min(86vw, calc(78svh / 1.5), 460px);
+  width: var(--w); aspect-ratio: 10 / 15;
+  position: relative; container-type: inline-size;
+  border-radius: 4px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
     #fbf6ee;
-  border-radius: 6px;
-  box-shadow: 0 30px 80px rgba(70, 45, 20, 0.28), 0 2px 6px rgba(70, 45, 20, 0.12);
-  padding: 10px 0 30px;
+  box-shadow: 0 30px 80px rgba(60, 38, 15, 0.35), 0 3px 8px rgba(60, 38, 15, 0.18);
+  opacity: var(--invite-o, 0);
+  pointer-events: var(--invite-pe, none);
+  text-align: center; color: var(--ink);
+  overflow: hidden;
 }
-.letter__body::before {
-  content: ""; position: absolute; inset: 12px; pointer-events: none;
-  border: 1px solid rgba(180, 138, 90, 0.35); border-radius: 3px;
-}
-/* секции внутри открытки — без собственных «стеклянных» плашек */
-.letter .card {
-  background: none; border: 0; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-  border-radius: 0; padding: 40px 34px;
-}
-.letter .card + .card { border-top: 1px solid rgba(180, 138, 90, 0.22); margin: 0 34px; padding-left: 0; padding-right: 0; }
-
-/* обложка: сложенная открытка, раскрывается вверх по сгибу */
-.letter__cover {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 3;
-  height: min(78vh, 620px);
-  transform-origin: 50% 0;
-  transform: rotateX(var(--cover-rot, 0deg));
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background:
-    radial-gradient(120% 80% at 50% 0%, #fffaf2 0%, #f6ecdd 100%);
-  border-radius: 6px;
-  box-shadow: 0 30px 80px rgba(70, 45, 20, 0.28), 0 2px 6px rgba(70, 45, 20, 0.12);
-  display: grid; padding: 14px;
-}
-.letter__frame {
+.invite__frame {
+  position: absolute; inset: 4.5cqw; pointer-events: none;
   border: 1px solid rgba(180, 138, 90, 0.5);
-  outline: 1px solid rgba(180, 138, 90, 0.25); outline-offset: -7px;
-  border-radius: 3px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  text-align: center;
+  outline: 1px solid rgba(180, 138, 90, 0.22); outline-offset: -2cqw;
+  border-radius: 2px;
 }
-.letter__mono { font: italic 400 clamp(64px, 16vw, 110px)/1 var(--serif); color: #4a3f33; }
-.letter__mono span { font-style: normal; color: var(--gold); font-size: 0.6em; }
-.letter__date { font: 500 22px var(--serif); letter-spacing: 0.15em; color: var(--ink-soft); }
-.letter__hint { margin-top: 26px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.slide {
+  position: absolute; inset: 9cqw 10cqw 12cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2.6cqw;
+  font-size: 4cqw; line-height: 1.5; font-weight: 300;
+  opacity: 0; transform: translateY(6cqw);
+  pointer-events: none;
+}
+.slide.is-active { pointer-events: auto; }
+.slide .eyebrow { font-size: 2.9cqw; letter-spacing: 0.35em; }
+.slide h2 { font: 500 9.5cqw/1.1 var(--serif); margin: 0 0 1cqw; }
+.slide .note { font-size: 3.4cqw; }
+.slide--cover { gap: 4cqw; }
+.cover__names { font: italic 400 15cqw/0.95 var(--serif); color: #4a3f33; display: flex; flex-direction: column; align-items: center; }
+.cover__names span { font-style: normal; color: var(--gold); font-size: 0.55em; line-height: 1.3; }
+.cover__date { font: 500 6.5cqw var(--serif); letter-spacing: 0.12em; color: #4a3f33; }
+.cover__place { font-size: 3.4cqw; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* меню появляется, когда открытка раскрыта */
-.menu { opacity: var(--menu-o, 0); pointer-events: var(--menu-pe, none); transition: opacity .3s; }
+.slide .countdown { gap: 7cqw; margin-top: 3cqw; }
+.slide .countdown b { font-size: 11cqw; }
+.slide .countdown span { font-size: 2.6cqw; }
+.slide .btn { margin-top: 3cqw; font-size: 2.8cqw; padding: 3.6cqw 6cqw; }
+.slide .timeline { width: 100%; margin: 0; }
+.slide .timeline li { grid-template-columns: 15cqw 1fr; gap: 3cqw; padding: 2.1cqw 0; }
+.slide .timeline time { font-size: 5.2cqw; }
+.slide .timeline b, .slide .menu-list b { font-size: 3.8cqw; }
+.slide .timeline span, .slide .menu-list span { font-size: 3.1cqw; }
+.slide .menu-list { width: 100%; }
+.slide .menu-list li { padding: 3cqw 0; }
+.slide .palette { margin: 2cqw 0; gap: 2.4cqw; }
+.slide .palette i { width: 9cqw; height: 9cqw; }
+.slide .rsvp { width: 100%; gap: 2.6cqw; margin-top: 1cqw; }
+.slide .rsvp input[name], .slide .rsvp textarea { font-size: 3.8cqw; padding: 3cqw 4cqw; border-radius: 3cqw; }
+.slide .choice span { font-size: 3.6cqw; padding: 2.8cqw; border-radius: 3cqw; }
+.slide .thanks { font-size: 6cqw; }
+
+.invite__dots {
+  position: absolute; left: 0; right: 0; bottom: 6.5cqw;
+  display: flex; justify-content: center; gap: 2cqw;
+}
+.invite__dots i { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: rgba(180, 138, 90, 0.3); transition: background .3s, transform .3s; }
+.invite__dots i.on { background: var(--gold); transform: scale(1.3); }
+
+.invite .menu {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  opacity: var(--invite-o, 0); pointer-events: var(--invite-pe, none);
+}
