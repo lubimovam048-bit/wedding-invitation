@@ -29,11 +29,11 @@ body {
   position: absolute; inset: 0;
   background: url("assets/bg-landscape.jpg?v=10") center / cover no-repeat;
   transform: scale(var(--bg-scale));
-  transform-origin: 50% 52%;
+  transform-origin: 49.8% 49%;
   will-change: transform;
 }
 @media (orientation: portrait) {
-  .scene__bg { background-image: url("assets/bg-portrait.jpg?v=10"); transform-origin: 48% 50%; }
+  .scene__bg { background-image: url("assets/bg-portrait.jpg?v=10"); transform-origin: 47.9% 47.2%; }
 }
 .scene__canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
