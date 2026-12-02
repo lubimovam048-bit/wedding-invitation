@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=19",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=20",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -291,10 +291,8 @@ const cardRenderer = new THREE.WebGLRenderer({ canvas: cardCanvas, alpha: true, 
 cardRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 cardRenderer.outputColorSpace = THREE.SRGBColorSpace;
 const cardScene = new THREE.Scene();
-cardScene.add(new THREE.HemisphereLight(0xfff1de, 0xb9a27c, 1.4));
-const cardSun = new THREE.DirectionalLight(0xffd39a, 1.6);
-cardSun.position.set(-3, 3, -6);
-cardScene.add(cardSun);
+// тот же свет, что и в основной сцене, — чтобы при переходе карточки между слоями ничего не прыгало
+scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()));
 
 const CARD_W = 0.15, CARD_H = CARD_W * 1.5;
 const cardTex = new THREE.CanvasTexture(drawCardTexture());
@@ -303,16 +301,17 @@ cardTex.anisotropy = 8;
 const cardMat = new THREE.MeshStandardMaterial({
   map: cardTex, roughness: 0.9, side: THREE.DoubleSide, transparent: true,
   emissive: 0xffffff, emissiveMap: cardTex, emissiveIntensity: 0,
+  toneMapped: false, fog: false,
 });
 const cardGeo = new THREE.PlaneGeometry(CARD_W, CARD_H).translate(0, -CARD_H / 2, 0); // ось — верхний край
 const card = new THREE.Mesh(cardGeo, cardMat);
-cardScene.add(card);
+scene.add(card); // пока карточка в букете — она в основной сцене, и цветы её частично закрывают
 document.fonts.ready.then(() => { drawCardTexture(cardTex.image); cardTex.needsUpdate = true; });
 
 // где карточка сидит в букете (локально относительно букета): торчит из цветов сверху, чуть наклонена
 const inBouquet = new THREE.Matrix4().compose(
-  new THREE.Vector3(0.03, 0.29, 0.05),
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.25, 0.25, -0.18)),
+  new THREE.Vector3(0.01, 0.3, 0.07),
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.4, 0.2, -0.12)),
   new THREE.Vector3(1, 1, 1)
 );
 const mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3();
@@ -339,6 +338,10 @@ function updateCard(time) {
   const c = smooth(range(p, 0.5, 0.9));
   const s = range(p, 0.82, 0.97);
 
+  // оторвалась от букета — переносим в свой слой (он не размывается вместе с букетом)
+  const target = c > 0.001 ? cardScene : scene;
+  if (card.parent !== target) target.add(card);
+
   card.position.lerpVectors(pA, pB, c);
   card.quaternion.slerpQuaternions(qA, qB, c);
   card.scale.setScalar(lerp(1, scaleB, c * c));
@@ -356,7 +359,6 @@ function updateCard(time) {
   cardMat.opacity = 1 - swap;
   card.visible = swap < 1;
   root.style.setProperty("--invite-o", swap.toFixed(3));
-  root.style.setProperty("--invite-pe", swap > 0.9 ? "auto" : "none");
 
   if (cardRenderer.domElement.width !== Math.floor(innerWidth * cardRenderer.getPixelRatio()))
     cardRenderer.setSize(innerWidth, innerHeight, false);
@@ -387,43 +389,6 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   spaced("УСАДЬБА «ЛУГОВАЯ»", 1110, `400 34px ${sans}`, "#6e665a", 8);
   return cv;
 }
-
-/* ---------- слайды внутри карточки ---------- */
-const invite = document.querySelector(".invite");
-const slides = [...document.querySelectorAll(".invite__card .slide")];
-invite.style.setProperty("--slides", slides.length + 1);
-const dots = document.querySelector(".invite__dots");
-slides.forEach(() => dots.appendChild(document.createElement("i")));
-function slidePos() {
-  const start = invite.offsetTop + document.querySelector(".content").offsetTop;
-  const len = invite.offsetHeight - innerHeight;
-  return { start, len };
-}
-function updateSlides() {
-  const { start, len } = slidePos();
-  const q = clamp((scrollY - start) / len) * slides.length;   // 0..N
-  const qi = Math.min(slides.length - 1, Math.floor(q));
-  const f = q - Math.floor(q);
-  // каждый слайд почти всё время стоит, смена — в короткий момент на границе
-  const k = smooth(range(f, 0.72, 1));
-  slides.forEach((el, i) => {
-    let o = 0, y = 6;
-    if (i === qi) { o = q >= slides.length ? 1 : 1 - k; y = q >= slides.length ? 0 : -6 * k; }
-    else if (i === qi + 1) { o = k; y = 6 * (1 - k); }
-    el.style.opacity = o.toFixed(3);
-    el.style.transform = `translateY(${y.toFixed(2)}cqw)`;
-    el.classList.toggle("is-active", o > 0.6);
-  });
-  const active = k > 0.5 ? Math.min(qi + 1, slides.length - 1) : qi;
-  [...dots.children].forEach((d, i) => d.classList.toggle("on", i === active));
-}
-document.querySelectorAll(".invite .menu a").forEach((a) =>
-  a.addEventListener("click", (e) => {
-    e.preventDefault();
-    const { start, len } = slidePos();
-    scrollTo({ top: start + (len / slides.length) * (+a.dataset.slide + 0.3), behavior: "smooth" });
-  })
-);
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
@@ -485,7 +450,6 @@ function frame() {
 
 
   updateCard(time);
-  updateSlides();
 
   // — лепестки —
   petals.children.forEach((m) => {

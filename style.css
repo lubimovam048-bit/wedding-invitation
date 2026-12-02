@@ -266,77 +266,43 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 /* ---------- Карточка в полёте (3D) ---------- */
 .card3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-/* ---------- Приглашение: карточка 10:15 со слайдами ---------- */
-.invite { position: relative; height: calc(var(--slides, 7) * 100vh); pointer-events: none; }
+/* ---------- Приглашение 10:15 ---------- */
+/* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
+.invite { position: relative; height: 140vh; height: 140svh; pointer-events: none; }
 .invite__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
 }
 .invite__card {
-  --w: min(86vw, calc(78svh / 1.5), 460px);
+  --w: min(84vw, calc(76svh / 1.5), 440px);
   width: var(--w); aspect-ratio: 10 / 15;
   position: relative; container-type: inline-size;
-  border-radius: 4px;
+  border-radius: 3px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
     #fbf6ee;
   box-shadow: 0 30px 80px rgba(60, 38, 15, 0.35), 0 3px 8px rgba(60, 38, 15, 0.18);
   opacity: var(--invite-o, 0);
-  pointer-events: var(--invite-pe, none);
   text-align: center; color: var(--ink);
-  overflow: hidden;
 }
 .invite__frame {
-  position: absolute; inset: 4.5cqw; pointer-events: none;
-  border: 1px solid rgba(180, 138, 90, 0.5);
-  outline: 1px solid rgba(180, 138, 90, 0.22); outline-offset: -2cqw;
-  border-radius: 2px;
+  position: absolute; inset: 4.5%; pointer-events: none;
+  border: 1px solid rgba(180, 138, 90, 0.55);
+  outline: 1px solid rgba(180, 138, 90, 0.25); outline-offset: -2cqw;
 }
-.slide {
-  position: absolute; inset: 9cqw 10cqw 12cqw;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2.6cqw;
-  font-size: 4cqw; line-height: 1.5; font-weight: 300;
-  opacity: 0; transform: translateY(6cqw);
-  pointer-events: none;
+.invite__cover {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6cqw;
 }
-.slide.is-active { pointer-events: auto; }
-.slide .eyebrow { font-size: 2.9cqw; letter-spacing: 0.35em; }
-.slide h2 { font: 500 9.5cqw/1.1 var(--serif); margin: 0 0 1cqw; }
-.slide .note { font-size: 3.4cqw; }
-.slide--cover { gap: 4cqw; }
+.invite__cover .eyebrow { font-size: 2.9cqw; letter-spacing: 0.35em; }
 .cover__names { font: italic 400 15cqw/0.95 var(--serif); color: #4a3f33; display: flex; flex-direction: column; align-items: center; }
-.cover__names span { font-style: normal; color: var(--gold); font-size: 0.55em; line-height: 1.3; }
+.cover__names span { font-style: normal; color: var(--gold); font-size: 0.55em; line-height: 1.4; }
 .cover__date { font: 500 6.5cqw var(--serif); letter-spacing: 0.12em; color: #4a3f33; }
 .cover__place { font-size: 3.4cqw; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-soft); }
 
-.slide .countdown { gap: 7cqw; margin-top: 3cqw; }
-.slide .countdown b { font-size: 11cqw; }
-.slide .countdown span { font-size: 2.6cqw; }
-.slide .btn { margin-top: 3cqw; font-size: 2.8cqw; padding: 3.6cqw 6cqw; }
-.slide .timeline { width: 100%; margin: 0; }
-.slide .timeline li { grid-template-columns: 15cqw 1fr; gap: 3cqw; padding: 2.1cqw 0; }
-.slide .timeline time { font-size: 5.2cqw; }
-.slide .timeline b, .slide .menu-list b { font-size: 3.8cqw; }
-.slide .timeline span, .slide .menu-list span { font-size: 3.1cqw; }
-.slide .menu-list { width: 100%; }
-.slide .menu-list li { padding: 3cqw 0; }
-.slide .palette { margin: 2cqw 0; gap: 2.4cqw; }
-.slide .palette i { width: 9cqw; height: 9cqw; }
-.slide .rsvp { width: 100%; gap: 2.6cqw; margin-top: 1cqw; }
-.slide .rsvp input[name], .slide .rsvp textarea { font-size: 3.8cqw; padding: 3cqw 4cqw; border-radius: 3cqw; }
-.slide .choice span { font-size: 3.6cqw; padding: 2.8cqw; border-radius: 3cqw; }
-.slide .thanks { font-size: 6cqw; }
-
-.invite__dots {
-  position: absolute; left: 0; right: 0; bottom: 6.5cqw;
-  display: flex; justify-content: center; gap: 2cqw;
-}
-.invite__dots i { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: rgba(180, 138, 90, 0.3); transition: background .3s, transform .3s; }
-.invite__dots i.on { background: var(--gold); transform: scale(1.3); }
-
-.invite .menu {
-  position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
-  max-width: calc(100vw - 24px);
-  opacity: var(--invite-o, 0); pointer-events: var(--invite-pe, none);
+/* разделы после приглашения — обычный скролл */
+.sections {
+  max-width: 640px; margin: 0 auto;
+  padding: 0 16px 60px;
+  display: flex; flex-direction: column; gap: 20px;
 }
