@@ -16,11 +16,11 @@ export const VEIL = {
   gravity: 0.35,
   wind: 1.6,           // сила ровного ветра
   gustFromScroll: 3.5, // насколько скролл раздувает фату
-  opacity: 0.5,        // максимальная непрозрачность
+  opacity: 0.92,       // непрозрачность в момент взмаха
   iterations: 6,
 };
 
-export function createVeil({ canvas, getVisibility }) {
+export function createVeil({ canvas, getProgress }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -41,6 +41,8 @@ export function createVeil({ canvas, getVisibility }) {
   const acc = new Float32Array(N * 3);
   const pinned = new Uint8Array(N);
   const pinRest = new Float32Array(N * 3);
+  // две формы: «собранная» у края и «развёрнутая» на весь экран; взмах переводит одну в другую
+  const shapeA = new Float32Array(N * 3), shapeB = new Float32Array(N * 3);
   const idx = (c, r) => r * C + c;
 
   // геометрия
@@ -77,7 +79,7 @@ export function createVeil({ canvas, getVisibility }) {
 
   // связи
   const cons = [];
-  const link = (i, j, stiff = 1) => cons.push([i, j, 0, stiff]);
+  const link = (i, j, stiff = 1) => cons.push([i, j, 0, stiff, 0, 0]); // [i, j, rest, stiff, restA, restB]
   for (let r = 0; r < R; r++)
     for (let c = 0; c < C; c++) {
       if (c < C - 1) link(idx(c, r), idx(c + 1, r));
@@ -102,18 +104,27 @@ export function createVeil({ canvas, getVisibility }) {
     for (let r = 0; r < R; r++)
       for (let c = 0; c < C; c++) {
         const u = c / (C - 1), v = r / (R - 1) - 0.5;
-        const w = visH * (VEIL.widthPin + (VEIL.widthEnd - VEIL.widthPin) * Math.pow(u, 0.7));
         const i = idx(c, r) * 3;
-        pos[i] = px - u * L;
-        pos[i + 1] = py + v * w - u * 0.15 * visH;
-        pos[i + 2] = Z + Math.sin(u * 3 + v * 2) * 0.02;
-        prev[i] = pos[i]; prev[i + 1] = pos[i + 1]; prev[i + 2] = pos[i + 2];
+        // A — собрана у пучка невесты
+        const w = visH * (VEIL.widthPin + (VEIL.widthEnd - VEIL.widthPin) * Math.pow(u, 0.7));
+        shapeA[i] = px - u * L;
+        shapeA[i + 1] = py + v * w - u * 0.15 * visH;
+        shapeA[i + 2] = Z + Math.sin(u * 3 + v * 2) * 0.02;
+        // B — расправлена во весь экран: крепление тянется по всему правому краю
+        shapeB[i] = (visW / 2) * 1.06 - u * visW * 1.3;
+        shapeB[i + 1] = v * visH * 1.5;
+        shapeB[i + 2] = Z + 0.1;
+        pos[i] = prev[i] = shapeA[i];
+        pos[i + 1] = prev[i + 1] = shapeA[i + 1];
+        pos[i + 2] = prev[i + 2] = shapeA[i + 2];
         pinned[idx(c, r)] = c === 0 ? 1 : 0;
-        pinRest[i] = pos[i]; pinRest[i + 1] = pos[i + 1]; pinRest[i + 2] = pos[i + 2];
       }
+    const len = (arr, a, b) => Math.hypot(arr[b] - arr[a], arr[b + 1] - arr[a + 1], arr[b + 2] - arr[a + 2]);
     for (const k of cons) {
       const a = k[0] * 3, b = k[1] * 3;
-      k[2] = Math.hypot(pos[b] - pos[a], pos[b + 1] - pos[a + 1], pos[b + 2] - pos[a + 2]);
+      k[4] = len(shapeA, a, b);
+      k[5] = len(shapeB, a, b);
+      k[2] = k[4];
     }
   }
   addEventListener("resize", layout);
@@ -131,10 +142,10 @@ export function createVeil({ canvas, getVisibility }) {
   function step(dt, t) {
     acc.fill(0);
     // гравитация
-    for (let i = 0; i < N; i++) acc[i * 3 + 1] -= VEIL.gravity;
+    for (let i = 0; i < N; i++) acc[i * 3 + 1] -= VEIL.gravity * (1 - 0.7 * sweep);
 
     // ветер: давит на ткань по нормали каждого треугольника — так она надувается и даёт складки
-    const g = 1 + gust * VEIL.gustFromScroll;
+    const g = 1 + gust * VEIL.gustFromScroll + sweep * 2.5;
     const wx = -VEIL.wind * (0.8 + 0.35 * Math.sin(t * 0.9) + 0.25 * Math.sin(t * 2.3 + 1)) * g;
     const wy = (0.25 * Math.sin(t * 0.7) + 0.12 * Math.sin(t * 1.9)) * g;
     const wz = (0.5 * Math.sin(t * 1.3) + 0.3 * Math.cos(t * 0.6)) * g;
@@ -163,10 +174,10 @@ export function createVeil({ canvas, getVisibility }) {
     for (let p = 0; p < N; p++) {
       const i = p * 3;
       if (pinned[p]) {
-        // крепление чуть «дышит», как будто невеста едва поворачивает голову
-        pos[i] = pinRest[i];
-        pos[i + 1] = pinRest[i + 1] + Math.sin(t * 0.8) * 0.01;
-        pos[i + 2] = pinRest[i + 2];
+        // крепление: от пучка невесты — к правому краю целиком; чуть «дышит»
+        pos[i] = shapeA[i] + (shapeB[i] - shapeA[i]) * sweep;
+        pos[i + 1] = shapeA[i + 1] + (shapeB[i + 1] - shapeA[i + 1]) * sweep + Math.sin(t * 0.8) * 0.01;
+        pos[i + 2] = shapeA[i + 2] + (shapeB[i + 2] - shapeA[i + 2]) * sweep;
         prev[i] = pos[i]; prev[i + 1] = pos[i + 1]; prev[i + 2] = pos[i + 2];
         continue;
       }
@@ -197,10 +208,15 @@ export function createVeil({ canvas, getVisibility }) {
   }
 
   const clock = new THREE.Clock();
-  let simTime = 0;
+  let simTime = 0, sweep = 0;
   function frame() {
     const dtReal = Math.min(clock.getDelta(), 1 / 20);
-    const vis = getVisibility();
+    // T: 0 — фата ещё у края, 1 — взмах закончился, фон сменился
+    const T = getProgress();
+    sweep = T * T * (3 - 2 * T);
+    for (const k of cons) k[2] = k[4] + (k[5] - k[4]) * sweep;
+    const sm = (x) => x * x * (3 - 2 * x);
+    const vis = sm(Math.min(1, T / 0.18)) * (1 - sm(Math.max(0, (T - 0.78) / 0.22)));
     canvas.style.opacity = vis > 0 ? "1" : "0";
     if (vis > 0) {
       const sub = 2, dt = 1 / 120;
@@ -210,6 +226,7 @@ export function createVeil({ canvas, getVisibility }) {
       geo.attributes.position.needsUpdate = true;
       geo.computeVertexNormals();
       mat.opacity = VEIL.opacity * vis;
+      mat.emissiveIntensity = 0.35 + 0.4 * sweep;
       renderer.render(scene, camera);
     }
     requestAnimationFrame(frame);

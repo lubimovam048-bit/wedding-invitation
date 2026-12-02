@@ -313,3 +313,15 @@ html.is-intro, html.is-intro body { overflow: hidden; }
   z-index: 4; pointer-events: none;
   opacity: 0; transition: opacity .6s ease;
 }
+
+/* светлый фон после взмаха фаты */
+.scene__light {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--light-o, 0);
+  background:
+    radial-gradient(120% 70% at 85% 10%, rgba(255, 236, 205, 0.9), transparent 60%),
+    radial-gradient(90% 60% at 10% 100%, rgba(240, 226, 205, 0.8), transparent 70%),
+    #f8f1e6;
+}
+.footer { color: color-mix(in srgb, var(--cream) calc((1 - var(--light-o, 0)) * 100%), var(--ink)); }
+.footer .names { color: inherit; }

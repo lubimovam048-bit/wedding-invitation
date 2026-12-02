@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=21";
+import { createVeil } from "./veil.js?v=22";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=21",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=22",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -451,6 +451,8 @@ function frame() {
 
 
   updateCard(time);
+  // светлый фон проявляется под фатой, пока она застилает экран, и остаётся
+  root.style.setProperty("--light-o", smooth(range(veilProgress(), 0.38, 0.78)).toFixed(3));
 
   // — лепестки —
   petals.children.forEach((m) => {
@@ -521,11 +523,9 @@ if (intro) {
 }
 
 
-/* ---------- фата: появляется после приглашения, развевается поверх страницы ---------- */
-createVeil({
-  canvas: document.querySelector(".veil3d"),
-  getVisibility: () => {
-    const heroEnd = hero.offsetHeight - innerHeight;
-    return smooth(range(scrollY, heroEnd + innerHeight * 0.25, heroEnd + innerHeight * 0.85));
-  },
-});
+/* ---------- фата: взмахом застилает экран и меняет фон на светлый ---------- */
+const veilProgress = () => {
+  const heroEnd = hero.offsetHeight - innerHeight;
+  return range(scrollY, heroEnd + innerHeight * 0.3, heroEnd + innerHeight * 1.2);
+};
+createVeil({ canvas: document.querySelector(".veil3d"), getProgress: veilProgress });
