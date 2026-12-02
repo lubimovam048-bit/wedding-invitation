@@ -384,12 +384,16 @@ function drawCardTexture(cv = document.createElement("canvas")) {
     g.fillText(txt, W / 2, y);
     if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
   };
-  spaced("ПРИГЛАШАЕМ НА СВАДЬБУ", 430, `400 29px ${sans}`, "#6e665a", 10);
-  spaced("Анна", 590, `italic 400 150px ${serif}`, "#4a3f33", 0);
-  spaced("&", 715, `400 82px ${serif}`, "#b48a5a", 0);
-  spaced("Михаил", 840, `italic 400 150px ${serif}`, "#4a3f33", 0);
-  spaced("17 · 07 · 2027", 1010, `500 65px ${serif}`, "#4a3f33", 8);
-  spaced("УСАДЬБА «ЛУГОВАЯ»", 1110, `400 34px ${sans}`, "#6e665a", 8);
+  // как на первом экране: каллиграфия для имён, Cormorant Garamond Medium капсом — для строк
+  const script = '"bickham-script-pro-3", "Great Vibes", cursive';
+  const caps = '"Cormorant Garamond", Georgia, serif';
+  const ink = "#795025";
+  spaced("ПРИГЛАШАЕМ НА СВАДЬБУ", 478, `500 27px ${caps}`, ink, 7);
+  spaced("Анна", 600, `125px ${script}`, ink, 0);
+  spaced("&", 700, `italic 400 56px ${caps}`, "#b48a5a", 0);
+  spaced("Михаил", 800, `125px ${script}`, ink, 0);
+  spaced("17 · 07 · 2027", 930, `500 46px ${caps}`, ink, 8);
+  spaced("УСАДЬБА «ЛУГОВАЯ»", 1010, `500 27px ${caps}`, ink, 7);
   return cv;
 }
 

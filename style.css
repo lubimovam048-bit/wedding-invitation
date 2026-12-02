@@ -485,3 +485,58 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 }
 .bigdate span { display: block; white-space: nowrap; }
 .bigdate b { font-weight: 400; color: var(--date-accent); }
+
+/* ---------- Типографика приглашения — как на первом экране, строго внутри тиснёной рамки ----------
+   Безопасная зона внутри фигурной рамки: 19% по бокам, 24% сверху и снизу (ниже арок и угловых веточек) */
+.invite__card {
+  --script: "bickham-script-pro-3", "Bickham Script Pro 3", "Great Vibes", cursive;
+  --caps: "Cormorant Garamond", Georgia, serif;
+  --ink-brown: #795025;
+  --safe: 36cqw 19cqw;            /* 24% высоты (150cqw) и 19% ширины */
+}
+.invite__cover, .fold__text {
+  position: absolute; inset: 0;
+  padding: var(--safe);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: var(--ink-brown);
+  overflow: hidden;
+}
+.invite__cover { gap: 2.6cqw; }
+.fold__text { gap: 2.8cqw; }
+.invite__cover .eyebrow, .fold__text .eyebrow, .cover__place {
+  font-family: var(--caps); font-weight: 500;
+  font-size: 2.6cqw; line-height: 1.5;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--ink-brown);
+  padding-left: 0.25em;            /* компенсация трекинга — оптический центр */
+}
+.cover__names {
+  font-family: var(--script); font-style: normal; font-weight: normal;
+  font-feature-settings: "init" 1, "fina" 1, "calt" 1, "liga" 1, "salt" 1;
+  font-size: 12.5cqw; line-height: 1.05;
+  color: var(--ink-brown);
+  display: flex; flex-direction: column; align-items: center;
+  margin: 1cqw 0;
+}
+.cover__names span { font-family: var(--caps); font-style: italic; color: var(--gold); font-size: 0.45em; line-height: 1.5; }
+.cover__date {
+  font-family: var(--caps); font-weight: 500;
+  font-size: 4.6cqw; letter-spacing: 0.18em; color: var(--ink-brown);
+  padding-left: 0.18em;
+}
+.fold__title {
+  font-family: var(--script); font-weight: normal;
+  font-feature-settings: "init" 1, "fina" 1, "calt" 1, "liga" 1, "salt" 1;
+  font-size: 10.5cqw; line-height: 1.1; color: var(--ink-brown);
+}
+.fold__body {
+  font-family: var(--caps); font-weight: 500;
+  font-size: 3.9cqw; line-height: 1.5; color: var(--ink-brown);
+}
+/* большая дата — тем же антиквенным шрифтом, что строки первого экрана */
+.bigdate {
+  font-family: var(--caps); font-weight: 500;
+  font-size: 21cqw; line-height: 0.95;
+  padding: var(--safe); padding-right: 21cqw;
+  font-variant-numeric: lining-nums;
+}
