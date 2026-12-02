@@ -20,10 +20,13 @@ const CONFIG = {
   // после приземления купол букета — полукруг на всю ширину экрана:
   // центр на нижней кромке, диаметр = ширина экрана × landFill
   landFill: 1.04,
-  startDistance: 45,
+  startFill: 0.13,     // размер букета в арке (доля ширины экрана)
 
   // физика броска
-  throwHeight: 4,      // высота дуги (в единицах сцены)
+  throwHeight: 1.6,    // высота дуги (в единицах сцены)
+  hoverBob: 0.05,      // амплитуда парения в арке
+  launchDip: 0.06,     // «присед» перед подбросом
+  haloStrength: 0.55,  // сияние вокруг парящего букета
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
   drift: 0.6,          // снос в сторону
@@ -239,6 +242,11 @@ function ndcToWorld(nx, ny, dist, out) {
 // точка приземления в координатах камеры: центр купола на нижней кромке экрана,
 // расстояние подобрано так, чтобы диаметр купола занял всю ширину
 let domeDiameter = CONFIG.bouquetSize * 0.85;
+// стартовое расстояние: букет в арке занимает startFill ширины экрана
+function startDistance() {
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  return domeDiameter / (CONFIG.startFill * 2 * tanV * camera.aspect);
+}
 function landPoint(out) {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const visibleWidthPerUnit = 2 * tanV * camera.aspect;
@@ -250,6 +258,29 @@ const Y = new THREE.Vector3(0, 1, 0);
 const tumbleAxis = new THREE.Vector3();
 const qTumble = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), qRock = new THREE.Quaternion();
 const rock = new THREE.Euler();
+const qHover = new THREE.Quaternion(), hoverEuler = new THREE.Euler();
+
+/* ---------- сияние вокруг парящего букета ---------- */
+const halo = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, "rgba(255,236,200,1)");
+  grad.addColorStop(0.35, "rgba(255,220,170,0.45)");
+  grad.addColorStop(1, "rgba(255,210,160,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0,
+  }));
+  s.scale.setScalar(CONFIG.bouquetSize * 2.6);
+  s.renderOrder = -1;
+  return s;
+})();
+scene.add(halo);
 
 /* ---------- scroll ---------- */
 const hero = document.querySelector(".hero");
@@ -281,25 +312,35 @@ function frame() {
   root.style.setProperty("--shade", shade.toFixed(3));
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
 
-  // — полёт букета: бросок по баллистической дуге —
+  // — букет: левитирует в арке → его подбрасывает → летит к нам —
   const [ax, ay] = anchorNDC(bgScale);
-  ndcToWorld(ax, ay, CONFIG.startDistance, P0);
+  ndcToWorld(ax, ay, startDistance(), P0);
   landPoint(P1);
 
-  // u — «физическое время» броска. Быстрый старт и лёгкий слоумо на подлёте,
-  // чтобы букет успели рассмотреть крупно.
-  const fly = range(p, 0.02, 0.7);
+  // 1) левитация: пока не начали листать (и чуть после) — парит в центре арки
+  const hover = 1 - smooth(range(p, 0.04, 0.12));
+  // 2) толчок: перед броском букет чуть «приседает», как будто его подкидывают снизу
+  const dip = Math.sin(range(p, 0.03, 0.08) * Math.PI) * CONFIG.launchDip;
+  // 3) полёт
+  const fly = range(p, 0.07, 0.7);
   const u = 1 - Math.pow(1 - fly, CONFIG.slowmo);
 
   bouquet.position.lerpVectors(P0, P1, u);
   bouquet.position.y += CONFIG.throwHeight * 4 * u * (1 - u);       // парабола: вверх, зависание, падение
   bouquet.position.x += Math.sin(u * Math.PI) * CONFIG.drift;       // лёгкий снос ветром
+  bouquet.position.y += hover * CONFIG.hoverBob * Math.sin(time * 1.6) - dip;
 
-  // кувырки через «голову» с постоянной угловой скоростью + вращение вокруг стебля
-  // + небольшая прецессия оси, как у настоящего брошенного предмета
+  // в полёте: кувырки через «голову» с постоянной угловой скоростью + вращение вокруг стебля
   tumbleAxis.set(1, 0.18 * Math.sin(u * 5.0), 0.12 * Math.cos(u * 3.0)).normalize();
   qTumble.setFromAxisAngle(tumbleAxis, CONFIG.tumbles * Math.PI * 2 * u);
   qSpin.setFromAxisAngle(Y, CONFIG.spins * Math.PI * 2 * u);
+
+  // в левитации: медленно поворачивается и покачивается, плавно затухает к броску
+  qHover.setFromEuler(hoverEuler.set(
+    hover * 0.12 * Math.sin(time * 0.9),
+    hover * 0.6 * Math.sin(time * 0.45),
+    hover * 0.08 * Math.sin(time * 1.3)
+  ));
 
   // приземление: два затухающих подскока и покачивание, пока не уляжется
   const land = range(p, 0.7, 0.88);
@@ -312,10 +353,12 @@ function frame() {
     0.18 * Math.sin(after * Math.PI * 1.7) * decay
   ));
 
-  // до броска — чуть покачивается, как будто его держат в руках
-  if (fly === 0) qRock.setFromEuler(rock.set(0, 0, Math.sin(time * 1.2) * 0.06));
+  bouquet.quaternion.copy(qRock).multiply(qHover).multiply(qTumble).multiply(qSpin);
 
-  bouquet.quaternion.copy(qRock).multiply(qTumble).multiply(qSpin);
+  // мягкое тёплое сияние за букетом, пока он парит
+  halo.position.copy(bouquet.position).addScaledVector(bouquet.position.clone().normalize(), CONFIG.bouquetSize * 0.6);
+  halo.material.opacity = hover * CONFIG.haloStrength * (0.85 + 0.15 * Math.sin(time * 1.6));
+  halo.visible = hover > 0.001;
 
   // — лепестки —
   petals.children.forEach((m) => {
