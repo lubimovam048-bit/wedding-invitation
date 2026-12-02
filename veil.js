@@ -15,6 +15,8 @@ export const VEIL = {
   waves: 16,          // сколько «волн» проходит по фате за всю сцену
   opacityRest: 0.7,   // у невесты
   opacityPeak: 0.95,  // в момент взмаха
+  sweep: [0.42, 0.85], // когда идёт взмах (доли прогресса сцены)
+  fade: [0.84, 1],     // когда фата растворяется
 };
 
 export function createVeil({ canvas, getProgress, getPin }) {
@@ -84,7 +86,7 @@ export function createVeil({ canvas, getProgress, getPin }) {
   const TAU = Math.PI * 2;
 
   function shape(S) {
-    const e = sm(rng(S, 0.2, 0.8));              // разворот на весь экран
+    const e = sm(rng(S, VEIL.sweep[0], VEIL.sweep[1])); // разворот на весь экран
     const ph = S * VEIL.waves * TAU;             // фаза волн — только от скролла
 
     // крепление: пучок невесты → весь правый край
@@ -125,7 +127,7 @@ export function createVeil({ canvas, getProgress, getPin }) {
 
   function frame() {
     const S = getProgress();
-    const vis = sm(rng(S, 0.0, 0.12)) * (1 - sm(rng(S, 0.8, 1)));
+    const vis = sm(rng(S, 0.0, 0.06)) * (1 - sm(rng(S, VEIL.fade[0], VEIL.fade[1])));
     canvas.style.opacity = vis > 0 ? "1" : "0";
     const p = getPin(), pinKey = p.x.toFixed(1) + "," + p.y.toFixed(1);
     if (vis > 0 && (S !== lastS || pinKey !== lastPin)) {

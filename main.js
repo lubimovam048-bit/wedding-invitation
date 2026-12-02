@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=24";
+import { createVeil } from "./veil.js?v=26";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -454,13 +454,17 @@ function frame() {
   // светлый фон проявляется под фатой, пока она застилает экран, и остаётся
   {
     const S = veilProgress();
-    root.style.setProperty("--light-o", smooth(range(S, 0.45, 0.8)).toFixed(3));
+    root.style.setProperty("--light-o", smooth(range(S, 0.6, 0.9)).toFixed(3));
     // невеста выходит из-за правого края, на взмахе уходит обратно
-    // камера плавно панорамирует вправо — в кадр входит стоящая у края невеста.
-    // Она ближе к камере, чем поле, поэтому смещается сильнее (параллакс)
-    const heroEnd = hero.offsetHeight - innerHeight;
-    const pan = smooth(range(scrollY, heroEnd + innerHeight * 0.05, heroEnd + innerHeight * 0.6));
+    // камера панорамирует вправо: приглашение уходит влево, в фокус входит невеста в фате.
+    // Поле далеко — смещается меньше всего (параллакс)
+    const y = pinnedY();
+    const pan = smooth(range(y, innerHeight * 0.25, innerHeight * 1.25));
     root.style.setProperty("--pan", pan.toFixed(4));
+    root.style.setProperty("--card-x", (-pan * innerWidth * 0.95).toFixed(1) + "px");
+    const hw = brideHead.offsetWidth;
+    const cx = innerWidth * (isPortrait() ? 0.56 : 0.64);
+    root.style.setProperty("--head-x", (lerp(cx + innerWidth * 0.95, cx, pan) - hw / 2).toFixed(1) + "px");
   }
 
   // — лепестки —
@@ -535,10 +539,11 @@ if (intro) {
 /* ---------- невеста у края + фата: взмахом застилает экран и меняет фон на светлый ---------- */
 const brideHead = document.querySelector(".bride-head");
 const BUN = { x: 0.38, y: 0.47 };   // где к пучку крепится фата (доли картинки)
-const veilProgress = () => {
-  const heroEnd = hero.offsetHeight - innerHeight;
-  return range(scrollY, heroEnd + innerHeight * 0.15, heroEnd + innerHeight * 1.7);
-};
+// сцена после приглашения закреплена: пока идёт панорама и взмах, страница не листается дальше
+const inviteEl = document.querySelector(".invite");
+const contentEl = document.querySelector(".content");
+const pinnedY = () => scrollY - (inviteEl.offsetTop + contentEl.offsetTop); // 0 — карточка встала по центру
+const veilProgress = () => range(pinnedY(), innerHeight * 0.25, innerHeight * 2.8);
 createVeil({
   canvas: document.querySelector(".veil3d"),
   getProgress: veilProgress,
