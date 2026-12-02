@@ -156,7 +156,8 @@ function makeTulleAlpha() {
       const along = 1 - 0.55 * Math.pow(u, 1.3);
       const edge = Math.min(1, Math.min(v, 1 - v) * 10);
       const tail = Math.min(1, (1 - u) * 5);
-      const a = Math.max(0, Math.min(1, net * along * edge * tail));
+      const root = Math.min(1, u * 14);                           // у пучка тюль собран — без резкого края
+      const a = Math.max(0, Math.min(1, net * along * edge * tail * root));
       const o = (y * W + x) * 4;
       img.data[o] = img.data[o + 1] = img.data[o + 2] = a * 255;
       img.data[o + 3] = 255;
