@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=27";
+import { createVeil } from "./veil.js?v=28";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -462,9 +462,11 @@ function frame() {
     const pan = smooth(range(y, innerHeight * 0.25, innerHeight * 1.25));
     root.style.setProperty("--pan", pan.toFixed(4));
     root.style.setProperty("--card-x", (-pan * innerWidth * 0.95).toFixed(1) + "px");
+    // невеста входит в кадр только до пучка: лицо и большая часть головы остаются за правым краем
     const hw = brideHead.offsetWidth;
-    const cx = innerWidth * (isPortrait() ? 0.56 : 0.64);
-    root.style.setProperty("--head-x", (lerp(cx + innerWidth * 0.95, cx, pan) - hw / 2).toFixed(1) + "px");
+    const bunX = innerWidth * (isPortrait() ? 0.8 : 0.86);
+    const finalX = bunX - hw * BUN.x;
+    root.style.setProperty("--head-x", lerp(finalX + innerWidth * 0.6, finalX, pan).toFixed(1) + "px");
   }
 
   // — лепестки —

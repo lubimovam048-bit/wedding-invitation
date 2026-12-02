@@ -89,21 +89,20 @@ export function createVeil({ canvas, getProgress, getPin }) {
     const e = sm(rng(S, VEIL.sweep[0], VEIL.sweep[1])); // разворот на весь экран
     const ph = S * VEIL.waves * TAU;             // фаза волн — только от скролла
 
-    // крепление: пучок невесты → весь правый край
+    // крепление всегда у пучка и всегда узкое — фата собрана под заколкой
     const pin = getPin();                        // экранные px
-    const bunX = (pin.x / innerWidth - 0.5) * visW;
-    const bunY = (0.5 - pin.y / innerHeight) * visH;
-    const pinX = lerp(bunX, visW * 0.53, e);
-    const pinY = lerp(bunY, 0, e);
-    const pinSpan = lerp(0.035, 1.7, e) * visH;
-    const L = lerp(0.62, 1.4, e) * visW;
-    const wEnd = lerp(0.42, 1.7, e) * visH;
+    const pinX = (pin.x / innerWidth - 0.5) * visW;
+    const pinY = (0.5 - pin.y / innerHeight) * visH;
+    const pinSpan = 0.03 * visH;
+    const L = lerp(0.62, 1.25, e) * visW;
+    const wEnd = lerp(0.42, 2.2, e) * visH;
     const droop = (1 - e) * 0.32 * visH;         // у невесты фата спадает вниз
+    const toCam = e * 2.3;                       // на взмахе ткань летит к камере и закрывает весь кадр
 
     for (let r = 0; r < R; r++)
       for (let c = 0; c < C; c++) {
         const u = c / (C - 1), v = r / (R - 1) - 0.5;
-        const w = lerp(pinSpan, wEnd, Math.pow(u, 0.65));
+        const w = lerp(pinSpan, wEnd, Math.pow(u, lerp(1.15, 0.8, e)));
         const amp = u * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, e * 1.4 + 0.15))); // в разгар взмаха — сильнее
         const i = idx(c, r) * 3;
         pos[i] = pinX - u * L + Math.sin(TAU * 1.2 * u - ph) * 0.035 * visW * amp;
@@ -112,6 +111,7 @@ export function createVeil({ canvas, getProgress, getPin }) {
           + Math.sin(TAU * (0.9 * u + 0.5 * v) - ph * 1.1) * 0.07 * visH * amp;
         pos[i + 2] =
           Z
+          + toCam * Math.pow(u, 1.3) * (1 - 0.35 * u)
           + Math.sin(Math.PI * (v + 0.5)) * 0.22 * u * (0.4 + e)                    // парусность
           + Math.sin(TAU * (1.5 * u + 0.8 * v) - ph * 1.4) * 0.16 * amp
           + Math.sin(TAU * (3.1 * u - 1.2 * v) - ph * 2.0) * 0.06 * amp;          // мелкая рябь
