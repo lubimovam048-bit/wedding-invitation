@@ -37,8 +37,20 @@ body {
 }
 .scene__canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  filter: blur(var(--blur));
+  filter: sepia(0.15) saturate(0.85) blur(var(--blur));
   will-change: filter;
+}
+/* рука невесты поверх букета, пока он у неё в руке (слой совпадает с фоном пиксель в пиксель) */
+.scene__hand {
+  position: absolute; inset: 0;
+  background: url("assets/hand-landscape.png?v=14") center / cover no-repeat;
+  transform: scale(var(--bg-scale));
+  transform-origin: 49.8% 49%;
+  opacity: var(--hand-o, 1);
+  pointer-events: none;
+}
+@media (orientation: portrait) {
+  .scene__hand { background-image: url("assets/hand-portrait.png?v=14"); transform-origin: 47.9% 47.2%; }
 }
 .scene__shade {
   position: absolute; inset: 0;

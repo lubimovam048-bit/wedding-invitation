@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=13",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=14",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -14,8 +14,8 @@ const CONFIG = {
   anchor: {
     // at — ладонь поднятой руки невесты, букет у неё в руке;
     // archWidth — ширина арки в долях ширины картинки
-    landscape: { img: [1672, 941], at: [0.4976, 0.5223], archWidth: 0.242 },
-    portrait:  { img: [941, 1672], at: [0.4786, 0.4907], archWidth: 0.436 },
+    landscape: { img: [1672, 941], at: [0.4981, 0.5244], archWidth: 0.242 },
+    portrait:  { img: [941, 1672], at: [0.4797, 0.492], archWidth: 0.436 },
   },
 
   // куда букет «приземляется» (экранные координаты NDC: -1..1) и на каком расстоянии от камеры
@@ -26,7 +26,7 @@ const CONFIG = {
 
   // физика броска
   throwHeight: 0.15,   // высота дуги (доля расстояния до арки)
-  gripOffset: 0.01,    // насколько центр букета выше ладони (единицы сцены)
+  gripOffset: 0.15,    // насколько центр букета выше ладони (единицы сцены)
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
   drift: 0.04,         // снос в сторону (доля расстояния до арки)
@@ -63,11 +63,13 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
 
 /* ---------- light: golden hour, sun behind the arch ---------- */
-scene.add(new THREE.HemisphereLight(0xffe4c4, 0x7f8b5c, 1.1));
-const sun = new THREE.DirectionalLight(0xffc27a, 4.0); // контровой — со стороны солнца за аркой
+scene.add(new THREE.HemisphereLight(0xffe4c4, 0x7f8b5c, 0.7));
+// тёплая дымка: вдали букет тонет в золотом воздухе, как всё в кадре
+scene.fog = new THREE.Fog(0xf3cfa4, 3, 70);
+const sun = new THREE.DirectionalLight(0xffc27a, 6.0); // контровой — со стороны солнца за аркой
 sun.position.set(-4, 3, -8);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xfff0dd, 0.9); // мягкий фронтальный
+const fill = new THREE.DirectionalLight(0xfff0dd, 0.35); // мягкий фронтальный
 fill.position.set(1, 1.5, 4);
 scene.add(fill);
 
@@ -317,7 +319,9 @@ function frame() {
 
   // в руке букет чуть наклонён; наклон плавно уходит в полёте
   const held = 1 - fly;
-  qHover.setFromEuler(hoverEuler.set(0.15 * held, 0.4 * held, -0.2 * held));
+  // рука невесты поверх стебля, пока букет у неё; как только полетел — убираем
+  root.style.setProperty("--hand-o", (1 - range(fly, 0.0, 0.03)).toFixed(3));
+  qHover.setFromEuler(hoverEuler.set(0.08 * held, 0.4 * held, 0.04 * held));
 
   // приземление: два затухающих подскока и покачивание, пока не уляжется
   const land = range(p, 0.7, 0.88);
