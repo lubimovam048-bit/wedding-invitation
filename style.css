@@ -476,8 +476,8 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 
 /* ---------- Большая дата на развороте ---------- */
 .bigdate {
-  --date-soft: #d6a29c;     /* пыльная роза */
-  --date-accent: #c2453f;   /* акцентный красный */
+  --date-soft: #d2b07a;     /* мягкое золото */
+  --date-accent: #795025;   /* коричневый, как надпись «Ловите» */
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
   padding: 0 11cqw 0 8cqw;

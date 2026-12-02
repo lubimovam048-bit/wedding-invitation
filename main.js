@@ -386,7 +386,7 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   spaced("Анна", 590, `italic 400 150px ${serif}`, "#4a3f33", 0);
   spaced("&", 715, `400 82px ${serif}`, "#b48a5a", 0);
   spaced("Михаил", 840, `italic 400 150px ${serif}`, "#4a3f33", 0);
-  spaced("12 · 07 · 2027", 1010, `500 65px ${serif}`, "#4a3f33", 8);
+  spaced("17 · 07 · 2027", 1010, `500 65px ${serif}`, "#4a3f33", 8);
   spaced("УСАДЬБА «ЛУГОВАЯ»", 1110, `400 34px ${sans}`, "#6e665a", 8);
   return cv;
 }
