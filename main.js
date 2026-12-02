@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createAtmosphere } from "./atmosphere.js?v=41";
+import { createAtmosphere } from "./atmosphere.js?v=42";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -565,7 +565,6 @@ if (intro) {
 /* ---------- боке и лепестки ---------- */
 createAtmosphere({
   bokehCanvas: document.querySelector(".scene__bokeh"),
-  petalsCanvas: document.querySelector(".petals"),
   getFocus: () => focus,
   getBgScale: () => parseFloat(root.style.getPropertyValue("--bg-scale")) || 1,
 });
