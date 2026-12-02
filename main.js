@@ -393,6 +393,12 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.47); g.closePath(); g.fill();
   // печать
   const cx = W / 2, cy = H * 0.41, r = W * 0.1;
+  if (sealSprite && sealSprite.complete) {
+    g.save(); g.shadowColor = "rgba(60,38,15,0.4)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
+    g.drawImage(sealSprite, cx - r, cy - r, r * 2, r * 2);
+    g.restore();
+    return cv;
+  }
   const sg = g.createRadialGradient(cx - r * 0.25, cy - r * 0.35, r * 0.05, cx, cy, r);
   sg.addColorStop(0, "#f0d49a"); sg.addColorStop(0.35, "#c99a52"); sg.addColorStop(0.75, "#a87a3c"); sg.addColorStop(1, "#7d5626");
   g.save(); g.shadowColor = "rgba(60,38,15,0.4)"; g.shadowBlur = 12; g.shadowOffsetY = 5;
@@ -403,6 +409,47 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   g.fillText("A&M", cx, cy + 2);
   return cv;
 }
+
+/* ---------- сургучная печать: 3D-модель → картинка для клапана конверта ---------- */
+let sealSprite = null;
+function renderSealSprite() {
+  const size = 512;
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+  r.setSize(size, size, false);
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.15;
+  const sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xfff3e0, 0x6b4a2a, 1.4));
+  const key = new THREE.DirectionalLight(0xffe2b8, 2.6);   // тёплый свет сверху-слева — как у тиснения
+  key.position.set(-1.2, 1.6, 2.2);
+  sc.add(key);
+  const rimL = new THREE.DirectionalLight(0xffffff, 0.6);
+  rimL.position.set(1.5, -1, 1);
+  sc.add(rimL);
+  const ld = new GLTFLoader();
+  ld.setMeshoptDecoder(MeshoptDecoder);
+  ld.load("assets/seal.glb?v=49", (gltf) => {
+    const obj = gltf.scene;
+    const box = new THREE.Box3().setFromObject(obj);
+    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    obj.position.sub(c);
+    sc.add(obj);
+    const half = Math.max(s.x, s.y) * 0.54;
+    const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 100);
+    cam.position.set(0, 0, 10);
+    cam.lookAt(0, 0, 0);
+    r.render(sc, cam);
+    const url = r.domElement.toDataURL("image/png");
+    sealSprite = new Image();
+    sealSprite.onload = () => { drawCardTexture(cardTex.image); cardTex.needsUpdate = true; };
+    sealSprite.src = url;
+    root.style.setProperty("--seal-img", `url(${url})`);
+    document.querySelector(".seal")?.classList.add("has-model");
+    r.dispose();
+  });
+}
+renderSealSprite();
 
 /* ---------- складная открытка: раскрытие по сгибу, разворот по центру ---------- */
 const inviteEl = document.querySelector(".invite");
