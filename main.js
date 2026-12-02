@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=33";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -402,7 +401,7 @@ function frame() {
   const dateO = range(p, 0.22, 0.34) * (1 - range(p, 0.58, 0.7));
   const blur = smooth(range(p, 0.74, 0.95)) * CONFIG.maxBlur;
   const shade = range(p, 0.75, 1);
-  const bgScale = 1 + 0.06 * smooth(p) + 0.05 * smooth(range(scrollY, hero.offsetHeight - innerHeight, hero.offsetHeight));
+  const bgScale = 1 + 0.06 * smooth(p);
   root.style.setProperty("--title-o", titleO.toFixed(3));
   root.style.setProperty("--date-o", dateO.toFixed(3));
   root.style.setProperty("--blur", blur.toFixed(2) + "px");
@@ -451,23 +450,6 @@ function frame() {
 
 
   updateCard(time);
-  // светлый фон проявляется под фатой, пока она застилает экран, и остаётся
-  {
-    const S = veilProgress();
-    root.style.setProperty("--light-o", smooth(range(S, 0.6, 0.9)).toFixed(3));
-    // невеста выходит из-за правого края, на взмахе уходит обратно
-    // камера панорамирует вправо: приглашение уходит влево, в фокус входит невеста в фате.
-    // Поле далеко — смещается меньше всего (параллакс)
-    const y = pinnedY();
-    const pan = smooth(range(y, innerHeight * 0.25, innerHeight * 1.25));
-    root.style.setProperty("--pan", pan.toFixed(4));
-    root.style.setProperty("--card-x", (-pan * innerWidth * 0.95).toFixed(1) + "px");
-    // невеста входит в кадр только до пучка: лицо и большая часть головы остаются за правым краем
-    const hw = brideHead.offsetWidth;
-    const bunX = innerWidth * (isPortrait() ? 0.8 : 0.86);
-    const finalX = bunX - hw * BUN.x;
-    root.style.setProperty("--head-x", lerp(finalX + innerWidth * 0.6, finalX, pan).toFixed(1) + "px");
-  }
 
   // — лепестки —
   petals.children.forEach((m) => {
@@ -544,21 +526,3 @@ if (intro) {
     intro.remove();
   })();
 }
-
-
-/* ---------- невеста у края + фата: взмахом застилает экран и меняет фон на светлый ---------- */
-const brideHead = document.querySelector(".bride-head");
-const BUN = { x: 0.38, y: 0.47 };   // где к пучку крепится фата (доли картинки)
-// сцена после приглашения закреплена: пока идёт панорама и взмах, страница не листается дальше
-const inviteEl = document.querySelector(".invite");
-const contentEl = document.querySelector(".content");
-const pinnedY = () => scrollY - (inviteEl.offsetTop + contentEl.offsetTop); // 0 — карточка встала по центру
-const veilProgress = () => range(pinnedY(), innerHeight * 0.25, innerHeight * 2.8);
-createVeil({
-  canvas: document.querySelector(".veil3d"),
-  getProgress: veilProgress,
-  getPin: () => {
-    const r = brideHead.getBoundingClientRect();
-    return { x: r.left + r.width * BUN.x, y: r.top + r.height * BUN.y };
-  },
-});

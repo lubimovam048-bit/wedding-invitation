@@ -27,9 +27,7 @@ body {
 .scene {
   position: fixed; inset: 0; z-index: 0; overflow: hidden;
 }
-/* панорама камеры: дальний план (поле) смещается меньше всего */
-.scene__bg, .scene__hand { translate: calc(var(--pan, 0) * -4.5vw) 0; }
-.scene__canvas { translate: calc(var(--pan, 0) * -35vw) 0; }
+
 .scene__bg {
   position: absolute; inset: 0;
   background: url("assets/bg-landscape.jpg?v=10") center / cover no-repeat;
@@ -277,8 +275,8 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
-/* 100vh карточка + 2.8 экрана закреплённой сцены (панорама к невесте и взмах фаты) */
-.invite { position: relative; height: 380vh; height: 380svh; pointer-events: none; }
+/* карточка немного держится по центру, потом уезжает со скроллом */
+.invite { position: relative; height: 140vh; height: 140svh; pointer-events: none; }
 .invite__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
@@ -293,7 +291,6 @@ html.is-intro, html.is-intro body { overflow: hidden; }
     #fbf6ee;
   box-shadow: 0 30px 80px rgba(60, 38, 15, 0.35), 0 3px 8px rgba(60, 38, 15, 0.18);
   opacity: var(--invite-o, 0);
-  transform: translateX(var(--card-x, 0px));
   text-align: center; color: var(--ink);
 }
 .invite__frame {
@@ -316,40 +313,6 @@ html.is-intro, html.is-intro body { overflow: hidden; }
   max-width: 640px; margin: 0 auto;
   padding: 0 16px 60px;
   display: flex; flex-direction: column; gap: 20px;
-}
-
-/* ---------- Фата ---------- */
-.veil3d {
-  position: fixed; inset: 0; width: 100%; height: 100%;
-  z-index: 5; pointer-events: none;
-  opacity: 0; transition: opacity .6s ease;
-}
-
-/* светлый фон после взмаха фаты */
-.scene__light {
-  position: absolute; inset: 0; pointer-events: none;
-  opacity: var(--light-o, 0);
-  background:
-    radial-gradient(120% 70% at 85% 10%, rgba(255, 236, 205, 0.9), transparent 60%),
-    radial-gradient(90% 60% at 10% 100%, rgba(240, 226, 205, 0.8), transparent 70%),
-    #f8f1e6;
-}
-.footer { color: color-mix(in srgb, var(--cream) calc((1 - var(--light-o, 0)) * 100%), var(--ink)); }
-.footer .names { color: inherit; }
-
-/* ---------- Невеста у края ---------- */
-.bride-head {
-  position: fixed; left: 0; bottom: 0; z-index: 4;
-  height: clamp(320px, 72vh, 860px); width: auto;
-  pointer-events: none;
-  /* лицо уходит за правый край — видно затылок и пучок */
-  /* ближний план: при панораме въезжает в кадр быстрее фона; лицо остаётся за правым краем */
-  transform: translateX(var(--head-x, 200vw));
-  opacity: calc(1 - var(--light-o, 0));
-  filter: drop-shadow(0 10px 30px rgba(60, 38, 15, 0.25));
-}
-@media (orientation: portrait) {
-  .bride-head { height: 54vh; }
 }
 
 /* ---------- Типографика первого экрана: «Ловите / приглашение на нашу свадьбу!» ---------- */
