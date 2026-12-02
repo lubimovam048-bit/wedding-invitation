@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createAtmosphere } from "./atmosphere.js?v=42";
+import { applyEmboss, embossImage } from "./emboss.js?v=45";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -296,7 +296,10 @@ const cardScene = new THREE.Scene();
 scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()));
 
 const CARD_W = 0.15, CARD_H = CARD_W * 1.5;
+applyEmboss();
+const embossImg = embossImage();
 const cardTex = new THREE.CanvasTexture(drawCardTexture());
+embossImg.onload = () => { drawCardTexture(cardTex.image); cardTex.needsUpdate = true; };
 cardTex.colorSpace = THREE.SRGBColorSpace;
 cardTex.anisotropy = 8;
 const cardMat = new THREE.MeshStandardMaterial({
@@ -372,8 +375,7 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
   g.fillStyle = "#fbf6ee"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "rgba(180,138,90,0.55)"; g.lineWidth = 3; g.strokeRect(45, 45, W - 90, H - 90);
-  g.strokeStyle = "rgba(180,138,90,0.25)"; g.lineWidth = 2; g.strokeRect(65, 65, W - 130, H - 130);
+  if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
   g.textAlign = "center"; g.textBaseline = "middle";
   const serif = '"Cormorant Garamond", Georgia, serif', sans = '"Montserrat", system-ui, sans-serif';
   const spaced = (txt, y, font, color, spacing) => {
@@ -415,7 +417,7 @@ function updateFold() {
   foldEl.style.setProperty("--fold-x", fx.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-y", fy.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-s", s.toFixed(4));
-  // фокус переводится на письмо: фон уходит в боке, начинают падать лепестки
+  // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.2, H * 1.1));
   root.style.setProperty("--focus", focus.toFixed(3));
   // надпись «Ловите…» скрыта под открыткой; когда открытка уезжает, надписи уже нет
@@ -561,10 +563,3 @@ if (intro) {
     intro.remove();
   })();
 }
-
-/* ---------- боке и лепестки ---------- */
-createAtmosphere({
-  bokehCanvas: document.querySelector(".scene__bokeh"),
-  getFocus: () => focus,
-  getBgScale: () => parseFloat(root.style.getPropertyValue("--bg-scale")) || 1,
-});

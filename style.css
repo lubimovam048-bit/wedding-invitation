@@ -296,10 +296,9 @@ html.is-intro, html.is-intro body { overflow: hidden; }
   text-align: center; color: var(--ink);
 }
 .invite__frame {
-  position: absolute; inset: 4.5%; pointer-events: none;
-  border: 1px solid rgba(180, 138, 90, 0.55);
-  outline: 1px solid rgba(180, 138, 90, 0.25); outline-offset: -2cqw;
+  position: absolute; inset: 0; pointer-events: none;
 }
+.invite__frame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .invite__cover {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6cqw;
@@ -459,19 +458,15 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   pointer-events: none;
 }
 
-/* ---------- Перевод фокуса: боке ---------- */
+/* ---------- Перевод фокуса: фон размывается ---------- */
 .scene__bgblur {
   position: absolute; inset: 0; pointer-events: none;
-  background: url("assets/bg-landscape-blur.jpg?v=41") center / cover no-repeat;
+  background: url("assets/bg-landscape-blur.jpg?v=45") center / cover no-repeat;
   transform: scale(calc(var(--bg-scale) * 1.04)); transform-origin: 49.8% 49%;
   opacity: var(--focus, 0);
 }
 @media (orientation: portrait) {
-  .scene__bgblur { background-image: url("assets/bg-portrait-blur.jpg?v=41"); transform-origin: 47.9% 47.2%; }
-}
-.scene__bokeh {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  mix-blend-mode: screen;
+  .scene__bgblur { background-image: url("assets/bg-portrait-blur.jpg?v=45"); transform-origin: 47.9% 47.2%; }
 }
 
 /* ---------- Большая дата на развороте ---------- */
@@ -480,9 +475,9 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   --date-accent: #795025;   /* коричневый, как надпись «Ловите» */
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
-  padding: 0 11cqw 0 8cqw;
+  padding: 0 17cqw 0 14cqw;
   font-family: "Playfair Display", "Bodoni Moda", Didot, Georgia, serif;
-  font-weight: 400; font-size: 27cqw; line-height: 0.98;
+  font-weight: 400; font-size: 23cqw; line-height: 0.98;
   font-variant-numeric: lining-nums proportional-nums;
   letter-spacing: -0.01em;
   color: var(--date-soft);

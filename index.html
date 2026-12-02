@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=44" />
+  <link rel="stylesheet" href="style.css?v=45" />
 
   <script type="importmap">
     {
@@ -41,9 +41,8 @@
     <div class="scene__bg"></div>
     <canvas class="scene__canvas"></canvas>
     <div class="scene__hand"></div>
-    <!-- «перевод фокуса»: размытый фон и золотое боке -->
+    <!-- «перевод фокуса»: фон полностью размывается -->
     <div class="scene__bgblur"></div>
-    <canvas class="scene__bokeh"></canvas>
     <!-- Типографика первого экрана -->
     <div class="hero__title scene__title">
       <h1 class="catch">
@@ -109,6 +108,7 @@
               </div>
             </div>
             <div class="fold__panel fold__back">
+              <div class="invite__frame"></div>
               <!-- дата крупным шрифтом: последний знак каждой строки — акцентный -->
               <div class="bigdate" aria-label="17 июля 2027">
                 <span>1<b>7</b></span>
