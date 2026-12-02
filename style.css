@@ -275,8 +275,8 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
-/* закреплённая сцена: карточка встала → раскрылась → разворот заполнил экран (≈1.9 экрана скролла) */
-.invite { position: relative; height: 300vh; height: 300svh; pointer-events: none; }
+/* закреплённая сцена: карточка встала → раскрылась → постояла (≈1.3 экрана скролла), потом уезжает */
+.invite { position: relative; height: 230vh; height: 230svh; pointer-events: none; }
 .invite__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
@@ -449,16 +449,6 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 .fold__quote { font: italic 400 5.4cqw/1.4 var(--serif); color: var(--ink-soft); max-width: 90%; }
 .invite__cover { opacity: var(--inner-o, 1); }
 
-/* бумага, которая остаётся фоном после раскрытия */
-.scene__paper {
-  position: absolute; inset: 0; pointer-events: none;
-  opacity: var(--paper-o, 0);
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
-    #fbf6ee;
-}
-/* на бумаге подвал читается тёмным */
-.footer, .footer .names { color: color-mix(in srgb, var(--cream) calc((1 - var(--paper-o, 0)) * 100%), var(--ink)); }
 
 /* надпись «Ловите…» закреплена вместе с фоном — её перекрывает письмо, потом бумага */
 .scene__title {
@@ -468,3 +458,59 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   text-align: center;
   pointer-events: none;
 }
+
+/* ---------- Время суток ---------- */
+.tod { position: absolute; inset: 0; pointer-events: none; }
+.tod--sunset {
+  opacity: var(--tod-sunset, 0);
+  background: linear-gradient(180deg, rgba(255, 128, 70, 0.55) 0%, rgba(240, 90, 60, 0.45) 55%, rgba(120, 50, 40, 0.5) 100%);
+  mix-blend-mode: soft-light;
+}
+.tod--blue {
+  opacity: var(--tod-blue, 0);
+  background: linear-gradient(180deg, #3b4a8f 0%, #5a4c86 50%, #3a3550 100%);
+  mix-blend-mode: multiply;
+}
+.tod--night {
+  opacity: var(--tod-night, 0);
+  background: linear-gradient(180deg, #2a2f55 0%, #3a3550 55%, #2b2430 100%);
+  mix-blend-mode: multiply;
+}
+/* гирлянды загораются: слой огней совпадает с фоном пиксель в пиксель */
+.tod--lights {
+  opacity: var(--tod-lights, 0);
+  background: url("assets/lights-landscape.png?v=38") center / cover no-repeat;
+  transform: scale(var(--bg-scale)); transform-origin: 49.8% 49%;
+  mix-blend-mode: screen;
+}
+@media (orientation: portrait) {
+  .tod--lights { background-image: url("assets/lights-portrait.png?v=38"); transform-origin: 47.9% 47.2%; }
+}
+
+/* ---------- Тёмное тёплое оформление разделов с золотом ---------- */
+:root { --gold-soft: #d9b783; --night-ink: #f3e8d6; }
+.sections .card {
+  background: rgba(30, 21, 15, 0.55);
+  border: 1px solid rgba(217, 183, 131, 0.28);
+  box-shadow: 0 24px 70px rgba(10, 6, 4, 0.35);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  color: var(--night-ink);
+}
+.sections .card h2 { color: var(--gold-soft); }
+.sections .eyebrow { color: rgba(217, 183, 131, 0.85); }
+.sections .note, .sections .timeline span, .sections .menu-list span, .sections .countdown span { color: rgba(243, 232, 214, 0.62); }
+.sections .timeline li, .sections .menu-list li + li { border-color: rgba(217, 183, 131, 0.2); }
+.sections .timeline time { color: var(--gold-soft); }
+.sections .btn { background: var(--gold-soft); color: #2a1d12; }
+.sections .rsvp input[name], .sections .rsvp textarea {
+  background: rgba(255, 255, 255, 0.06); color: var(--night-ink);
+  border-color: rgba(217, 183, 131, 0.3);
+}
+.sections .rsvp input::placeholder, .sections .rsvp textarea::placeholder { color: rgba(243, 232, 214, 0.45); }
+.sections .choice span { background: rgba(255, 255, 255, 0.05); border-color: rgba(217, 183, 131, 0.3); color: var(--night-ink); }
+.sections .choice input:checked + span { background: var(--gold-soft); color: #2a1d12; border-color: var(--gold-soft); }
+.sections .menu { background: rgba(30, 21, 15, 0.6); border: 1px solid rgba(217, 183, 131, 0.25); }
+.sections .menu a { color: var(--night-ink); }
+.sections .menu a:hover { background: rgba(217, 183, 131, 0.18); }
+.footer, .footer .names { color: var(--gold-soft); }
