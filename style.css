@@ -473,3 +473,20 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   mix-blend-mode: screen;
 }
+
+/* ---------- Большая дата на развороте ---------- */
+.bigdate {
+  --date-soft: #d6a29c;     /* пыльная роза */
+  --date-accent: #c2453f;   /* акцентный красный */
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  padding: 0 11cqw 0 8cqw;
+  font-family: "Playfair Display", "Bodoni Moda", Didot, Georgia, serif;
+  font-weight: 400; font-size: 27cqw; line-height: 0.98;
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: -0.01em;
+  color: var(--date-soft);
+  opacity: var(--inner-o, 1);
+}
+.bigdate span { display: block; white-space: nowrap; }
+.bigdate b { font-weight: 400; color: var(--date-accent); }
