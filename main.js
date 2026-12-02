@@ -417,19 +417,6 @@ function updateFold() {
   root.style.setProperty("--title-o", (1 - smooth(range(y, H * 0.9, H * 1.2))).toFixed(3));
 }
 
-/* ---------- время суток: пока листаешь разделы, день сменяется вечером ---------- */
-const sectionsEl = document.querySelector(".sections");
-function updateTimeOfDay() {
-  const top = sectionsEl.getBoundingClientRect().top + scrollY;
-  const start = top - innerHeight * 0.9;
-  const end = top + sectionsEl.offsetHeight - innerHeight;
-  const t = range(scrollY, start, end);
-  root.style.setProperty("--tod-sunset", smooth(range(t, 0.0, 0.3)).toFixed(3));
-  root.style.setProperty("--tod-blue", smooth(range(t, 0.25, 0.6)).toFixed(3));
-  root.style.setProperty("--tod-night", smooth(range(t, 0.55, 0.85)).toFixed(3));
-  root.style.setProperty("--tod-lights", smooth(range(t, 0.38, 0.7)).toFixed(3));
-}
-
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 function frame() {
@@ -493,7 +480,6 @@ function frame() {
 
   updateCard(time);
   updateFold();
-  updateTimeOfDay();
 
   // — лепестки —
   petals.children.forEach((m) => {
