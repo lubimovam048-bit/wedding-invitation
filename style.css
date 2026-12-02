@@ -122,6 +122,7 @@ body {
 /* ---------- Content ---------- */
 .content {
   position: relative; z-index: 1;
+  --menu-o: 0;
   max-width: 640px; margin: 0 auto;
   padding: 0 16px 80px;
   display: flex; flex-direction: column; gap: 20px;
@@ -260,3 +261,61 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .intro__word.is-in { animation-duration: 0.01s; opacity: 1; }
 }
+
+/* ---------- Приглашение-открытка ---------- */
+.letter {
+  position: relative;
+  perspective: 1800px;
+  margin-top: 6vh;
+  transform: translateX(var(--letter-x, 0)) rotate(var(--letter-rot, 0deg));
+  transform-origin: 50% 0;
+  will-change: transform, mask-image;
+}
+.letter__body {
+  position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #fbf6ee;
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(70, 45, 20, 0.28), 0 2px 6px rgba(70, 45, 20, 0.12);
+  padding: 10px 0 30px;
+}
+.letter__body::before {
+  content: ""; position: absolute; inset: 12px; pointer-events: none;
+  border: 1px solid rgba(180, 138, 90, 0.35); border-radius: 3px;
+}
+/* секции внутри открытки — без собственных «стеклянных» плашек */
+.letter .card {
+  background: none; border: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-radius: 0; padding: 40px 34px;
+}
+.letter .card + .card { border-top: 1px solid rgba(180, 138, 90, 0.22); margin: 0 34px; padding-left: 0; padding-right: 0; }
+
+/* обложка: сложенная открытка, раскрывается вверх по сгибу */
+.letter__cover {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 3;
+  height: min(78vh, 620px);
+  transform-origin: 50% 0;
+  transform: rotateX(var(--cover-rot, 0deg));
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffaf2 0%, #f6ecdd 100%);
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(70, 45, 20, 0.28), 0 2px 6px rgba(70, 45, 20, 0.12);
+  display: grid; padding: 14px;
+}
+.letter__frame {
+  border: 1px solid rgba(180, 138, 90, 0.5);
+  outline: 1px solid rgba(180, 138, 90, 0.25); outline-offset: -7px;
+  border-radius: 3px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center;
+}
+.letter__mono { font: italic 400 clamp(64px, 16vw, 110px)/1 var(--serif); color: #4a3f33; }
+.letter__mono span { font-style: normal; color: var(--gold); font-size: 0.6em; }
+.letter__date { font: 500 22px var(--serif); letter-spacing: 0.15em; color: var(--ink-soft); }
+.letter__hint { margin-top: 26px; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+
+/* меню появляется, когда открытка раскрыта */
+.menu { opacity: var(--menu-o, 0); pointer-events: var(--menu-pe, none); transition: opacity .3s; }

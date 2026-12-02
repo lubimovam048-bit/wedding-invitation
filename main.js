@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=17",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=18",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -280,6 +280,37 @@ addEventListener("scroll", readScroll, { passive: true });
 readScroll();
 p = target;
 
+/* ---------- открытка выскальзывает из букета ---------- */
+const letter = document.querySelector(".letter");
+const content = document.querySelector(".content");
+function updateLetter() {
+  if (!letter) return;
+  const r = letter.getBoundingClientRect();
+  const t = r.top / innerHeight;                 // 1 — верх открытки у нижней кромки, 0 — у верхней
+  const rise = range(t, 1.05, 0.38);             // выезжает из-за букета
+  const open = range(t, 0.42, 0.06);             // раскрывается по сгибу
+
+  // пока выезжает — чуть повёрнута и смещена, как будто выпала; к раскрытию выравнивается
+  const settle = smooth(rise);
+  letter.style.setProperty("--letter-rot", ((1 - settle) * -7).toFixed(2) + "deg");
+  letter.style.setProperty("--letter-x", ((1 - settle) * -14).toFixed(1) + "px");
+  letter.style.setProperty("--cover-rot", (-178 * smooth(open)).toFixed(1) + "deg");
+
+  // «прячем» открытку за куполом букета: маска-круг на месте полукруга внизу экрана,
+  // круг сжимается, когда открытка раскрывается — и бумага ложится поверх букета
+  const R = (innerWidth / 2) * CONFIG.landFill * 0.93 * (1 - smooth(range(open, 0.0, 0.7)));
+  const cx = innerWidth / 2 - r.left;
+  const cy = innerHeight - r.top + innerWidth * 0.04;
+  const mask = R > 1
+    ? `radial-gradient(circle ${R.toFixed(0)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px, transparent ${(R * 0.86).toFixed(0)}px, #000 ${R.toFixed(0)}px)`
+    : "none";
+  letter.style.maskImage = letter.style.webkitMaskImage = mask;
+
+  const menuO = range(open, 0.85, 1);
+  content.style.setProperty("--menu-o", menuO.toFixed(2));
+  content.style.setProperty("--menu-pe", menuO > 0.5 ? "auto" : "none");
+}
+
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 function frame() {
@@ -338,6 +369,8 @@ function frame() {
 
   bouquet.quaternion.copy(qRock).multiply(qHover).multiply(qTumble).multiply(qSpin);
 
+
+  updateLetter();
 
   // — лепестки —
   petals.children.forEach((m) => {
