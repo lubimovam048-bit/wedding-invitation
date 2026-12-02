@@ -413,6 +413,8 @@ function updateFold() {
   foldEl.style.setProperty("--fold-x", fx.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-y", fy.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-s", s.toFixed(4));
+  // надпись «Ловите…» скрыта под открыткой; когда открытка уезжает, надписи уже нет
+  root.style.setProperty("--title-o", (1 - smooth(range(y, H * 0.9, H * 1.2))).toFixed(3));
 }
 
 /* ---------- время суток: пока листаешь разделы, день сменяется вечером ---------- */
