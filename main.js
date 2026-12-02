@@ -6,26 +6,28 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=8",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=9",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
   // точка вылета — центр арки на фоне (доли ширины/высоты картинки)
   anchor: {
-    landscape: { img: [1672, 941], at: [0.504, 0.64] },
-    portrait:  { img: [941, 1672], at: [0.489, 0.55] },
+    // at — где невидимая невеста держит букет (на уровне талии, под аркой);
+    // archWidth — ширина арки в долях ширины картинки
+    landscape: { img: [1672, 941], at: [0.504, 0.645], archWidth: 0.242 },
+    portrait:  { img: [941, 1672], at: [0.489, 0.56], archWidth: 0.436 },
   },
 
   // куда букет «приземляется» (экранные координаты NDC: -1..1) и на каком расстоянии от камеры
   // после приземления купол букета — полукруг на всю ширину экрана:
   // центр на нижней кромке, диаметр = ширина экрана × landFill
   landFill: 1.04,
-  startFill: 0.13,     // размер букета в арке (доля ширины экрана)
+  inHands: 0.14,       // букет в руках невесты: ~30 см при арке ~2,2 м
 
   // физика броска
   throwHeight: 0.15,   // высота дуги (доля расстояния до арки)
-  hoverBob: 0.05,      // амплитуда парения в арке
-  launchDip: 0.06,     // «присед» перед подбросом
+  hoverBob: 0.008,     // амплитуда парения в арке (доля расстояния)
+  launchDip: 0.01,     // «присед» перед подбросом (доля расстояния)
   haloStrength: 0.55,  // сияние вокруг парящего букета
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
@@ -231,6 +233,7 @@ function anchorNDC(bgScale) {
   const ox = innerWidth * o.at[0], oy = innerHeight * o.at[1];
   x = ox + (x - ox) * bgScale;
   y = oy + (y - oy) * bgScale;
+  archScreenFrac = (o.archWidth * w * bgScale) / innerWidth;
   return [(x / innerWidth) * 2 - 1, -((y / innerHeight) * 2 - 1)];
 }
 
@@ -242,10 +245,11 @@ function ndcToWorld(nx, ny, dist, out) {
 // точка приземления в координатах камеры: центр купола на нижней кромке экрана,
 // расстояние подобрано так, чтобы диаметр купола занял всю ширину
 let domeDiameter = CONFIG.bouquetSize * 0.85;
+let archScreenFrac = 0.4;
 // стартовое расстояние: букет в арке занимает startFill ширины экрана
 function startDistance() {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  return domeDiameter / (CONFIG.startFill * 2 * tanV * camera.aspect);
+  return domeDiameter / (CONFIG.inHands * archScreenFrac * 2 * tanV * camera.aspect);
 }
 function landPoint(out) {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -321,7 +325,7 @@ function frame() {
   // 1) левитация: пока не начали листать (и чуть после) — парит в центре арки
   const hover = 1 - smooth(range(p, 0.04, 0.12));
   // 2) толчок: перед броском букет чуть «приседает», как будто его подкидывают снизу
-  const dip = Math.sin(range(p, 0.03, 0.08) * Math.PI) * CONFIG.launchDip;
+  const dip = Math.sin(range(p, 0.03, 0.08) * Math.PI) * CONFIG.launchDip * d0;
   // 3) полёт
   const fly = range(p, 0.07, 0.7);
   const u = 1 - Math.pow(1 - fly, CONFIG.slowmo);
@@ -329,7 +333,7 @@ function frame() {
   bouquet.position.lerpVectors(P0, P1, u);
   bouquet.position.y += CONFIG.throwHeight * d0 * 4 * u * (1 - u);       // парабола: вверх, зависание, падение
   bouquet.position.x += Math.sin(u * Math.PI) * CONFIG.drift * d0;       // лёгкий снос ветром
-  bouquet.position.y += hover * CONFIG.hoverBob * Math.sin(time * 1.6) - dip;
+  bouquet.position.y += hover * CONFIG.hoverBob * d0 * Math.sin(time * 1.6) - dip;
 
   // в полёте: кувырки через «голову» с постоянной угловой скоростью + вращение вокруг стебля
   tumbleAxis.set(1, 0.18 * Math.sin(u * 5.0), 0.12 * Math.cos(u * 3.0)).normalize();
