@@ -505,6 +505,7 @@ window.__wedding = { bouquet, camera };
    Пока идёт загрузка, висит «Готовы?»; отсчёт стартует, когда всё загрузилось.
    ========================================================= */
 const intro = document.querySelector(".intro");
+if (!intro) document.fonts.ready.then(() => document.documentElement.classList.add("is-revealed"));
 if (intro) {
   const word = intro.querySelector(".intro__word");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -526,11 +527,18 @@ if (intro) {
   (async () => {
     // «Готовы?» висит, пока грузятся фон и букет (минимум 1,4 с, максимум 10 с)
     await show("Готовы?", 1400, "is-question");
-    await Promise.race([Promise.all([bgReady, modelPromise, document.fonts.ready]), wait(10000)]);
+    // шрифты надписи грузим заранее, чтобы анимация не прыгала
+    const fontsReady = Promise.all([
+      document.fonts.load('100px "bickham-script-pro-3"', "Ловите"),
+      document.fonts.load('100px "Great Vibes"', "Ловите"),
+      document.fonts.load('500 30px "Cormorant Garamond"', "ПРИГЛАШЕНИЕ"),
+    ]).then(() => document.fonts.ready);
+    await Promise.race([Promise.all([bgReady, modelPromise, fontsReady]), wait(10000)]);
     word.classList.add("is-out");
     await wait(500);
     for (const n of ["3", "2", "1"]) await show(n, 900, "is-number");
     intro.classList.add("is-done");    // занавес уходит, сцена фокусируется
+    document.documentElement.classList.add("is-revealed"); // проявляется надпись «Ловите»
     document.documentElement.classList.remove("is-intro");
     await wait(1200);
     intro.remove();

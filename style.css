@@ -80,7 +80,11 @@ body {
   text-align: center;
   padding: max(9vh, 56px) 24px 0;
 }
-.hero__title { opacity: var(--title-o); transform: translateY(calc((1 - var(--title-o)) * -30px)); }
+.hero__title {
+  opacity: var(--title-o); transform: translateY(calc((1 - var(--title-o)) * -30px));
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%;
+}
 .eyebrow {
   font-family: var(--sans); font-weight: 400;
   font-size: 12px; letter-spacing: 0.35em; text-transform: uppercase;
@@ -346,4 +350,87 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 }
 @media (orientation: portrait) {
   .bride-head { height: 54vh; }
+}
+
+/* ---------- Типографика первого экрана: «Ловите / приглашение на нашу свадьбу!» ---------- */
+:root {
+  --catch-ink: #795025;
+  --catch-bow: #b98b49;
+  /* «Ловите»: ~230px на 1440, до 90% ширины на телефоне, и не выше ~22% высоты экрана, чтобы не залезть на арку */
+  --catch-size: clamp(64px, min(16vw, 23vh), 250px);
+  --catch-sub: clamp(13px, min(2.15vw, 3.6vh), 32px);
+}
+.hero__sticky { padding-top: max(4.5vh, 28px); overflow: hidden; }
+.catch { margin: 0; font-weight: normal; display: flex; flex-direction: column; align-items: center; }
+.catch__word {
+  /* Bickham Script Pro 3 (Adobe Fonts) — пока он не подключён, работает временная каллиграфия с кириллицей */
+  font-family: "bickham-script-pro-3", "Bickham Script Pro 3", "Great Vibes", cursive;
+  font-size: var(--catch-size);
+  line-height: 1;
+  color: var(--catch-ink);
+  /* росчерки первой и последней буквы: позиционные формы + контекстные/стилистические альтернативы */
+  font-feature-settings: "init" 1, "fina" 1, "calt" 1, "liga" 1, "salt" 1, "swsh" 0;
+  font-kerning: normal;
+  white-space: nowrap;
+  /* поля под росчерки, чтобы они не обрезались при раскрытии */
+  padding: 0.12em 0.45em 0.08em;
+  margin: -0.12em -0.45em -0.06em;
+  text-shadow: none;
+}
+.catch__sub {
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: calc(var(--catch-size) * -0.04);
+  font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500;
+  font-size: var(--catch-sub); line-height: 1.5;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--catch-ink);
+  /* компенсация хвостового трекинга, чтобы строки были по центру оптически */
+  padding-left: 0.25em;
+}
+.catch__bow {
+  width: clamp(200px, 32vw, 460px); height: auto;
+  margin-top: calc(var(--catch-sub) * 0.55);
+  overflow: visible;
+}
+.catch__bow path, .catch__bow ellipse {
+  stroke: var(--catch-bow); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+@media (orientation: portrait), (max-width: 700px) {
+  :root {
+    --catch-size: clamp(64px, min(26vw, 15vh), 160px);
+    --catch-sub: clamp(12px, min(3.9vw, 2.3vh), 20px);
+  }
+  .catch__sub { letter-spacing: 0.2em; padding-left: 0.2em; }
+  .catch__bow { width: clamp(180px, 62vw, 320px); }
+}
+
+/* --- появление: слово раскрывается слева направо, затем строки, последним рисуется бантик (~1.8 с) --- */
+html:not(.is-revealed) .catch__word { clip-path: inset(-30% 100% -30% -30%); opacity: 0; }
+html:not(.is-revealed) .catch__line { opacity: 0; transform: translateY(0.5em); }
+html:not(.is-revealed) .catch__bow path, html:not(.is-revealed) .catch__bow ellipse { stroke-dashoffset: 1; }
+.catch__bow path, .catch__bow ellipse { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+html.is-revealed .catch__word { animation: catch-reveal 1.05s cubic-bezier(.45,.05,.25,1) both; }
+html.is-revealed .catch__line { animation: catch-line 0.6s ease-out both; }
+html.is-revealed .catch__line:nth-child(1) { animation-delay: 0.7s; }
+html.is-revealed .catch__line:nth-child(2) { animation-delay: 0.9s; }
+html.is-revealed .catch__bow path, html.is-revealed .catch__bow ellipse { animation: catch-draw 0.7s ease-in-out 1.1s both; }
+html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
+
+@keyframes catch-reveal {
+  from { clip-path: inset(-30% 100% -30% -30%); opacity: 0.15; }
+  to   { clip-path: inset(-30% -30% -30% -30%); opacity: 1; }
+}
+@keyframes catch-line {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes catch-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-revealed .catch__word, html.is-revealed .catch__line,
+  html.is-revealed .catch__bow path, html.is-revealed .catch__bow ellipse { animation: catch-fade 0.4s ease both; }
+  html:not(.is-revealed) .catch__word { clip-path: none; }
+  @keyframes catch-fade { from { opacity: 0; } to { opacity: 1; } }
 }
