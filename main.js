@@ -23,13 +23,13 @@ const CONFIG = {
   startFill: 0.13,     // размер букета в арке (доля ширины экрана)
 
   // физика броска
-  throwHeight: 1.6,    // высота дуги (в единицах сцены)
+  throwHeight: 0.15,   // высота дуги (доля расстояния до арки)
   hoverBob: 0.05,      // амплитуда парения в арке
   launchDip: 0.06,     // «присед» перед подбросом
   haloStrength: 0.55,  // сияние вокруг парящего букета
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
-  drift: 0.6,          // снос в сторону
+  drift: 0.04,         // снос в сторону (доля расстояния до арки)
   slowmo: 1.25,        // >1 — букет замедляется на подлёте (1 — без замедления)
 
   maxBlur: 14,                          // px, размытие букета после приземления
@@ -314,7 +314,8 @@ function frame() {
 
   // — букет: левитирует в арке → его подбрасывает → летит к нам —
   const [ax, ay] = anchorNDC(bgScale);
-  ndcToWorld(ax, ay, startDistance(), P0);
+  const d0 = startDistance();
+  ndcToWorld(ax, ay, d0, P0);
   landPoint(P1);
 
   // 1) левитация: пока не начали листать (и чуть после) — парит в центре арки
@@ -326,8 +327,8 @@ function frame() {
   const u = 1 - Math.pow(1 - fly, CONFIG.slowmo);
 
   bouquet.position.lerpVectors(P0, P1, u);
-  bouquet.position.y += CONFIG.throwHeight * 4 * u * (1 - u);       // парабола: вверх, зависание, падение
-  bouquet.position.x += Math.sin(u * Math.PI) * CONFIG.drift;       // лёгкий снос ветром
+  bouquet.position.y += CONFIG.throwHeight * d0 * 4 * u * (1 - u);       // парабола: вверх, зависание, падение
+  bouquet.position.x += Math.sin(u * Math.PI) * CONFIG.drift * d0;       // лёгкий снос ветром
   bouquet.position.y += hover * CONFIG.hoverBob * Math.sin(time * 1.6) - dip;
 
   // в полёте: кувырки через «голову» с постоянной угловой скоростью + вращение вокруг стебля
