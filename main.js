@@ -434,7 +434,9 @@ function frame() {
   const blur = smooth(range(p, 0.74, 0.95)) * CONFIG.maxBlur;
   const shade = range(p, 0.75, 1);
   const bgScale = 1 + 0.06 * smooth(p);
-  root.style.setProperty("--title-o", titleO.toFixed(3));
+  // надпись «Ловите…» стоит на месте — её перекрывает прилетающее письмо; уходят только подсказки
+  root.style.setProperty("--title-o", "1");
+  root.style.setProperty("--hint-o", titleO.toFixed(3));
   root.style.setProperty("--date-o", dateO.toFixed(3));
   root.style.setProperty("--blur", blur.toFixed(2) + "px");
   root.style.setProperty("--shade", shade.toFixed(3));
