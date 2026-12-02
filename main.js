@@ -402,7 +402,7 @@ function frame() {
   const dateO = range(p, 0.22, 0.34) * (1 - range(p, 0.58, 0.7));
   const blur = smooth(range(p, 0.74, 0.95)) * CONFIG.maxBlur;
   const shade = range(p, 0.75, 1);
-  const bgScale = 1 + 0.06 * smooth(p);
+  const bgScale = 1 + 0.06 * smooth(p) + 0.05 * smooth(range(scrollY, hero.offsetHeight - innerHeight, hero.offsetHeight));
   root.style.setProperty("--title-o", titleO.toFixed(3));
   root.style.setProperty("--date-o", dateO.toFixed(3));
   root.style.setProperty("--blur", blur.toFixed(2) + "px");
@@ -456,7 +456,11 @@ function frame() {
     const S = veilProgress();
     root.style.setProperty("--light-o", smooth(range(S, 0.45, 0.8)).toFixed(3));
     // невеста выходит из-за правого края, на взмахе уходит обратно
-    root.style.setProperty("--head-in", (smooth(range(S, 0.0, 0.15)) * (1 - smooth(range(S, 0.55, 0.85)))).toFixed(3));
+    // камера плавно панорамирует вправо — в кадр входит стоящая у края невеста.
+    // Она ближе к камере, чем поле, поэтому смещается сильнее (параллакс)
+    const heroEnd = hero.offsetHeight - innerHeight;
+    const pan = smooth(range(scrollY, heroEnd + innerHeight * 0.05, heroEnd + innerHeight * 0.6));
+    root.style.setProperty("--pan", pan.toFixed(4));
   }
 
   // — лепестки —

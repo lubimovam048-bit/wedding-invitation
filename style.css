@@ -24,7 +24,12 @@ body {
 }
 
 /* ---------- Scene ---------- */
-.scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+}
+/* панорама камеры: дальний план (поле) смещается меньше всего */
+.scene__bg, .scene__hand { translate: calc(var(--pan, 0) * -4.5vw) 0; }
+.scene__canvas { translate: calc(var(--pan, 0) * -9vw) 0; }
 .scene__bg {
   position: absolute; inset: 0;
   background: url("assets/bg-landscape.jpg?v=10") center / cover no-repeat;
@@ -332,10 +337,11 @@ html.is-intro, html.is-intro body { overflow: hidden; }
   height: clamp(300px, 62vh, 780px); width: auto;
   pointer-events: none;
   /* лицо уходит за правый край — видно затылок и пучок */
-  transform: translateX(calc(32% + (1 - var(--head-in, 0)) * 75%));
-  opacity: var(--head-in, 0);
+  /* ближний план: при панораме въезжает в кадр быстрее фона; лицо остаётся за правым краем */
+  transform: translateX(calc(32% + (1 - var(--pan, 0)) * 85%));
+  opacity: calc(1 - var(--light-o, 0));
   filter: drop-shadow(0 10px 30px rgba(60, 38, 15, 0.25));
 }
 @media (orientation: portrait) {
-  .bride-head { height: 46vh; transform: translateX(calc(40% + (1 - var(--head-in, 0)) * 70%)); }
+  .bride-head { height: 46vh; transform: translateX(calc(40% + (1 - var(--pan, 0)) * 80%)); }
 }
