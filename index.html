@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=34" />
+  <link rel="stylesheet" href="style.css?v=35" />
 
   <script type="importmap">
     {
@@ -42,6 +42,7 @@
     <canvas class="scene__canvas"></canvas>
     <div class="scene__hand"></div>
     <div class="scene__shade"></div>
+    <div class="scene__paper"></div>
     <div class="scene__grain"></div>
   </div>
 
@@ -85,13 +86,37 @@
     <!-- Приглашение 10:15: лежит в букете, прилетает и «прилипает» к экрану по центру -->
     <section class="invite" id="invite">
       <div class="invite__stage">
-        <div class="invite__card">
-          <div class="invite__frame"></div>
-          <div class="invite__cover">
-            <p class="eyebrow">Приглашаем на свадьбу</p>
-            <p class="cover__names">Анна<span>&</span>Михаил</p>
-            <p class="cover__date">12 · 07 · 2027</p>
-            <p class="cover__place">Усадьба «Луговая»</p>
+        <!-- Складная открытка 10:15: обложка раскрывается по сгибу, разворот заполняет экран -->
+        <div class="invite__card fold">
+          <!-- внутренняя правая (на телефоне — нижняя) сторона -->
+          <div class="fold__panel fold__inside">
+            <div class="invite__frame"></div>
+            <div class="fold__text">
+              <p class="eyebrow">Дорогие гости</p>
+              <p class="fold__title">Мы женимся!</p>
+              <p class="fold__body">Будем счастливы разделить с вами один из самых важных дней нашей жизни — летним вечером, в поле, под открытым небом.</p>
+              <p class="cover__date">12 · 07 · 2027</p>
+              <p class="cover__place">суббота, 16:00</p>
+            </div>
+          </div>
+          <!-- обложка: лицевая сторона и её изнанка -->
+          <div class="fold__cover">
+            <div class="fold__panel fold__front">
+              <div class="invite__frame"></div>
+              <div class="invite__cover">
+                <p class="eyebrow">Приглашаем на свадьбу</p>
+                <p class="cover__names">Анна<span>&</span>Михаил</p>
+                <p class="cover__date">12 · 07 · 2027</p>
+                <p class="cover__place">Усадьба «Луговая»</p>
+              </div>
+            </div>
+            <div class="fold__panel fold__back">
+              <div class="invite__frame"></div>
+              <div class="fold__text">
+                <p class="fold__mono">А<span>&</span>М</p>
+                <p class="fold__quote">«Любовь — это когда хочется разделить с кем-то каждый закат»</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -182,6 +207,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=34"></script>
+  <script type="module" src="main.js?v=35"></script>
 </body>
 </html>

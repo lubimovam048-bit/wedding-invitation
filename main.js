@@ -390,6 +390,38 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   return cv;
 }
 
+/* ---------- складная открытка: раскрытие → разворот заполняет экран → бумага становится фоном ---------- */
+const inviteEl = document.querySelector(".invite");
+const contentEl = document.querySelector(".content");
+const foldEl = document.querySelector(".fold");
+function updateFold() {
+  const H = innerHeight, W = innerWidth;
+  const y = scrollY - (inviteEl.offsetTop + contentEl.offsetTop);   // 0 — карточка встала по центру
+  const open = smooth(range(y, H * 0.15, H * 0.95));
+  const zoom = smooth(range(y, H * 1.0, H * 1.75));
+  const portrait = isPortrait();
+  const w = foldEl.offsetWidth, h = foldEl.offsetHeight;
+
+  // раскрываясь, разворот смещается, чтобы встать по центру экрана
+  const fx = portrait ? 0 : (w / 2) * open;
+  const fy = portrait ? (h / 2) * open : 0;
+  // разворот укрупняется, пока его бумага не закроет весь экран
+  const spreadW = portrait ? w : w * 2, spreadH = portrait ? h * 2 : h;
+  const cover = Math.max(W / spreadW, H / spreadH) * 1.12;
+  const s = lerp(1, cover, zoom * zoom);
+
+  foldEl.style.setProperty("--open", open.toFixed(4));
+  foldEl.style.setProperty("--crease", Math.sin(Math.PI * open).toFixed(3));
+  foldEl.style.setProperty("--fold-x", (fx * s).toFixed(1) + "px");
+  foldEl.style.setProperty("--fold-y", (fy * s).toFixed(1) + "px");
+  foldEl.style.setProperty("--fold-s", s.toFixed(4));
+  foldEl.style.setProperty("--shadow", (1 - zoom).toFixed(3));
+  foldEl.style.setProperty("--inner-o", (1 - smooth(range(y, H * 1.0, H * 1.3))).toFixed(3));
+  const paper = smooth(range(y, H * 1.45, H * 1.8));
+  root.style.setProperty("--paper-o", paper.toFixed(3));
+  foldEl.style.setProperty("--fold-o", (1 - smooth(range(y, H * 1.75, H * 1.9))).toFixed(3));
+}
+
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 function frame() {
@@ -450,6 +482,7 @@ function frame() {
 
 
   updateCard(time);
+  updateFold();
 
   // — лепестки —
   petals.children.forEach((m) => {

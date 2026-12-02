@@ -275,11 +275,13 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
-/* карточка немного держится по центру, потом уезжает со скроллом */
-.invite { position: relative; height: 140vh; height: 140svh; pointer-events: none; }
+/* закреплённая сцена: карточка встала → раскрылась → разворот заполнил экран (≈1.9 экрана скролла) */
+.invite { position: relative; height: 300vh; height: 300svh; pointer-events: none; }
 .invite__stage {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
+  perspective: 2200px;
+  overflow: hidden;
 }
 .invite__card {
   --w: min(84vw, calc(76svh / 1.5), 440px);
@@ -397,3 +399,63 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   html:not(.is-revealed) .catch__word { clip-path: none; }
   @keyframes catch-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* ---------- Складная открытка ---------- */
+.fold {
+  /* сама «книжка»: без фона и тени — их несут панели */
+  background: none !important; box-shadow: none !important;
+  transform-style: preserve-3d;
+  transform: translate(var(--fold-x, 0px), var(--fold-y, 0px)) scale(var(--fold-s, 1));
+  opacity: calc(var(--invite-o, 0) * var(--fold-o, 1));
+}
+.fold__panel {
+  position: absolute; inset: 0;
+  border-radius: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #fbf6ee;
+  box-shadow: 0 30px 80px rgba(60, 38, 15, calc(0.35 * var(--shadow, 1))), 0 3px 8px rgba(60, 38, 15, calc(0.18 * var(--shadow, 1)));
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.fold__cover {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;                         /* сгиб слева — открывается как книжка */
+  transform: rotateY(calc(var(--open, 0) * -180deg));
+}
+.fold__front { z-index: 2; }
+.fold__back { transform: rotateY(180deg); }
+/* лёгкая тень на развороте у сгиба, пока обложка в движении */
+.fold__inside::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
+  background: linear-gradient(90deg, rgba(90, 60, 30, calc(0.18 * var(--crease, 0))), transparent 35%);
+}
+@media (orientation: portrait) {
+  .fold__cover { transform-origin: 50% 0; transform: rotateX(calc(var(--open, 0) * 180deg)); }
+  .fold__back { transform: rotateX(180deg); }
+  .fold__inside::after { background: linear-gradient(180deg, rgba(90, 60, 30, calc(0.18 * var(--crease, 0))), transparent 35%); }
+}
+
+.fold__text {
+  position: absolute; inset: 0; padding: 14cqw 12cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.4cqw;
+  text-align: center; opacity: var(--inner-o, 1);
+}
+.fold__text .eyebrow { font-size: 2.9cqw; letter-spacing: 0.35em; }
+.fold__title { font: 500 10cqw/1.05 var(--serif); color: #4a3f33; }
+.fold__body { font-size: 4cqw; line-height: 1.55; font-weight: 300; color: var(--ink); }
+.fold__mono { font: italic 400 22cqw/1 var(--serif); color: #4a3f33; }
+.fold__mono span { font-style: normal; color: var(--gold); font-size: 0.5em; padding: 0 0.1em; }
+.fold__quote { font: italic 400 5.4cqw/1.4 var(--serif); color: var(--ink-soft); max-width: 90%; }
+.invite__cover { opacity: var(--inner-o, 1); }
+
+/* бумага, которая остаётся фоном после раскрытия */
+.scene__paper {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--paper-o, 0);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #fbf6ee;
+}
+/* на бумаге подвал читается тёмным */
+.footer, .footer .names { color: color-mix(in srgb, var(--cream) calc((1 - var(--paper-o, 0)) * 100%), var(--ink)); }
