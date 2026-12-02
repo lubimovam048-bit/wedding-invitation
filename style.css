@@ -310,7 +310,7 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 /* ---------- Фата ---------- */
 .veil3d {
   position: fixed; inset: 0; width: 100%; height: 100%;
-  z-index: 4; pointer-events: none;
+  z-index: 5; pointer-events: none;
   opacity: 0; transition: opacity .6s ease;
 }
 
@@ -325,3 +325,17 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 }
 .footer { color: color-mix(in srgb, var(--cream) calc((1 - var(--light-o, 0)) * 100%), var(--ink)); }
 .footer .names { color: inherit; }
+
+/* ---------- Невеста у края ---------- */
+.bride-head {
+  position: fixed; right: 0; bottom: 0; z-index: 4;
+  height: clamp(300px, 62vh, 780px); width: auto;
+  pointer-events: none;
+  /* лицо уходит за правый край — видно затылок и пучок */
+  transform: translateX(calc(32% + (1 - var(--head-in, 0)) * 75%));
+  opacity: var(--head-in, 0);
+  filter: drop-shadow(0 10px 30px rgba(60, 38, 15, 0.25));
+}
+@media (orientation: portrait) {
+  .bride-head { height: 46vh; transform: translateX(calc(40% + (1 - var(--head-in, 0)) * 70%)); }
+}

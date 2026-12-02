@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=22";
+import { createVeil } from "./veil.js?v=23";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=22",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=23",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -452,7 +452,12 @@ function frame() {
 
   updateCard(time);
   // светлый фон проявляется под фатой, пока она застилает экран, и остаётся
-  root.style.setProperty("--light-o", smooth(range(veilProgress(), 0.38, 0.78)).toFixed(3));
+  {
+    const S = veilProgress();
+    root.style.setProperty("--light-o", smooth(range(S, 0.45, 0.8)).toFixed(3));
+    // невеста выходит из-за правого края, на взмахе уходит обратно
+    root.style.setProperty("--head-in", (smooth(range(S, 0.0, 0.15)) * (1 - smooth(range(S, 0.55, 0.85)))).toFixed(3));
+  }
 
   // — лепестки —
   petals.children.forEach((m) => {
@@ -523,9 +528,18 @@ if (intro) {
 }
 
 
-/* ---------- фата: взмахом застилает экран и меняет фон на светлый ---------- */
+/* ---------- невеста у края + фата: взмахом застилает экран и меняет фон на светлый ---------- */
+const brideHead = document.querySelector(".bride-head");
+const BUN = { x: 0.38, y: 0.47 };   // где к пучку крепится фата (доли картинки)
 const veilProgress = () => {
   const heroEnd = hero.offsetHeight - innerHeight;
-  return range(scrollY, heroEnd + innerHeight * 0.3, heroEnd + innerHeight * 1.2);
+  return range(scrollY, heroEnd + innerHeight * 0.15, heroEnd + innerHeight * 1.7);
 };
-createVeil({ canvas: document.querySelector(".veil3d"), getProgress: veilProgress });
+createVeil({
+  canvas: document.querySelector(".veil3d"),
+  getProgress: veilProgress,
+  getPin: () => {
+    const r = brideHead.getBoundingClientRect();
+    return { x: r.left + r.width * BUN.x, y: r.top + r.height * BUN.y };
+  },
+});
