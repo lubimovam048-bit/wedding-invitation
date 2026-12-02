@@ -32,7 +32,12 @@ export const VEIL = {
   dotsU: 190,          // точек вдоль фаты
   dotsV: 110,          // точек поперёк
   dotSize: 2.4,        // размер точки (px при обычном удалении)
-  filmOpacity: 0.14,   // едва заметная «плёнка» под точками, чтобы читалась ткань
+  filmOpacity: 0.1,    // едва заметная «плёнка» под точками, чтобы читалась ткань
+  // частицы: как облако точек, которое плавно держится формы фаты
+  follow: 4.5,         // как быстро точка догоняет своё место на ткани (меньше — плавнее, тягучее)
+  drift: 0.006,        // постоянный мягкий дрейф (доля высоты экрана)
+  stir: 0.05,          // насколько скролл взбалтывает точки
+  scatter: 0.35,       // разлёт в конце, когда фон становится светлым
 };
 
 export function createVeil({ canvas, getProgress, getPin }) {
@@ -81,7 +86,9 @@ export function createVeil({ canvas, getProgress, getPin }) {
 
   /* --- точки: плотная сетка тюля, интерполированная по симуляции ткани --- */
   const DU = VEIL.dotsU, DV = VEIL.dotsV, DN = DU * DV;
-  const dPos = new Float32Array(DN * 3);
+  const dPos = new Float32Array(DN * 3);       // где точка сейчас (рисуем)
+  const dTgt = new Float32Array(DN * 3);       // её место на ткани
+  let dotsReady = false;
   const dU = new Float32Array(DN), dV = new Float32Array(DN), dRnd = new Float32Array(DN);
   for (let j = 0; j < DV; j++)
     for (let i = 0; i < DU; i++) {
@@ -133,8 +140,8 @@ export function createVeil({ canvas, getProgress, getPin }) {
   dots.frustumCulled = false;
   scene.add(dots);
 
-  // билинейная выборка из сетки симуляции
-  function updateDots() {
+  // место каждой точки на ткани — билинейно из сетки симуляции
+  function sampleTargets() {
     for (let k = 0; k < DN; k++) {
       const fu = dU[k] * (C - 1), fv = dV[k] * (R - 1);
       const c0 = Math.min(C - 2, Math.floor(fu)), r0 = Math.min(R - 2, Math.floor(fv));
@@ -143,8 +150,37 @@ export function createVeil({ canvas, getProgress, getPin }) {
       for (let q = 0; q < 3; q++) {
         const top = pos[a + q] + (pos[b + q] - pos[a + q]) * tu;
         const bot = pos[c + q] + (pos[d + q] - pos[c + q]) * tu;
-        dPos[k * 3 + q] = top + (bot - top) * tv;
+        dTgt[k * 3 + q] = top + (bot - top) * tv;
       }
+    }
+  }
+
+  // вихревой шум (curl от суммы синусов) — плавный, без «дрожи»
+  function curl(x, y, z, t, out) {
+    out[0] = Math.cos(1.7 * y + 0.6 * t) - Math.sin(1.3 * z - 0.4 * t) + 0.5 * Math.cos(3.1 * y - 0.9 * t);
+    out[1] = Math.cos(1.5 * z + 0.5 * t) - Math.sin(1.9 * x + 0.7 * t) + 0.5 * Math.cos(2.7 * z + 0.8 * t);
+    out[2] = Math.cos(1.6 * x - 0.5 * t) - Math.sin(1.4 * y + 0.6 * t) + 0.5 * Math.cos(2.9 * x - 0.7 * t);
+  }
+  const cv = [0, 0, 0];
+
+  function updateDots(dt, t, stirAmt, scatterAmt) {
+    sampleTargets();
+    if (!dotsReady) { dPos.set(dTgt); dotsReady = true; }
+    const k = 1 - Math.exp(-VEIL.follow * (1 - 0.85 * scatterAmt) * dt);
+    const amp = visH * (VEIL.drift + VEIL.stir * stirAmt + VEIL.scatter * scatterAmt * scatterAmt);
+    const f = 2.2 / visH;
+    for (let i = 0; i < DN; i++) {
+      const o = i * 3;
+      const x = dPos[o], y = dPos[o + 1], z = dPos[o + 2];
+      // у пучка точки держатся крепче, к свободному краю — свободнее
+      const free = 0.25 + 0.75 * dU[i];
+      curl(x * f + dRnd[i] * 3, y * f, z * f, t * 0.6 + dRnd[i], cv);
+      const tx = dTgt[o] + cv[0] * amp * free;
+      const ty = dTgt[o + 1] + cv[1] * amp * free;
+      const tz = dTgt[o + 2] + cv[2] * amp * free;
+      dPos[o] = x + (tx - x) * k;
+      dPos[o + 1] = y + (ty - y) * k;
+      dPos[o + 2] = Math.min(-0.2, z + (tz - z) * k);
     }
     dGeo.attributes.position.needsUpdate = true;
   }
@@ -302,7 +338,7 @@ export function createVeil({ canvas, getProgress, getPin }) {
     const vis = sm(rng(S, 0, 0.06)) * (1 - sm(rng(S, VEIL.fade[0], VEIL.fade[1])));
     canvas.style.opacity = vis > 0 ? "1" : "0";
     if (vis > 0) {
-      if (!wasVisible) resetPose();
+      if (!wasVisible) { resetPose(); dotsReady = false; }
       readPin();
       const wind = gust * VEIL.windFromScroll + Math.sin(Math.PI * Math.min(1, e * 1.15)) * VEIL.sweepWind + e * 2.5;
       const h = dt / VEIL.steps;
@@ -312,7 +348,7 @@ export function createVeil({ canvas, getProgress, getPin }) {
       geo.computeVertexNormals();
       const op = (VEIL.opacityRest + (VEIL.opacityPeak - VEIL.opacityRest) * Math.sin(Math.PI * e)) * vis;
       mat.opacity = op * VEIL.filmOpacity;
-      updateDots();
+      updateDots(dt, now / 1000, Math.min(1, gust), sm(rng(S, VEIL.fade[0] - 0.12, VEIL.fade[1])));
       dMat.uniforms.uTime.value = now / 1000;
       dMat.uniforms.uOpacity.value = Math.min(1, op * 1.25);
       dMat.uniforms.uDissolve.value = sm(rng(S, VEIL.fade[0] - 0.1, VEIL.fade[1]));
