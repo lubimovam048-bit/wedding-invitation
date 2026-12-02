@@ -295,7 +295,8 @@ const cardScene = new THREE.Scene();
 // тот же свет, что и в основной сцене, — чтобы при переходе карточки между слоями ничего не прыгало
 scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()));
 
-const CARD_W = 0.15, CARD_H = CARD_W * 1.5;
+const ENV_ASPECT = 0.699;                         // конверт: ширина / высота
+const CARD_W = 0.15, CARD_H = CARD_W / ENV_ASPECT;
 applyEmboss();
 const embossImg = embossImage();
 const cardTex = new THREE.CanvasTexture(drawCardTexture());
@@ -320,7 +321,7 @@ const inBouquet = new THREE.Matrix4().compose(
 );
 const mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3();
 const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
-const htmlCard = document.querySelector(".invite__card");
+const htmlCard = document.querySelector(".env__back"); // в полёте — закрытый конверт
 const easeOutBack = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
 
 function updateCard(time) {
@@ -369,31 +370,37 @@ function updateCard(time) {
   cardRenderer.render(cardScene, camera);
 }
 
-// лицевая сторона карточки — та же, что первый слайд HTML-карточки
+// закрытый конверт — так же, как HTML-версия: карман, клапан, печать
 function drawCardTexture(cv = document.createElement("canvas")) {
-  const W = 1000, H = 1500;
+  const W = 1000, H = Math.round(1000 / ENV_ASPECT);
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  g.fillStyle = "#fbf6ee"; g.fillRect(0, 0, W, H);
-  if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
-  g.textAlign = "center"; g.textBaseline = "middle";
-  const serif = '"Cormorant Garamond", Georgia, serif', sans = '"Montserrat", system-ui, sans-serif';
-  const spaced = (txt, y, font, color, spacing) => {
-    g.font = font; g.fillStyle = color;
-    if (g.letterSpacing !== undefined) g.letterSpacing = spacing + "px";
-    g.fillText(txt, W / 2, y);
-    if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
-  };
-  // как на первом экране: каллиграфия для имён, Cormorant Garamond Medium капсом — для строк
-  const script = '"bickham-script-pro-3", "Great Vibes", cursive';
-  const caps = '"Cormorant Garamond", Georgia, serif';
-  const ink = "#795025";
-  spaced("ПРИГЛАШАЕМ НА СВАДЬБУ", 478, `500 27px ${caps}`, ink, 7);
-  spaced("Анна", 600, `125px ${script}`, ink, 0);
-  spaced("&", 700, `italic 400 56px ${caps}`, "#b48a5a", 0);
-  spaced("Михаил", 800, `125px ${script}`, ink, 0);
-  spaced("17 · 07 · 2027", 930, `500 46px ${caps}`, ink, 8);
-  spaced("УСАДЬБА «ЛУГОВАЯ»", 1010, `500 27px ${caps}`, ink, 7);
+  g.fillStyle = "#f7efe2"; g.fillRect(0, 0, W, H);
+  // карман: линии сгибов
+  g.strokeStyle = "rgba(120,92,58,0.22)"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W / 2, H * 0.58); g.lineTo(W, 0); g.stroke();
+  g.strokeStyle = "rgba(120,92,58,0.12)";
+  g.beginPath(); g.moveTo(0, H); g.lineTo(W / 2, H * 0.58); g.lineTo(W, H); g.stroke();
+  // клапан с тенью
+  g.save();
+  g.shadowColor = "rgba(90,60,30,0.22)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
+  g.fillStyle = "#f9f2e6";
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.47); g.closePath(); g.fill();
+  g.restore();
+  const lg = g.createLinearGradient(0, 0, 0, H * 0.47);
+  lg.addColorStop(0, "rgba(255,255,255,0.4)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = lg;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.47); g.closePath(); g.fill();
+  // печать
+  const cx = W / 2, cy = H * 0.41, r = W * 0.1;
+  const sg = g.createRadialGradient(cx - r * 0.25, cy - r * 0.35, r * 0.05, cx, cy, r);
+  sg.addColorStop(0, "#f0d49a"); sg.addColorStop(0.35, "#c99a52"); sg.addColorStop(0.75, "#a87a3c"); sg.addColorStop(1, "#7d5626");
+  g.save(); g.shadowColor = "rgba(60,38,15,0.4)"; g.shadowBlur = 12; g.shadowOffsetY = 5;
+  g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.restore();
+  g.strokeStyle = "rgba(70,45,15,0.45)"; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r * 0.72, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = "rgba(85,55,20,0.85)"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `500 ${Math.round(W * 0.05)}px "Cormorant Garamond", serif`;
+  g.fillText("A&M", cx, cy + 2);
   return cv;
 }
 
@@ -405,7 +412,23 @@ let focus = 0;
 function updateFold() {
   const H = innerHeight, W = innerWidth;
   const y = scrollY - (inviteEl.offsetTop + contentEl.offsetTop);   // 0 — карточка встала по центру
-  const open = smooth(range(y, H * 0.15, H * 0.95));
+  // конверт: печать → клапан → письмо выезжает → конверт уходит вниз
+  const seal = smooth(range(y, H * 0.08, H * 0.25));
+  const flap = smooth(range(y, H * 0.15, H * 0.45));
+  const rise = smooth(range(y, H * 0.45, H * 0.8));      // письмо выезжает вверх
+  const drop = smooth(range(y, H * 0.75, H * 1.05));     // конверт уходит, письмо встаёт по центру
+  const lh = foldEl.offsetHeight;
+  root.style.setProperty("--seal-lift", seal.toFixed(3));
+  root.style.setProperty("--flap", flap.toFixed(4));
+  root.style.setProperty("--flap-z", flap > 0.5 ? "0" : "4");   // открытый клапан уходит за письмо
+  const groupS = lerp(1, 0.78, rise) + (1 - 0.78) * drop;          // пока письмо выходит — всё чуть уменьшаем, чтобы влезло
+  root.style.setProperty("--env-s", groupS.toFixed(4));
+  root.style.setProperty("--env-y", (lh * 0.3 * rise * (1 - drop) + innerHeight * 0.8 * drop).toFixed(1) + "px");
+  root.style.setProperty("--env-o", (1 - smooth(range(y, H * 0.85, H * 1.05))).toFixed(3));
+  foldEl.style.setProperty("--letter-s", groupS.toFixed(4));
+  foldEl.style.setProperty("--letter-y", (-lh * 0.62 * rise * (1 - drop) * groupS + lh * 0.3 * rise * (1 - drop)).toFixed(1) + "px");
+
+  const open = smooth(range(y, H * 1.15, H * 1.95));
   const portrait = isPortrait();
   const w = foldEl.offsetWidth, h = foldEl.offsetHeight;
 
@@ -422,7 +445,7 @@ function updateFold() {
   foldEl.style.setProperty("--fold-y", fy.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-s", s.toFixed(4));
   // фокус переводится на письмо: фон полностью размывается
-  focus = smooth(range(y, H * 0.2, H * 1.1));
+  focus = smooth(range(y, H * 0.3, H * 1.2));
   root.style.setProperty("--focus", focus.toFixed(3));
   // надпись «Ловите…» скрыта под открыткой; когда открытка уезжает, надписи уже нет
   root.style.setProperty("--title-o", (1 - focus).toFixed(3));

@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=47" />
+  <link rel="stylesheet" href="style.css?v=48" />
 
   <script type="importmap">
     {
@@ -84,7 +84,9 @@
     <!-- Приглашение 10:15: лежит в букете, прилетает и «прилипает» к экрану по центру -->
     <section class="invite" id="invite">
       <div class="invite__stage">
-        <!-- Складная открытка 10:15: обложка раскрывается по сгибу, разворот заполняет экран -->
+        <!-- Конверт: задняя стенка с подкладкой (за письмом) -->
+        <div class="env env__back"></div>
+        <!-- Складная открытка 10:15: выезжает из конверта, обложка раскрывается по сгибу -->
         <div class="invite__card fold">
           <!-- внутренняя правая (на телефоне — нижняя) сторона -->
           <div class="fold__panel fold__inside">
@@ -117,6 +119,18 @@
               </div>
             </div>
           </div>
+        </div>
+        <!-- Конверт: карман (перед письмом) и клапан с печатью -->
+        <div class="env env__front">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0 L50 58 L100 0" fill="none" stroke="rgba(120,92,58,0.22)" stroke-width="0.35" vector-effect="non-scaling-stroke"/>
+            <path d="M0 100 L50 58 L100 100" fill="none" stroke="rgba(120,92,58,0.12)" stroke-width="0.35" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+        <div class="env env__flap">
+          <div class="flap__face flap__out"></div>
+          <div class="flap__face flap__in"></div>
+          <div class="seal" aria-hidden="true"><span>A<i>&amp;</i>M</span></div>
         </div>
       </div>
     </section>
@@ -206,6 +220,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=47"></script>
+  <script type="module" src="main.js?v=48"></script>
 </body>
 </html>

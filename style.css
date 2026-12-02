@@ -275,9 +275,10 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
-/* закреплённая сцена: карточка встала → раскрылась → постояла (≈1.3 экрана скролла), потом уезжает */
-.invite { position: relative; height: 230vh; height: 230svh; pointer-events: none; }
+/* закреплённая сцена: конверт встал → открылся → письмо вышло → раскрылось (≈2.3 экрана скролла) */
+.invite { position: relative; height: 330vh; height: 330svh; pointer-events: none; }
 .invite__stage {
+  --w: min(84vw, calc(76svh / 1.5), 440px);
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
   perspective: 2200px;
@@ -404,7 +405,8 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   /* сама «книжка»: без фона и тени — их несут панели */
   background: none !important; box-shadow: none !important;
   transform-style: preserve-3d;
-  transform: translate(var(--fold-x, 0px), var(--fold-y, 0px)) scale(var(--fold-s, 1));
+  grid-area: 1 / 1; z-index: 2;
+  transform: translate(var(--fold-x, 0px), calc(var(--fold-y, 0px) + var(--letter-y, 0px))) scale(calc(var(--fold-s, 1) * var(--letter-s, 1)));
   opacity: calc(var(--invite-o, 0) * var(--fold-o, 1));
 }
 .fold__panel {
@@ -540,3 +542,75 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   padding: var(--safe); padding-right: 21cqw;
   font-variant-numeric: lining-nums;
 }
+
+/* ---------- Конверт ---------- */
+.invite__stage > * { grid-area: 1 / 1; }
+.env {
+  /* чуть шире и выше письма, чтобы оно целиком пряталось внутри */
+  width: calc(var(--w) * 1.08); aspect-ratio: 0.699;
+  transform: translateY(var(--env-y, 0px)) scale(var(--env-s, 1));
+  opacity: calc(var(--invite-o, 0) * var(--env-o, 1));
+  pointer-events: none;
+}
+.env__back {
+  z-index: 1; border-radius: 3px;
+  background: url("assets/liner.jpg?v=48") center / cover, #f3e7d2;
+  box-shadow: inset 0 0 0 calc(var(--w) * 0.025) #f6eee2, 0 30px 80px rgba(60, 38, 15, 0.35);
+}
+.env__front {
+  z-index: 3; position: relative;
+  /* карман: боковые и нижний клапаны, вырез V сверху */
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(160deg, rgba(255,255,255,0.35), transparent 40%),
+    linear-gradient(200deg, rgba(120,92,58,0.08), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #f7efe2;
+}
+.env__front svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.env__flap {
+  z-index: var(--flap-z, 4);
+  transform-style: preserve-3d;
+  background: none;
+}
+.flap__face {
+  position: absolute; left: 0; right: 0; top: 0; height: 47%;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: 50% 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.flap__out {
+  transform: rotateX(calc(var(--flap, 0) * 180deg));
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.4), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #f9f2e6;
+  filter: drop-shadow(0 4px 6px rgba(90, 60, 30, 0.18));
+}
+.flap__in {
+  /* изнанка клапана — та же подкладка */
+  transform: rotateX(calc(var(--flap, 0) * 180deg + 180deg));
+  background: url("assets/liner.jpg?v=48") center top / 100% auto, #f3e7d2;
+}
+/* временная сургучная печать — заменим 3D-моделью */
+.seal {
+  position: absolute; left: 50%; top: 41%;
+  width: calc(var(--w) * 0.2); aspect-ratio: 1;
+  translate: -50% calc(-50% - var(--seal-lift, 0) * var(--w) * 0.12);
+  rotate: calc(var(--seal-lift, 0) * -8deg);
+  opacity: calc(1 - var(--seal-lift, 0));
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  background:
+    radial-gradient(circle at 38% 32%, rgba(255, 244, 210, 0.85), transparent 30%),
+    radial-gradient(circle at 50% 50%, #c99a52 0%, #a87a3c 55%, #7d5626 100%);
+  box-shadow: 0 3px 8px rgba(60, 38, 15, 0.35), inset 0 -3px 6px rgba(70, 45, 15, 0.45), inset 0 2px 4px rgba(255, 240, 200, 0.5);
+  display: grid; place-items: center;
+}
+.seal span {
+  width: 72%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: inset 0 2px 3px rgba(70, 45, 15, 0.55), inset 0 -1px 2px rgba(255, 240, 200, 0.6);
+  font: 500 calc(var(--w) * 0.05) / 1 "Cormorant Garamond", serif; letter-spacing: 0.02em;
+  color: rgba(85, 55, 20, 0.85); text-shadow: 0 1px 0 rgba(255, 236, 190, 0.6);
+}
+.seal i { font-style: italic; font-size: 0.75em; padding: 0 0.04em; }
