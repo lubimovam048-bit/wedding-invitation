@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { createVeil } from "./veil.js?v=21";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=20",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=21",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -518,3 +519,13 @@ if (intro) {
     intro.remove();
   })();
 }
+
+
+/* ---------- фата: появляется после приглашения, развевается поверх страницы ---------- */
+createVeil({
+  canvas: document.querySelector(".veil3d"),
+  getVisibility: () => {
+    const heroEnd = hero.offsetHeight - innerHeight;
+    return smooth(range(scrollY, heroEnd + innerHeight * 0.25, heroEnd + innerHeight * 0.85));
+  },
+});
