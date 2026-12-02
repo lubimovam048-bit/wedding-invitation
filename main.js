@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createVeil } from "./veil.js?v=23";
+import { createVeil } from "./veil.js?v=24";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить

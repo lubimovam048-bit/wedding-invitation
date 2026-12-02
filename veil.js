@@ -150,7 +150,7 @@ function makeTulleAlpha() {
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
       const u = x / (W - 1), v = y / (H - 1);
-      const net = 0.8 + 0.2 * Math.abs(Math.sin(x * 1.3) * Math.sin(y * 1.3));
+      const net = 0.9 + 0.1 * Math.abs(Math.sin(x * 1.3) * Math.sin(y * 1.3));
       const along = 1 - 0.55 * Math.pow(u, 1.3);
       const edge = Math.min(1, Math.min(v, 1 - v) * 10);
       const tail = Math.min(1, (1 - u) * 5);
