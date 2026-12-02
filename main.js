@@ -17,9 +17,16 @@ const CONFIG = {
   },
 
   // куда букет «приземляется» (экранные координаты NDC: -1..1) и на каком расстоянии от камеры
-  land: { landscape: [0.0, -0.62], portrait: [0.0, -0.5] },
+  land: { landscape: [0.0, -0.66], portrait: [0.04, -0.7] },
   startDistance: 45,
-  endDistance: { landscape: 1.25, portrait: 1.6 },
+  endDistance: { landscape: 1.25, portrait: 1.5 },
+
+  // физика броска
+  throwHeight: 4,      // высота дуги (в единицах сцены)
+  tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
+  spins: 0.6,          // оборотов вокруг стебля
+  drift: 0.6,          // снос в сторону
+  slowmo: 2.2,         // >1 — букет замедляется на подлёте
 
   maxBlur: 14,                          // px, размытие букета после приземления
 
@@ -37,8 +44,6 @@ const CONFIG = {
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (v, a, b) => clamp((v - a) / (b - a));
 const smooth = (t) => t * t * (3 - 2 * t);
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const lerp = (a, b, t) => a + (b - a) * t;
 const root = document.documentElement;
 const isPortrait = () => innerHeight >= innerWidth;
 
@@ -225,10 +230,15 @@ function anchorNDC(bgScale) {
 }
 
 const tmp = new THREE.Vector3();
-function placeAtNDC(obj, nx, ny, dist) {
+function ndcToWorld(nx, ny, dist, out) {
   tmp.set(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize();
-  obj.position.copy(camera.position).addScaledVector(tmp, dist);
+  return out.copy(camera.position).addScaledVector(tmp, dist);
 }
+const P0 = new THREE.Vector3(), P1 = new THREE.Vector3();
+const Y = new THREE.Vector3(0, 1, 0);
+const tumbleAxis = new THREE.Vector3();
+const qTumble = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), qRock = new THREE.Quaternion();
+const rock = new THREE.Euler();
 
 /* ---------- scroll ---------- */
 const hero = document.querySelector(".hero");
@@ -260,31 +270,43 @@ function frame() {
   root.style.setProperty("--shade", shade.toFixed(3));
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
 
-  // — полёт букета —
+  // — полёт букета: бросок по баллистической дуге —
   const mode = isPortrait() ? "portrait" : "landscape";
-  const t = range(p, 0.04, 0.84);
-  const e = easeInOut(t);
   const [ax, ay] = anchorNDC(bgScale);
   const [lx, ly] = CONFIG.land[mode];
-  const arc = Math.sin(Math.PI * t) * 0.35;           // взлёт по дуге
-  const sway = Math.sin(t * Math.PI * 3) * 0.12 * (1 - t);
-  const nx = lerp(ax, lx, e) + sway;
-  const ny = lerp(ay, ly, e) + arc;
-  const dist = Math.exp(lerp(Math.log(CONFIG.startDistance), Math.log(CONFIG.endDistance[mode]), e));
-  placeAtNDC(bouquet, nx, ny, dist);
+  ndcToWorld(ax, ay, CONFIG.startDistance, P0);
+  ndcToWorld(lx, ly, CONFIG.endDistance[mode], P1);
 
-  // приземление с лёгким отскоком
-  const land = range(p, 0.84, 0.95);
-  bouquet.position.y += Math.sin(land * Math.PI) * 0.04 * (1 - land);
+  // u — «физическое время» броска. Быстрый старт и лёгкий слоумо на подлёте,
+  // чтобы букет успели рассмотреть крупно.
+  const fly = range(p, 0.03, 0.82);
+  const u = 1 - Math.pow(1 - fly, CONFIG.slowmo);
 
-  // вращение: кувырки в полёте → лежит, повернувшись к нам цветами
-  bouquet.rotation.set(
-    lerp(0.2, 1.15, e) + Math.sin(t * Math.PI * 2) * 0.5 * (1 - e),
-    t * Math.PI * 2.5,
-    lerp(-0.3, 0.35, e) + Math.sin(t * 9) * 0.15 * (1 - e)
-  );
-  // пока на заднем плане — чуть покачивается, как будто держат в руках
-  if (t === 0) bouquet.rotation.z += Math.sin(time * 1.2) * 0.05;
+  bouquet.position.lerpVectors(P0, P1, u);
+  bouquet.position.y += CONFIG.throwHeight * 4 * u * (1 - u);       // парабола: вверх, зависание, падение
+  bouquet.position.x += Math.sin(u * Math.PI) * CONFIG.drift;       // лёгкий снос ветром
+
+  // кувырки через «голову» с постоянной угловой скоростью + вращение вокруг стебля
+  // + небольшая прецессия оси, как у настоящего брошенного предмета
+  tumbleAxis.set(1, 0.18 * Math.sin(u * 5.0), 0.12 * Math.cos(u * 3.0)).normalize();
+  qTumble.setFromAxisAngle(tumbleAxis, CONFIG.tumbles * Math.PI * 2 * u);
+  qSpin.setFromAxisAngle(Y, CONFIG.spins * Math.PI * 2 * u);
+
+  // приземление: два затухающих подскока и покачивание, пока не уляжется
+  const land = range(p, 0.8, 0.96);
+  const after = p > 0.8 ? land : 0;
+  const decay = Math.pow(1 - after, 2);
+  bouquet.position.y += 0.07 * Math.abs(Math.sin(after * Math.PI * 2)) * decay;
+  qRock.setFromEuler(rock.set(
+    0.32 * Math.sin(after * Math.PI * 2.5) * decay,
+    0,
+    0.18 * Math.sin(after * Math.PI * 1.7) * decay
+  ));
+
+  // до броска — чуть покачивается, как будто его держат в руках
+  if (fly === 0) qRock.setFromEuler(rock.set(0, 0, Math.sin(time * 1.2) * 0.06));
+
+  bouquet.quaternion.copy(qRock).multiply(qTumble).multiply(qSpin);
 
   // — лепестки —
   petals.children.forEach((m) => {
@@ -312,3 +334,6 @@ if (cd) {
   tick();
   setInterval(tick, 30000);
 }
+
+// для отладки в консоли: __wedding.bouquet, __wedding.camera
+window.__wedding = { bouquet, camera };
