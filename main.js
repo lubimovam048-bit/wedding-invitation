@@ -34,9 +34,9 @@ const CONFIG = {
   material: {
     specular: 0.35,      // сервис выкрутил блеск в 2 раза — отсюда «пластик»
     roughness: 1.0,      // множитель к карте шероховатости
-    sheen: 0.7,          // бархатистость лепестков, ловит контровой свет
+    sheen: 0.3,          // бархатистость лепестков, ловит контровой свет
     sheenColor: 0xfff1dc,
-    glow: 0.06,          // лёгкое тёплое свечение — имитация просвечивающих лепестков
+    glow: 0.0,           // лёгкое тёплое свечение — имитация просвечивающих лепестков
   },
 };
 
@@ -53,7 +53,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true 
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
