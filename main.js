@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=16",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=17",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -79,6 +79,8 @@ scene.add(bouquet);
 let model = makePlaceholderBouquet();
 bouquet.add(model);
 
+let modelReady;
+const modelPromise = new Promise((r) => (modelReady = r));
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 loader.load(
@@ -102,9 +104,10 @@ loader.load(
     bouquet.remove(model);
     model = wrap;
     bouquet.add(model);
+    modelReady();
   },
   undefined,
-  () => {} // модели пока нет — остаётся заглушка
+  () => modelReady() // модели нет — остаётся заглушка
 );
 
 function makePetalMaterial(src) {
@@ -365,3 +368,41 @@ if (cd) {
 
 // для отладки в консоли: __wedding.bouquet, __wedding.camera
 window.__wedding = { bouquet, camera };
+
+
+/* =========================================================
+   Загрузочный экран: «Готовы?» → 3 → 2 → 1 → бросок
+   Пока идёт загрузка, висит «Готовы?»; отсчёт стартует, когда всё загрузилось.
+   ========================================================= */
+const intro = document.querySelector(".intro");
+if (intro) {
+  const word = intro.querySelector(".intro__word");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const bgReady = new Promise((r) => {
+    const img = new Image();
+    img.onload = img.onerror = r;
+    img.src = getComputedStyle(document.querySelector(".scene__bg")).backgroundImage.slice(5, -2);
+  });
+  const show = async (text, ms, cls = "") => {
+    word.className = "intro__word";
+    void word.offsetWidth;            // перезапуск анимации
+    word.textContent = text;
+    word.className = "intro__word is-in " + cls;
+    await wait(ms);
+  };
+
+  document.documentElement.classList.add("is-intro");
+  scrollTo(0, 0);
+  (async () => {
+    // «Готовы?» висит, пока грузятся фон и букет (минимум 1,4 с, максимум 10 с)
+    await show("Готовы?", 1400, "is-question");
+    await Promise.race([Promise.all([bgReady, modelPromise, document.fonts.ready]), wait(10000)]);
+    word.classList.add("is-out");
+    await wait(500);
+    for (const n of ["3", "2", "1"]) await show(n, 900, "is-number");
+    intro.classList.add("is-done");    // занавес уходит, сцена фокусируется
+    document.documentElement.classList.remove("is-intro");
+    await wait(1200);
+    intro.remove();
+  })();
+}
