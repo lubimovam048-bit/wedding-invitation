@@ -28,6 +28,11 @@ export const VEIL = {
   fade: [0.84, 1],
   opacityRest: 0.72,
   opacityPeak: 0.95,
+  // фата из точек — как сетка тюля
+  dotsU: 190,          // точек вдоль фаты
+  dotsV: 110,          // точек поперёк
+  dotSize: 2.4,        // размер точки (px при обычном удалении)
+  filmOpacity: 0.14,   // едва заметная «плёнка» под точками, чтобы читалась ткань
 };
 
 export function createVeil({ canvas, getProgress, getPin }) {
@@ -73,6 +78,76 @@ export function createVeil({ canvas, getProgress, getPin }) {
     alphaMap: makeTulleAlpha(),
   });
   scene.add(new THREE.Mesh(geo, mat));
+
+  /* --- точки: плотная сетка тюля, интерполированная по симуляции ткани --- */
+  const DU = VEIL.dotsU, DV = VEIL.dotsV, DN = DU * DV;
+  const dPos = new Float32Array(DN * 3);
+  const dU = new Float32Array(DN), dV = new Float32Array(DN), dRnd = new Float32Array(DN);
+  for (let j = 0; j < DV; j++)
+    for (let i = 0; i < DU; i++) {
+      const k = j * DU + i;
+      // соты: каждый второй ряд сдвинут на полшага — как ячейки тюля
+      dU[k] = Math.min(1, (i + (j & 1) * 0.5) / (DU - 1));
+      dV[k] = j / (DV - 1);
+      dRnd[k] = Math.random();
+    }
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  dGeo.setAttribute("aU", new THREE.BufferAttribute(dU, 1));
+  dGeo.setAttribute("aV", new THREE.BufferAttribute(dV, 1));
+  dGeo.setAttribute("aRnd", new THREE.BufferAttribute(dRnd, 1));
+  const dMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 }, uOpacity: { value: 0 }, uDissolve: { value: 0 },
+      uSize: { value: VEIL.dotSize * Math.min(devicePixelRatio, 2) },
+    },
+    vertexShader: `
+      attribute float aU, aV, aRnd;
+      uniform float uTime, uSize, uDissolve;
+      varying float vA;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (3.0 / -mv.z) * (0.8 + 0.5 * aRnd);
+        // плотнее у пучка, тает к свободному краю и по кромкам
+        float edge = smoothstep(0.0, 0.12, aV) * smoothstep(0.0, 0.12, 1.0 - aV);
+        float tail = smoothstep(0.0, 0.25, 1.0 - aU);
+        float root = smoothstep(0.0, 0.08, aU);
+        float twinkle = 0.75 + 0.25 * sin(uTime * (1.5 + 2.0 * aRnd) + aRnd * 40.0);
+        // в конце точки рассыпаются: каждая гаснет в свой момент
+        float keep = 1.0 - smoothstep(aRnd - 0.15, aRnd, uDissolve * 1.15);
+        vA = edge * tail * root * twinkle * keep * (1.0 - 0.45 * aU);
+      }`,
+    fragmentShader: `
+      uniform float uOpacity;
+      varying float vA;
+      void main() {
+        vec2 d = gl_PointCoord - 0.5;
+        float r = length(d);
+        float a = smoothstep(0.5, 0.15, r);          // мягкая круглая точка
+        gl_FragColor = vec4(1.0, 0.985, 0.96, a * vA * uOpacity);
+      }`,
+  });
+  const dots = new THREE.Points(dGeo, dMat);
+  dots.frustumCulled = false;
+  scene.add(dots);
+
+  // билинейная выборка из сетки симуляции
+  function updateDots() {
+    for (let k = 0; k < DN; k++) {
+      const fu = dU[k] * (C - 1), fv = dV[k] * (R - 1);
+      const c0 = Math.min(C - 2, Math.floor(fu)), r0 = Math.min(R - 2, Math.floor(fv));
+      const tu = fu - c0, tv = fv - r0;
+      const a = id(c0, r0) * 3, b = id(c0 + 1, r0) * 3, c = id(c0, r0 + 1) * 3, d = id(c0 + 1, r0 + 1) * 3;
+      for (let q = 0; q < 3; q++) {
+        const top = pos[a + q] + (pos[b + q] - pos[a + q]) * tu;
+        const bot = pos[c + q] + (pos[d + q] - pos[c + q]) * tu;
+        dPos[k * 3 + q] = top + (bot - top) * tv;
+      }
+    }
+    dGeo.attributes.position.needsUpdate = true;
+  }
 
   // связи: [i, j, restLen, stiffness]
   const links = [];
@@ -235,7 +310,12 @@ export function createVeil({ canvas, getProgress, getPin }) {
       gust *= Math.pow(0.15, dt);
       geo.attributes.position.needsUpdate = true;
       geo.computeVertexNormals();
-      mat.opacity = (VEIL.opacityRest + (VEIL.opacityPeak - VEIL.opacityRest) * Math.sin(Math.PI * e)) * vis;
+      const op = (VEIL.opacityRest + (VEIL.opacityPeak - VEIL.opacityRest) * Math.sin(Math.PI * e)) * vis;
+      mat.opacity = op * VEIL.filmOpacity;
+      updateDots();
+      dMat.uniforms.uTime.value = now / 1000;
+      dMat.uniforms.uOpacity.value = Math.min(1, op * 1.25);
+      dMat.uniforms.uDissolve.value = sm(rng(S, VEIL.fade[0] - 0.1, VEIL.fade[1]));
       renderer.render(scene, camera);
     }
     wasVisible = vis > 0;
