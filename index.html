@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Анна & Михаил — приглашение на свадьбу</title>
+  <meta name="description" content="Приглашаем вас на нашу свадьбу" />
+  <meta property="og:title" content="Анна & Михаил приглашают на свадьбу" />
+  <meta property="og:description" content="12 июля 2027 · Подробности, программа дня и подтверждение присутствия" />
+  <meta property="og:image" content="assets/bg-landscape.jpg" />
+  <meta name="theme-color" content="#f3d9bf" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="preload" as="image" href="assets/bg-portrait.jpg" media="(orientation: portrait)" />
+  <link rel="preload" as="image" href="assets/bg-landscape.jpg" media="(orientation: landscape)" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fixed scene: background field + 3D bouquet + warm grading -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene__bg"></div>
+    <canvas class="scene__canvas"></canvas>
+    <div class="scene__shade"></div>
+    <div class="scene__grain"></div>
+  </div>
+
+  <!-- Hero: the bouquet flight happens while this block scrolls -->
+  <header class="hero" id="top">
+    <div class="hero__sticky">
+      <div class="hero__title">
+        <p class="eyebrow">Приглашаем на свадьбу</p>
+        <h1 class="names">Анна <span>&</span> Михаил</h1>
+      </div>
+      <div class="hero__date">
+        <p class="date-big">12 · 07 · 2027</p>
+        <p class="date-sub">суббота, 16:00</p>
+      </div>
+      <a class="skip" href="#details">К деталям ↓</a>
+      <div class="scroll-hint"><span></span>листайте</div>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="menu" aria-label="Разделы">
+      <a href="#details">Дата</a>
+      <a href="#place">Место</a>
+      <a href="#plan">План</a>
+      <a href="#food">Меню</a>
+      <a href="#dress">Дресс-код</a>
+      <a href="#rsvp">Ответ</a>
+    </nav>
+
+    <section class="card" id="details">
+      <p class="eyebrow">Дорогие гости</p>
+      <h2>Мы женимся!</h2>
+      <p>Будем счастливы разделить с вами один из самых важных дней нашей жизни — летним вечером, в поле, под открытым небом.</p>
+      <div class="countdown" data-date="2027-07-12T16:00:00+03:00">
+        <div><b data-cd="d">—</b><span>дней</span></div>
+        <div><b data-cd="h">—</b><span>часов</span></div>
+        <div><b data-cd="m">—</b><span>минут</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="place">
+      <p class="eyebrow">Место</p>
+      <h2>Усадьба «Луговая»</h2>
+      <p>Московская область, деревня Полевая, 12</p>
+      <a class="btn" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на карте</a>
+    </section>
+
+    <section class="card" id="plan">
+      <p class="eyebrow">План дня</p>
+      <h2>Программа</h2>
+      <ol class="timeline">
+        <li><time>15:30</time><div><b>Сбор гостей</b><span>Welcome-зона, лёгкие закуски</span></div></li>
+        <li><time>16:00</time><div><b>Церемония</b><span>У цветочной арки в поле</span></div></li>
+        <li><time>17:00</time><div><b>Фотосессия</b><span>Золотой час и игристое</span></div></li>
+        <li><time>18:00</time><div><b>Банкет</b><span>Ужин, тосты и первый танец</span></div></li>
+        <li><time>21:30</time><div><b>Торт и букет</b><span>Кто поймает — следующий?</span></div></li>
+        <li><time>23:00</time><div><b>Завершение</b><span>Огни, музыка и трансфер</span></div></li>
+      </ol>
+    </section>
+
+    <section class="card" id="food">
+      <p class="eyebrow">Меню</p>
+      <h2>Ужин</h2>
+      <ul class="menu-list">
+        <li><b>Приветственный фуршет</b><span>Брускетты, сыры, ягоды</span></li>
+        <li><b>Салат</b><span>Бурата, томаты, базилик</span></li>
+        <li><b>Горячее</b><span>Дорадо или говяжья вырезка на выбор</span></li>
+        <li><b>Десерт</b><span>Свадебный торт с пионами</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="dress">
+      <p class="eyebrow">Дресс-код</p>
+      <h2>Пастельные тона</h2>
+      <p>Будем рады, если вы поддержите палитру нашего дня. Пожалуйста, без белого — он для невесты.</p>
+      <div class="palette">
+        <i style="--c:#f6efe4"></i><i style="--c:#e9d6bf"></i><i style="--c:#c9d3c0"></i><i style="--c:#9fb0a1"></i><i style="--c:#d8b89b"></i>
+      </div>
+      <p class="note">Церемония проходит на траве — удобная обувь приветствуется.</p>
+    </section>
+
+    <section class="card" id="rsvp">
+      <p class="eyebrow">Подтверждение</p>
+      <h2>Вы придёте?</h2>
+      <p>Пожалуйста, ответьте до 1 июня 2027.</p>
+      <form class="rsvp" onsubmit="event.preventDefault(); this.classList.add('sent');">
+        <input name="name" placeholder="Имя и фамилия" required />
+        <div class="choice">
+          <label><input type="radio" name="go" value="yes" checked /> <span>С радостью приду</span></label>
+          <label><input type="radio" name="go" value="no" /> <span>Не смогу</span></label>
+        </div>
+        <textarea name="note" rows="2" placeholder="Пожелания по меню, +1, дети"></textarea>
+        <button class="btn" type="submit">Отправить</button>
+        <p class="thanks">Спасибо! Мы получили ваш ответ ♡</p>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <p class="names small">Анна <span>&</span> Михаил</p>
+      <p>Вопросы: +7 900 000-00-00</p>
+    </footer>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
