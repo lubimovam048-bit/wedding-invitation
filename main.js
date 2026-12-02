@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { createAtmosphere } from "./atmosphere.js?v=41";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -394,6 +395,7 @@ function drawCardTexture(cv = document.createElement("canvas")) {
 const inviteEl = document.querySelector(".invite");
 const contentEl = document.querySelector(".content");
 const foldEl = document.querySelector(".fold");
+let focus = 0;
 function updateFold() {
   const H = innerHeight, W = innerWidth;
   const y = scrollY - (inviteEl.offsetTop + contentEl.offsetTop);   // 0 — карточка встала по центру
@@ -413,8 +415,11 @@ function updateFold() {
   foldEl.style.setProperty("--fold-x", fx.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-y", fy.toFixed(1) + "px");
   foldEl.style.setProperty("--fold-s", s.toFixed(4));
+  // фокус переводится на письмо: фон уходит в боке, начинают падать лепестки
+  focus = smooth(range(y, H * 0.2, H * 1.1));
+  root.style.setProperty("--focus", focus.toFixed(3));
   // надпись «Ловите…» скрыта под открыткой; когда открытка уезжает, надписи уже нет
-  root.style.setProperty("--title-o", (1 - smooth(range(y, H * 0.9, H * 1.2))).toFixed(3));
+  root.style.setProperty("--title-o", (1 - focus).toFixed(3));
 }
 
 /* ---------- loop ---------- */
@@ -556,3 +561,11 @@ if (intro) {
     intro.remove();
   })();
 }
+
+/* ---------- боке и лепестки ---------- */
+createAtmosphere({
+  bokehCanvas: document.querySelector(".scene__bokeh"),
+  petalsCanvas: document.querySelector(".petals"),
+  getFocus: () => focus,
+  getBgScale: () => parseFloat(root.style.getPropertyValue("--bg-scale")) || 1,
+});
