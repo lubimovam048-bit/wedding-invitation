@@ -459,3 +459,12 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 }
 /* на бумаге подвал читается тёмным */
 .footer, .footer .names { color: color-mix(in srgb, var(--cream) calc((1 - var(--paper-o, 0)) * 100%), var(--ink)); }
+
+/* надпись «Ловите…» закреплена вместе с фоном — её перекрывает письмо, потом бумага */
+.scene__title {
+  position: absolute; inset: 0;
+  justify-content: flex-start;
+  padding: max(4.5vh, 28px) 24px 0;
+  text-align: center;
+  pointer-events: none;
+}

@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=36" />
+  <link rel="stylesheet" href="style.css?v=37" />
 
   <script type="importmap">
     {
@@ -37,10 +37,31 @@
   </div>
 
   <!-- Fixed scene: background field + 3D bouquet + warm grading -->
-  <div class="scene" aria-hidden="true">
+  <div class="scene">
     <div class="scene__bg"></div>
     <canvas class="scene__canvas"></canvas>
     <div class="scene__hand"></div>
+    <!-- Типографика первого экрана -->
+    <div class="hero__title scene__title">
+      <h1 class="catch">
+        <span class="catch__word">Ловите</span>
+        <span class="catch__sub">
+        <span class="catch__line">Приглашение</span>
+        <span class="catch__line">на нашу свадьбу!</span>
+        </span>
+      </h1>
+      <svg class="catch__bow" viewBox="0 0 460 44" fill="none" aria-hidden="true">
+        <path class="bow-line" pathLength="1" d="M10 22 H196" />
+        <path class="bow-line" pathLength="1" d="M264 22 H450" />
+        <!-- петли -->
+        <path class="bow-knot" pathLength="1" d="M230 22 C220 12 206 6 200 11 C194 16 196 26 204 28 C212 30 222 26 230 22" />
+        <path class="bow-knot" pathLength="1" d="M230 22 C240 12 254 6 260 11 C266 16 264 26 256 28 C248 30 238 26 230 22" />
+        <!-- хвостики -->
+        <path class="bow-knot" pathLength="1" d="M230 22 C226 28 219 34 211 39" />
+        <path class="bow-knot" pathLength="1" d="M230 22 C234 28 241 34 249 39" />
+        <ellipse class="bow-knot" pathLength="1" cx="230" cy="22" rx="3" ry="2.4" />
+      </svg>
+    </div>
     <div class="scene__shade"></div>
     <div class="scene__paper"></div>
     <div class="scene__grain"></div>
@@ -52,27 +73,7 @@
   <!-- Hero: the bouquet flight happens while this block scrolls -->
   <header class="hero" id="top">
     <div class="hero__sticky">
-      <!-- Типографика первого экрана -->
-      <div class="hero__title">
-        <h1 class="catch">
-          <span class="catch__word">Ловите</span>
-          <span class="catch__sub">
-            <span class="catch__line">Приглашение</span>
-            <span class="catch__line">на нашу свадьбу!</span>
-          </span>
-        </h1>
-        <svg class="catch__bow" viewBox="0 0 460 44" fill="none" aria-hidden="true">
-          <path class="bow-line" pathLength="1" d="M10 22 H196" />
-          <path class="bow-line" pathLength="1" d="M264 22 H450" />
-          <!-- петли -->
-          <path class="bow-knot" pathLength="1" d="M230 22 C220 12 206 6 200 11 C194 16 196 26 204 28 C212 30 222 26 230 22" />
-          <path class="bow-knot" pathLength="1" d="M230 22 C240 12 254 6 260 11 C266 16 264 26 256 28 C248 30 238 26 230 22" />
-          <!-- хвостики -->
-          <path class="bow-knot" pathLength="1" d="M230 22 C226 28 219 34 211 39" />
-          <path class="bow-knot" pathLength="1" d="M230 22 C234 28 241 34 249 39" />
-          <ellipse class="bow-knot" pathLength="1" cx="230" cy="22" rx="3" ry="2.4" />
-        </svg>
-      </div>
+
       <a class="skip" href="#invite">К деталям ↓</a>
       <div class="scroll-hint"><span></span>листайте</div>
     </div>
@@ -203,6 +204,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=36"></script>
+  <script type="module" src="main.js?v=37"></script>
 </body>
 </html>
