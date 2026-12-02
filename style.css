@@ -581,8 +581,13 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   transform-origin: 50% 0;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
 }
-.flap__out {
+.flap__rot {
+  position: absolute; inset: 0;
+  transform-origin: 50% 0;
   transform: rotateX(calc(var(--flap, 0) * 180deg));
+  transform-style: preserve-3d;
+}
+.flap__out {
   background:
     linear-gradient(180deg, rgba(255,255,255,0.4), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
@@ -591,16 +596,15 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 }
 .flap__in {
   /* изнанка клапана — та же подкладка */
-  transform: rotateX(calc(var(--flap, 0) * 180deg + 180deg));
+  transform: rotateX(180deg);
   background: url("assets/liner.jpg?v=48") center top / 100% auto, #f3e7d2;
 }
 /* временная сургучная печать — заменим 3D-моделью */
 .seal {
   position: absolute; left: 50%; top: 47%;
   width: calc(var(--lw) * 0.14); aspect-ratio: 1;
-  translate: -50% calc(-50% - var(--seal-lift, 0) * var(--lw) * 0.08);
-  rotate: calc(var(--seal-lift, 0) * -8deg);
-  opacity: calc(1 - var(--seal-lift, 0));
+  transform: translate(-50%, -50%) translateZ(1px);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
   border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
   background:
     radial-gradient(circle at 38% 32%, rgba(255, 244, 210, 0.85), transparent 30%),
@@ -621,7 +625,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 .seal.has-model {
   background: var(--seal-img) center / contain no-repeat;
   box-shadow: none; border-radius: 0;
-  filter: drop-shadow(0 4px 6px rgba(60, 38, 15, 0.35));
+  filter: drop-shadow(0 calc(4px - var(--flap, 0) * 10px) 6px rgba(60, 38, 15, 0.35)) brightness(calc(1 + var(--flap, 0) * 0.35));
 }
 .seal.has-model span { display: none; }
 

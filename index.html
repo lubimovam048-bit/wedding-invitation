@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=52" />
+  <link rel="stylesheet" href="style.css?v=53" />
 
   <script type="importmap">
     {
@@ -112,9 +112,12 @@
           </svg>
         </div>
         <div class="env env__flap">
-          <div class="flap__face flap__out"></div>
-          <div class="flap__face flap__in"></div>
-          <div class="seal" aria-hidden="true"><span>A<i>&amp;</i>M</span></div>
+          <!-- клапан поворачивается вместе с печатью — она «приклеена» к нему -->
+          <div class="flap__rot">
+            <div class="flap__face flap__out"></div>
+            <div class="flap__face flap__in"></div>
+            <div class="seal" aria-hidden="true"><span>A<i>&amp;</i>M</span></div>
+          </div>
         </div>
       </div>
     </section>
