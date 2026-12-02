@@ -56,7 +56,7 @@ body {
 }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; z-index: 1; height: 340vh; }
+.hero { position: relative; z-index: 1; height: 230vh; }
 .hero__sticky {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: flex; flex-direction: column; align-items: center;

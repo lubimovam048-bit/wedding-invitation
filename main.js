@@ -17,16 +17,17 @@ const CONFIG = {
   },
 
   // куда букет «приземляется» (экранные координаты NDC: -1..1) и на каком расстоянии от камеры
-  land: { landscape: [0.0, -0.66], portrait: [0.04, -0.7] },
+  // после приземления купол букета — полукруг на всю ширину экрана:
+  // центр на нижней кромке, диаметр = ширина экрана × landFill
+  landFill: 1.04,
   startDistance: 45,
-  endDistance: { landscape: 1.25, portrait: 1.5 },
 
   // физика броска
   throwHeight: 4,      // высота дуги (в единицах сцены)
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
   drift: 0.6,          // снос в сторону
-  slowmo: 2.2,         // >1 — букет замедляется на подлёте
+  slowmo: 1.25,        // >1 — букет замедляется на подлёте (1 — без замедления)
 
   maxBlur: 14,                          // px, размытие букета после приземления
 
@@ -88,6 +89,7 @@ loader.load(
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const s = CONFIG.bouquetSize / Math.max(size.x, size.y, size.z);
+    domeDiameter = Math.max(size.x, size.z) * s;
     const wrap = new THREE.Group();
     m.position.sub(center);
     wrap.add(m);
@@ -234,6 +236,15 @@ function ndcToWorld(nx, ny, dist, out) {
   tmp.set(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize();
   return out.copy(camera.position).addScaledVector(tmp, dist);
 }
+// точка приземления в координатах камеры: центр купола на нижней кромке экрана,
+// расстояние подобрано так, чтобы диаметр купола занял всю ширину
+let domeDiameter = CONFIG.bouquetSize * 0.85;
+function landPoint(out) {
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const visibleWidthPerUnit = 2 * tanV * camera.aspect;
+  const d = (domeDiameter / CONFIG.landFill) / visibleWidthPerUnit;
+  return out.set(0, -tanV * d, -d);
+}
 const P0 = new THREE.Vector3(), P1 = new THREE.Vector3();
 const Y = new THREE.Vector3(0, 1, 0);
 const tumbleAxis = new THREE.Vector3();
@@ -259,10 +270,10 @@ function frame() {
   p += (target - p) * 0.12;
 
   // — тексты и атмосфера —
-  const titleO = 1 - range(p, 0.1, 0.28);
-  const dateO = range(p, 0.32, 0.46) * (1 - range(p, 0.7, 0.82));
-  const blur = smooth(range(p, 0.8, 1)) * CONFIG.maxBlur;
-  const shade = range(p, 0.82, 1);
+  const titleO = 1 - range(p, 0.05, 0.2);
+  const dateO = range(p, 0.22, 0.34) * (1 - range(p, 0.58, 0.7));
+  const blur = smooth(range(p, 0.74, 0.95)) * CONFIG.maxBlur;
+  const shade = range(p, 0.75, 1);
   const bgScale = 1 + 0.06 * smooth(p);
   root.style.setProperty("--title-o", titleO.toFixed(3));
   root.style.setProperty("--date-o", dateO.toFixed(3));
@@ -271,15 +282,13 @@ function frame() {
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
 
   // — полёт букета: бросок по баллистической дуге —
-  const mode = isPortrait() ? "portrait" : "landscape";
   const [ax, ay] = anchorNDC(bgScale);
-  const [lx, ly] = CONFIG.land[mode];
   ndcToWorld(ax, ay, CONFIG.startDistance, P0);
-  ndcToWorld(lx, ly, CONFIG.endDistance[mode], P1);
+  landPoint(P1);
 
   // u — «физическое время» броска. Быстрый старт и лёгкий слоумо на подлёте,
   // чтобы букет успели рассмотреть крупно.
-  const fly = range(p, 0.03, 0.82);
+  const fly = range(p, 0.02, 0.7);
   const u = 1 - Math.pow(1 - fly, CONFIG.slowmo);
 
   bouquet.position.lerpVectors(P0, P1, u);
@@ -293,10 +302,10 @@ function frame() {
   qSpin.setFromAxisAngle(Y, CONFIG.spins * Math.PI * 2 * u);
 
   // приземление: два затухающих подскока и покачивание, пока не уляжется
-  const land = range(p, 0.8, 0.96);
-  const after = p > 0.8 ? land : 0;
+  const land = range(p, 0.7, 0.88);
+  const after = p > 0.7 ? land : 0;
   const decay = Math.pow(1 - after, 2);
-  bouquet.position.y += 0.07 * Math.abs(Math.sin(after * Math.PI * 2)) * decay;
+  bouquet.position.y += 0.04 * P1.length() * Math.abs(Math.sin(after * Math.PI * 2)) * decay;
   qRock.setFromEuler(rock.set(
     0.32 * Math.sin(after * Math.PI * 2.5) * decay,
     0,
