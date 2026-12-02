@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { applyEmboss, embossImage } from "./emboss.js?v=45";
+import { applyEmboss, embossImage } from "./emboss.js?v=50";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -295,7 +295,7 @@ const cardScene = new THREE.Scene();
 // тот же свет, что и в основной сцене, — чтобы при переходе карточки между слоями ничего не прыгало
 scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()));
 
-const ENV_ASPECT = 0.699;                         // конверт: ширина / высота
+const ENV_ASPECT = 1.472;                         // горизонтальный конверт: ширина / высота
 const CARD_W = 0.15, CARD_H = CARD_W / ENV_ASPECT;
 applyEmboss();
 const embossImg = embossImage();
@@ -385,14 +385,14 @@ function drawCardTexture(cv = document.createElement("canvas")) {
   g.save();
   g.shadowColor = "rgba(90,60,30,0.22)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
   g.fillStyle = "#f9f2e6";
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.47); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.55); g.closePath(); g.fill();
   g.restore();
-  const lg = g.createLinearGradient(0, 0, 0, H * 0.47);
+  const lg = g.createLinearGradient(0, 0, 0, H * 0.55);
   lg.addColorStop(0, "rgba(255,255,255,0.4)"); lg.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = lg;
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.47); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W / 2, H * 0.55); g.closePath(); g.fill();
   // печать
-  const cx = W / 2, cy = H * 0.41, r = W * 0.1;
+  const cx = W / 2, cy = H * 0.47, r = W * 0.07;
   if (sealSprite && sealSprite.complete) {
     g.save(); g.shadowColor = "rgba(60,38,15,0.4)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
     g.drawImage(sealSprite, cx - r, cy - r, r * 2, r * 2);
@@ -454,47 +454,42 @@ renderSealSprite();
 /* ---------- складная открытка: раскрытие по сгибу, разворот по центру ---------- */
 const inviteEl = document.querySelector(".invite");
 const contentEl = document.querySelector(".content");
-const foldEl = document.querySelector(".fold");
+const foldEl = document.querySelector(".letter");
 let focus = 0;
 function updateFold() {
   const H = innerHeight, W = innerWidth;
-  const y = scrollY - (inviteEl.offsetTop + contentEl.offsetTop);   // 0 — карточка встала по центру
-  // конверт: печать → клапан → письмо выезжает → конверт уходит вниз
+  const y = scrollY - (inviteEl.offsetTop + contentEl.offsetTop);   // 0 — конверт встал по центру
+  const lw = foldEl.offsetWidth, lh = foldEl.offsetHeight;
+
+  // 1) печать приподнимается, клапан откидывается
   const seal = smooth(range(y, H * 0.08, H * 0.25));
   const flap = smooth(range(y, H * 0.15, H * 0.45));
-  const rise = smooth(range(y, H * 0.45, H * 0.8));      // письмо выезжает вверх
-  const drop = smooth(range(y, H * 0.75, H * 1.05));     // конверт уходит, письмо встаёт по центру
-  const lh = foldEl.offsetHeight;
+  // 2) письмо выезжает из конверта вверх (всё чуть уменьшено, чтобы влезло в кадр)
+  const rise = smooth(range(y, H * 0.45, H * 0.85));
+  // 3) письмо летит вперёд на нас и вырастает до размеров экрана; конверт уходит вниз
+  const fwd = smooth(range(y, H * 0.85, H * 1.6));
+  const drop = smooth(range(y, H * 0.85, H * 1.15));
+
+  const groupS = lerp(1, 0.85, rise);
+  const cover = Math.max(W / lw, H / lh) * 1.15;
+  const letterS = lerp(groupS, cover, fwd * fwd);
+  const risenY = (-lh * 0.8 + lh * 0.22) * groupS * rise;          // над конвертом
   root.style.setProperty("--seal-lift", seal.toFixed(3));
   root.style.setProperty("--flap", flap.toFixed(4));
-  root.style.setProperty("--flap-z", flap > 0.5 ? "0" : "4");   // открытый клапан уходит за письмо
-  const groupS = lerp(1, 0.78, rise) + (1 - 0.78) * drop;          // пока письмо выходит — всё чуть уменьшаем, чтобы влезло
+  root.style.setProperty("--flap-z", flap > 0.5 ? "0" : "4");
   root.style.setProperty("--env-s", groupS.toFixed(4));
-  root.style.setProperty("--env-y", (lh * 0.3 * rise * (1 - drop) + innerHeight * 0.8 * drop).toFixed(1) + "px");
-  root.style.setProperty("--env-o", (1 - smooth(range(y, H * 0.85, H * 1.05))).toFixed(3));
-  foldEl.style.setProperty("--letter-s", groupS.toFixed(4));
-  foldEl.style.setProperty("--letter-y", (-lh * 0.62 * rise * (1 - drop) * groupS + lh * 0.3 * rise * (1 - drop)).toFixed(1) + "px");
+  root.style.setProperty("--env-y", (lh * 0.22 * groupS * rise + H * 0.9 * drop).toFixed(1) + "px");
+  root.style.setProperty("--env-o", (1 - drop).toFixed(3));
+  foldEl.style.setProperty("--letter-s", letterS.toFixed(4));
+  foldEl.style.setProperty("--letter-y", (risenY * (1 - fwd)).toFixed(1) + "px");
+  foldEl.style.setProperty("--shadow", (1 - fwd).toFixed(3));
+  foldEl.style.setProperty("--inner-o", (1 - smooth(range(y, H * 1.0, H * 1.3))).toFixed(3));
+  root.style.setProperty("--paper-o", smooth(range(y, H * 1.35, H * 1.6)).toFixed(3));
+  foldEl.style.setProperty("--letter-o", (1 - smooth(range(y, H * 1.55, H * 1.7))).toFixed(3));
 
-  const open = smooth(range(y, H * 1.15, H * 1.95));
-  const portrait = isPortrait();
-  const w = foldEl.offsetWidth, h = foldEl.offsetHeight;
-
-  // раскрываясь, разворот смещается к центру экрана и, если не помещается, чуть уменьшается
-  const spreadW = portrait ? w : w * 2, spreadH = portrait ? h * 2 : h;
-  const fit = Math.min(1, (W * 0.94) / spreadW, (H * 0.92) / spreadH);
-  const s = lerp(1, fit, open);
-  const fx = portrait ? 0 : (w / 2) * open * s;
-  const fy = portrait ? (h / 2) * open * s : 0;
-
-  foldEl.style.setProperty("--open", open.toFixed(4));
-  foldEl.style.setProperty("--crease", Math.sin(Math.PI * open).toFixed(3));
-  foldEl.style.setProperty("--fold-x", fx.toFixed(1) + "px");
-  foldEl.style.setProperty("--fold-y", fy.toFixed(1) + "px");
-  foldEl.style.setProperty("--fold-s", s.toFixed(4));
   // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.3, H * 1.2));
   root.style.setProperty("--focus", focus.toFixed(3));
-  // надпись «Ловите…» скрыта под открыткой; когда открытка уезжает, надписи уже нет
   root.style.setProperty("--title-o", (1 - focus).toFixed(3));
 }
 

@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=49" />
+  <link rel="stylesheet" href="style.css?v=50" />
 
   <script type="importmap">
     {
@@ -65,6 +65,7 @@
       </svg>
     </div>
     <div class="scene__shade"></div>
+    <div class="scene__paper"></div>
     <div class="scene__grain"></div>
   </div>
 
@@ -86,37 +87,20 @@
       <div class="invite__stage">
         <!-- Конверт: задняя стенка с подкладкой (за письмом) -->
         <div class="env env__back"></div>
-        <!-- Складная открытка 10:15: выезжает из конверта, обложка раскрывается по сгибу -->
-        <div class="invite__card fold">
-          <!-- внутренняя правая (на телефоне — нижняя) сторона -->
-          <div class="fold__panel fold__inside">
-            <div class="invite__frame"></div>
-            <div class="fold__text">
-              <p class="eyebrow">Дорогие гости</p>
-              <p class="fold__title">Мы женимся!</p>
-              <p class="fold__body">Будем счастливы разделить с вами один из самых важных дней нашей жизни — летним вечером, в поле, под открытым небом.</p>
-              <p class="cover__place">суббота, 16:00 · Усадьба «Луговая»</p>
+        <!-- Письмо: плоский горизонтальный лист — выезжает из конверта и летит вперёд, становясь фоном -->
+        <div class="invite__card letter">
+          <div class="invite__frame" data-w="150" data-h="100"></div>
+          <div class="letter__body">
+            <div class="bigdate" aria-label="17 июля 2027">
+              <span>1<b>7</b></span>
+              <span>0<b>7</b></span>
+              <span>202<b>7</b></span>
             </div>
-          </div>
-          <!-- обложка: лицевая сторона и её изнанка -->
-          <div class="fold__cover">
-            <div class="fold__panel fold__front">
-              <div class="invite__frame"></div>
-              <div class="invite__cover">
-                <p class="eyebrow">Приглашаем на свадьбу</p>
-                <p class="cover__names">Анна<span>&</span>Михаил</p>
-                <p class="cover__date">17 · 07 · 2027</p>
-                <p class="cover__place">Усадьба «Луговая»</p>
-              </div>
-            </div>
-            <div class="fold__panel fold__back">
-              <div class="invite__frame"></div>
-              <!-- дата крупным шрифтом: последний знак каждой строки — акцентный -->
-              <div class="bigdate" aria-label="17 июля 2027">
-                <span>1<b>7</b></span>
-                <span>0<b>7</b></span>
-                <span>202<b>7</b></span>
-              </div>
+            <div class="letter__text">
+              <p class="eyebrow">Приглашаем на свадьбу</p>
+              <p class="cover__names">Анна <span>&amp;</span> Михаил</p>
+              <p class="cover__place">суббота, 16:00</p>
+              <p class="cover__place">Усадьба «Луговая»</p>
             </div>
           </div>
         </div>
@@ -220,6 +204,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=49"></script>
+  <script type="module" src="main.js?v=50"></script>
 </body>
 </html>

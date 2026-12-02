@@ -27,40 +27,38 @@ const SPRIG = `
 const beads = (x0, y0, dx, dy, n, r = 0.85) =>
   Array.from({ length: n }, (_, i) => `<circle cx="${(x0 + dx * i).toFixed(2)}" cy="${(y0 + dy * i).toFixed(2)}" r="${r}"/>`).join("");
 
-// сам рисунок тиснения (без цвета — он задаётся слоями)
-const ART = `
-  <!-- внешняя рамка, двойная -->
-  <rect x="2.6" y="2.6" width="94.8" height="144.8" rx="1.2"/>
-  <rect x="4.4" y="4.4" width="91.2" height="141.2" rx="1.6"/>
-  <!-- бусины по центрам сторон -->
-  ${beads(41.4, 2.6, 2.9, 0, 7, 0.95)}
-  ${beads(41.4, 147.4, 2.9, 0, 7, 0.95)}
-  ${beads(2.6, 63.4, 0, 2.9, 9, 0.95)}
-  ${beads(97.4, 63.4, 0, 2.9, 9, 0.95)}
-  <!-- фигурная внутренняя рамка: арки сверху и снизу, завитки на стыках -->
-  <path d="M27 20 C27 11 33 8.5 50 8.5 C67 8.5 73 11 73 20
-           M27 20 C27 22.5 25 23.5 23 23 M73 20 C73 22.5 75 23.5 77 23
-           M23 23 C15.5 23.5 12 27 12 35 L12 115 C12 123 15.5 126.5 23 127
-           M77 23 C84.5 23.5 88 27 88 35 L88 115 C88 123 84.5 126.5 77 127
-           M27 130 C27 139 33 141.5 50 141.5 C67 141.5 73 139 73 130
-           M27 130 C27 127.5 25 126.5 23 127 M73 130 C73 127.5 75 126.5 77 127"/>
-  <circle cx="24.6" cy="21.4" r="1.4"/><circle cx="75.4" cy="21.4" r="1.4"/>
-  <circle cx="24.6" cy="128.6" r="1.4"/><circle cx="75.4" cy="128.6" r="1.4"/>
-  <!-- вторая, тонкая линия внутри — как двойной кант на примере -->
-  <path d="M15 37 C15 30 18 26.5 24 26 M85 37 C85 30 82 26.5 76 26
-           M15 113 C15 120 18 123.5 24 124 M85 113 C85 120 82 123.5 76 124
-           M15 37 L15 113 M85 37 L85 113"/>
-  <!-- цветочные веточки в углах -->
+// сам рисунок тиснения (без цвета — он задаётся слоями); W×H — пропорции листа
+function art(W, H) {
+  const cx = W / 2, cy = H / 2;
+  return `
+  <rect x="2.6" y="2.6" width="${W - 5.2}" height="${H - 5.2}" rx="1.2"/>
+  <rect x="4.4" y="4.4" width="${W - 8.8}" height="${H - 8.8}" rx="1.6"/>
+  ${beads(cx - 8.7, 2.6, 2.9, 0, 7, 0.95)}
+  ${beads(cx - 8.7, H - 2.6, 2.9, 0, 7, 0.95)}
+  ${beads(2.6, cy - 11.6, 0, 2.9, 9, 0.95)}
+  ${beads(W - 2.6, cy - 11.6, 0, 2.9, 9, 0.95)}
+  <path d="M${cx - 23} 20 C${cx - 23} 11 ${cx - 17} 8.5 ${cx} 8.5 C${cx + 17} 8.5 ${cx + 23} 11 ${cx + 23} 20
+           M${cx - 23} 20 C${cx - 23} 22.5 ${cx - 25} 23.5 ${cx - 27} 23 M${cx + 23} 20 C${cx + 23} 22.5 ${cx + 25} 23.5 ${cx + 27} 23
+           M${cx - 27} 23 L23 23 C15.5 23.5 12 27 12 35 L12 ${H - 35} C12 ${H - 27} 15.5 ${H - 23.5} 23 ${H - 23} L${cx - 27} ${H - 23}
+           M${cx + 27} 23 L${W - 23} 23 C${W - 15.5} 23.5 ${W - 12} 27 ${W - 12} 35 L${W - 12} ${H - 35} C${W - 12} ${H - 27} ${W - 15.5} ${H - 23.5} ${W - 23} ${H - 23} L${cx + 27} ${H - 23}
+           M${cx - 23} ${H - 20} C${cx - 23} ${H - 11} ${cx - 17} ${H - 8.5} ${cx} ${H - 8.5} C${cx + 17} ${H - 8.5} ${cx + 23} ${H - 11} ${cx + 23} ${H - 20}
+           M${cx - 23} ${H - 20} C${cx - 23} ${H - 22.5} ${cx - 25} ${H - 23.5} ${cx - 27} ${H - 23} M${cx + 23} ${H - 20} C${cx + 23} ${H - 22.5} ${cx + 25} ${H - 23.5} ${cx + 27} ${H - 23}"/>
+  <circle cx="${cx - 25.4}" cy="21.4" r="1.4"/><circle cx="${cx + 25.4}" cy="21.4" r="1.4"/>
+  <circle cx="${cx - 25.4}" cy="${H - 21.4}" r="1.4"/><circle cx="${cx + 25.4}" cy="${H - 21.4}" r="1.4"/>
+  <path d="M15 37 C15 30 18 26.5 24 26 M${W - 15} 37 C${W - 15} 30 ${W - 18} 26.5 ${W - 24} 26
+           M15 ${H - 37} C15 ${H - 30} 18 ${H - 26.5} 24 ${H - 26} M${W - 15} ${H - 37} C${W - 15} ${H - 30} ${W - 18} ${H - 26.5} ${W - 24} ${H - 26}
+           M15 37 L15 ${H - 37} M${W - 15} 37 L${W - 15} ${H - 37}"/>
   <g transform="translate(12 12)">${SPRIG}</g>
-  <g transform="translate(88 12) scale(-1 1)">${SPRIG}</g>
-  <g transform="translate(12 138) scale(1 -1)">${SPRIG}</g>
-  <g transform="translate(88 138) scale(-1 -1)">${SPRIG}</g>
-`;
+  <g transform="translate(${W - 12} 12) scale(-1 1)">${SPRIG}</g>
+  <g transform="translate(12 ${H - 12}) scale(1 -1)">${SPRIG}</g>
+  <g transform="translate(${W - 12} ${H - 12}) scale(-1 -1)">${SPRIG}</g>`;
+}
 
 // слои: тень снизу-справа → светлая кромка сверху-слева → «тело» цвета бумаги
-export function embossSVG({ paper = "#fbf6ee" } = {}) {
+export function embossSVG({ paper = "#fbf6ee", w = 100, h = 150 } = {}) {
+  const ART = art(w, h);
   const style = (stroke, w) => `fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
     <defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.18"/></filter></defs>
     <g filter="url(#soft)">
       <g transform="translate(0.32 0.42)" ${style("rgba(120, 92, 58, 0.30)", 0.62)}>${ART}</g>
@@ -72,8 +70,9 @@ export function embossSVG({ paper = "#fbf6ee" } = {}) {
 
 // вставить тиснение во все страницы открытки
 export function applyEmboss(root = document) {
-  const svg = embossSVG();
-  root.querySelectorAll(".invite__frame").forEach((el) => (el.innerHTML = svg));
+  root.querySelectorAll(".invite__frame").forEach((el) => {
+    el.innerHTML = embossSVG({ w: +(el.dataset.w || 100), h: +(el.dataset.h || 150) });
+  });
 }
 
 // картинка тиснения для 3D-карточки в полёте

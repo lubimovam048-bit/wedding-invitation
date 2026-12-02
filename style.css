@@ -275,10 +275,11 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
-/* закреплённая сцена: конверт встал → открылся → письмо вышло → раскрылось (≈2.3 экрана скролла) */
-.invite { position: relative; height: 330vh; height: 330svh; pointer-events: none; }
+/* закреплённая сцена: конверт встал → открылся → письмо вышло и полетело вперёд, став фоном (≈1.8 экрана) */
+.invite { position: relative; height: 280vh; height: 280svh; pointer-events: none; }
 .invite__stage {
   --w: min(84vw, calc(76svh / 1.5), 440px);
+  --lw: min(86vw, calc(60svh * 1.5), 660px);   /* ширина письма (лист 3:2) */
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center;
   perspective: 2200px;
@@ -547,7 +548,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 .invite__stage > * { grid-area: 1 / 1; }
 .env {
   /* чуть шире и выше письма, чтобы оно целиком пряталось внутри */
-  width: calc(var(--w) * 1.08); aspect-ratio: 0.699;
+  width: calc(var(--lw) * 1.06); aspect-ratio: 1.472;
   transform: translateY(var(--env-y, 0px)) scale(var(--env-s, 1));
   opacity: calc(var(--invite-o, 0) * var(--env-o, 1));
   pointer-events: none;
@@ -555,7 +556,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 .env__back {
   z-index: 1; border-radius: 3px;
   background: url("assets/liner.jpg?v=48") center / cover, #f3e7d2;
-  box-shadow: inset 0 0 0 calc(var(--w) * 0.025) #f6eee2, 0 30px 80px rgba(60, 38, 15, 0.35);
+  box-shadow: inset 0 0 0 calc(var(--lw) * 0.018) #f6eee2, 0 30px 80px rgba(60, 38, 15, 0.35);
 }
 .env__front {
   z-index: 3; position: relative;
@@ -574,7 +575,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   background: none;
 }
 .flap__face {
-  position: absolute; left: 0; right: 0; top: 0; height: 47%;
+  position: absolute; left: 0; right: 0; top: 0; height: 55%;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -594,9 +595,9 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 }
 /* временная сургучная печать — заменим 3D-моделью */
 .seal {
-  position: absolute; left: 50%; top: 41%;
-  width: calc(var(--w) * 0.2); aspect-ratio: 1;
-  translate: -50% calc(-50% - var(--seal-lift, 0) * var(--w) * 0.12);
+  position: absolute; left: 50%; top: 47%;
+  width: calc(var(--lw) * 0.14); aspect-ratio: 1;
+  translate: -50% calc(-50% - var(--seal-lift, 0) * var(--lw) * 0.08);
   rotate: calc(var(--seal-lift, 0) * -8deg);
   opacity: calc(1 - var(--seal-lift, 0));
   border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
@@ -610,7 +611,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   width: 72%; aspect-ratio: 1; border-radius: 50%;
   display: grid; place-items: center;
   box-shadow: inset 0 2px 3px rgba(70, 45, 15, 0.55), inset 0 -1px 2px rgba(255, 240, 200, 0.6);
-  font: 500 calc(var(--w) * 0.05) / 1 "Cormorant Garamond", serif; letter-spacing: 0.02em;
+  font: 500 calc(var(--lw) * 0.034) / 1 "Cormorant Garamond", serif; letter-spacing: 0.02em;
   color: rgba(85, 55, 20, 0.85); text-shadow: 0 1px 0 rgba(255, 236, 190, 0.6);
 }
 .seal i { font-style: italic; font-size: 0.75em; padding: 0 0.04em; }
@@ -622,3 +623,55 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   filter: drop-shadow(0 4px 6px rgba(60, 38, 15, 0.35));
 }
 .seal.has-model span { display: none; }
+
+/* ---------- Письмо: плоский горизонтальный лист 3:2 ---------- */
+.invite__card.letter {
+  width: var(--lw); aspect-ratio: 3 / 2;
+  grid-area: 1 / 1; z-index: 2; position: relative;
+  container-type: inline-size;
+  border-radius: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #fbf6ee;
+  box-shadow: 0 30px 80px rgba(60, 38, 15, calc(0.3 * var(--shadow, 1))), 0 3px 8px rgba(60, 38, 15, calc(0.15 * var(--shadow, 1)));
+  transform: translateY(var(--letter-y, 0px)) scale(var(--letter-s, 1));
+  opacity: calc(var(--invite-o, 0) * var(--letter-o, 1));
+}
+.invite__card.letter .invite__frame { opacity: var(--inner-o, 1); }
+/* безопасная зона внутри тиснёной рамки (лист 150×100): 24% сверху/снизу, ~13% по бокам */
+.letter__body {
+  position: absolute; inset: 0;
+  padding: 16cqw 13cqw;
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5cqw;
+  opacity: var(--inner-o, 1);
+}
+.letter .bigdate {
+  position: static; padding: 0;
+  font-size: 10.5cqw; line-height: 0.95;
+  justify-content: center;
+}
+.letter__text {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw;
+  text-align: center; color: #795025;
+}
+.letter__text .eyebrow, .letter__text .cover__place {
+  font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500;
+  font-size: max(1.7cqw, 8px); letter-spacing: 0.25em; text-transform: uppercase;
+  color: #795025; padding-left: 0.25em;
+}
+.letter__text .cover__names {
+  font-family: "bickham-script-pro-3", "Bickham Script Pro 3", "Great Vibes", cursive;
+  font-size: 6.6cqw; line-height: 1.15; color: #795025;
+  display: block; white-space: nowrap; margin: 0.6cqw 0 1cqw;
+}
+.letter__text .cover__names span { font-family: "Cormorant Garamond", serif; font-style: italic; color: var(--gold); font-size: 0.5em; }
+
+/* бумага, которая остаётся фоном, когда письмо подлетело вплотную */
+.scene__paper {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: var(--paper-o, 0);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    #fbf6ee;
+}
+.footer, .footer .names { color: #795025; }
