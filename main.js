@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -21,6 +22,15 @@ const CONFIG = {
   endDistance: { landscape: 1.25, portrait: 1.6 },
 
   maxBlur: 14,                          // px, размытие букета после приземления
+
+  // «фотографичность» материала модели
+  material: {
+    specular: 0.35,      // сервис выкрутил блеск в 2 раза — отсюда «пластик»
+    roughness: 1.0,      // множитель к карте шероховатости
+    sheen: 0.7,          // бархатистость лепестков, ловит контровой свет
+    sheenColor: 0xfff1dc,
+    glow: 0.06,          // лёгкое тёплое свечение — имитация просвечивающих лепестков
+  },
 };
 
 /* ---------- helpers ---------- */
@@ -58,10 +68,16 @@ scene.add(bouquet);
 let model = makePlaceholderBouquet();
 bouquet.add(model);
 
-new GLTFLoader().load(
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+loader.load(
   CONFIG.modelUrl,
   (gltf) => {
     const m = gltf.scene;
+    m.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = makePetalMaterial(o.material);
+    });
     m.rotation.set(...CONFIG.modelRotation);
     const box = new THREE.Box3().setFromObject(m);
     const size = box.getSize(new THREE.Vector3());
@@ -78,6 +94,28 @@ new GLTFLoader().load(
   undefined,
   () => {} // модели пока нет — остаётся заглушка
 );
+
+function makePetalMaterial(src) {
+  const c = CONFIG.material;
+  const m = new THREE.MeshPhysicalMaterial({
+    map: src.map,
+    normalMap: src.normalMap,
+    roughnessMap: src.roughnessMap,
+    metalnessMap: src.metalnessMap,
+    metalness: 0,
+    roughness: c.roughness,
+    specularIntensity: c.specular,
+    sheen: c.sheen,
+    sheenColor: new THREE.Color(c.sheenColor),
+    sheenRoughness: 0.8,
+    emissive: new THREE.Color(0xffd9a8),
+    emissiveMap: src.map,
+    emissiveIntensity: c.glow,
+    side: THREE.DoubleSide,
+  });
+  if (src.normalScale) m.normalScale.copy(src.normalScale);
+  return m;
+}
 
 function makePlaceholderBouquet() {
   const g = new THREE.Group();
