@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=15",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=16",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -36,9 +36,9 @@ const CONFIG = {
 
   // «фотографичность» материала модели
   material: {
-    specular: 0.35,      // сервис выкрутил блеск в 2 раза — отсюда «пластик»
-    roughness: 1.0,      // множитель к карте шероховатости
-    sheen: 0.3,          // бархатистость лепестков, ловит контровой свет
+    specular: 0.12,      // сервис выкрутил блеск в 2 раза — отсюда «пластик»
+    roughness: 0.85,     // лепестки матовые: карту шероховатости из модели не используем
+    sheen: 0.15,         // бархатистость лепестков, ловит контровой свет
     sheenColor: 0xfff1dc,
     glow: 0.0,           // лёгкое тёплое свечение — имитация просвечивающих лепестков
   },
@@ -66,7 +66,7 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
 scene.add(new THREE.HemisphereLight(0xffe4c4, 0x9a9468, 1.3));
 // тёплая дымка: вдали букет тонет в золотом воздухе, как всё в кадре
 scene.fog = new THREE.Fog(0xf3cfa4, 3, 70);
-const sun = new THREE.DirectionalLight(0xffc27a, 6.0); // контровой — со стороны солнца за аркой
+const sun = new THREE.DirectionalLight(0xffc27a, 3.5); // контровой — со стороны солнца за аркой
 sun.position.set(-4, 3, -8);
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffeedd, 0.9); // мягкий фронтальный
@@ -112,7 +112,6 @@ function makePetalMaterial(src) {
   const m = new THREE.MeshPhysicalMaterial({
     map: src.map,
     normalMap: src.normalMap,
-    roughnessMap: src.roughnessMap,
     metalnessMap: src.metalnessMap,
     metalness: 0,
     roughness: c.roughness,
