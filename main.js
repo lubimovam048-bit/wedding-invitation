@@ -297,6 +297,7 @@ scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()))
 
 const ENV_ASPECT = 1.472;                         // горизонтальный конверт: ширина / высота
 const CARD_W = 0.15, CARD_H = CARD_W / ENV_ASPECT;
+let sealSprite = null; // картинка печати из 3D-модели (появится после загрузки)
 applyEmboss();
 const embossImg = embossImage();
 const cardTex = new THREE.CanvasTexture(drawCardTexture());
@@ -411,7 +412,6 @@ function drawCardTexture(cv = document.createElement("canvas")) {
 }
 
 /* ---------- сургучная печать: 3D-модель → картинка для клапана конверта ---------- */
-let sealSprite = null;
 function renderSealSprite() {
   const size = 512;
   const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
