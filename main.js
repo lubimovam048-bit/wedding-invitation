@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { applyEmboss, embossImage } from "./emboss.js?v=50";
+import { applyEmboss, embossImage } from "./emboss.js?v=54";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -483,9 +483,12 @@ function updateFold() {
   foldEl.style.setProperty("--letter-s", letterS.toFixed(4));
   foldEl.style.setProperty("--letter-y", (risenY * (1 - fwd)).toFixed(1) + "px");
   foldEl.style.setProperty("--shadow", (1 - fwd).toFixed(3));
-  foldEl.style.setProperty("--inner-o", (1 - smooth(range(y, H * 1.0, H * 1.3))).toFixed(3));
+  // надпись остаётся на экране: лист растёт до фона, а текст — только до удобного размера
+  const textMax = Math.min((W * 0.9) / lw, (H * 0.75) / lh);
+  foldEl.style.setProperty("--text-s", (Math.min(letterS, Math.max(textMax, groupS)) / letterS).toFixed(4));
+  // тиснение у края уходит за экран вместе с краями листа; сама рамка гаснет
+  foldEl.style.setProperty("--frame-o", (1 - smooth(range(y, H * 1.0, H * 1.3))).toFixed(3));
   root.style.setProperty("--paper-o", smooth(range(y, H * 1.35, H * 1.6)).toFixed(3));
-  foldEl.style.setProperty("--letter-o", (1 - smooth(range(y, H * 1.55, H * 1.7))).toFixed(3));
 
   // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.3, H * 1.2));
