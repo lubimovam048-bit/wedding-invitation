@@ -6,7 +6,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    Настройки сцены — всё, что может понадобиться подкрутить
    ========================================================= */
 const CONFIG = {
-  modelUrl: "assets/bouquet.glb?v=14",       // положи сюда модель — заглушка заменится автоматически
+  modelUrl: "assets/bouquet.glb?v=15",       // положи сюда модель — заглушка заменится автоматически
   modelRotation: [0, 0, 0],             // поправка ориентации модели (радианы), если сервис отдал её «лёжа»
   bouquetSize: 0.5,                     // высота букета в единицах сцены
 
@@ -22,11 +22,11 @@ const CONFIG = {
   // после приземления купол букета — полукруг на всю ширину экрана:
   // центр на нижней кромке, диаметр = ширина экрана × landFill
   landFill: 1.04,
-  inHands: 0.12,       // размер букета у невесты: ~30 см при арке ~2,2 м
+  inHands: 0.095,      // размер букета у невесты: ~30 см при арке ~2,2 м
 
   // физика броска
   throwHeight: 0.15,   // высота дуги (доля расстояния до арки)
-  gripOffset: 0.15,    // насколько центр букета выше ладони (единицы сцены)
+  gripOffset: 0.13,    // насколько центр букета выше ладони (единицы сцены)
   tumbles: 2.25,       // сколько раз перевернётся через «голову» (x.25 → ляжет цветами к нам)
   spins: 0.6,          // оборотов вокруг стебля
   drift: 0.04,         // снос в сторону (доля расстояния до арки)
@@ -57,19 +57,19 @@ const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true 
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.2;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 200);
 
 /* ---------- light: golden hour, sun behind the arch ---------- */
-scene.add(new THREE.HemisphereLight(0xffe4c4, 0x7f8b5c, 0.7));
+scene.add(new THREE.HemisphereLight(0xffe4c4, 0x9a9468, 1.3));
 // тёплая дымка: вдали букет тонет в золотом воздухе, как всё в кадре
 scene.fog = new THREE.Fog(0xf3cfa4, 3, 70);
 const sun = new THREE.DirectionalLight(0xffc27a, 6.0); // контровой — со стороны солнца за аркой
 sun.position.set(-4, 3, -8);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xfff0dd, 0.35); // мягкий фронтальный
+const fill = new THREE.DirectionalLight(0xffeedd, 0.9); // мягкий фронтальный
 fill.position.set(1, 1.5, 4);
 scene.add(fill);
 
