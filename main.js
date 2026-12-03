@@ -297,15 +297,15 @@ cardRenderer.outputColorSpace = THREE.SRGBColorSpace;
 cardRenderer.shadowMap.enabled = true;
 cardRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const cardScene = new THREE.Scene();
-scene.children.filter((o) => o.isLight).forEach((l) => cardScene.add(l.clone()));
-// свой мягкий «студийный» свет для конверта: сверху-слева-спереди, с тенями
-const envKey = new THREE.DirectionalLight(0xfff2e0, 1.7);
+// свой мягкий «студийный» свет для конверта: сверху-слева-спереди, с тенями; почти нейтральный,
+// чтобы кремовая бумага не уходила в жёлтый
+const envKey = new THREE.DirectionalLight(0xfff8f0, 1.15);
 envKey.castShadow = true;
 envKey.shadow.mapSize.set(1024, 1024);
 envKey.shadow.bias = -0.0004;
 envKey.shadow.normalBias = 0.002;
 cardScene.add(envKey, envKey.target);
-const envFill = new THREE.HemisphereLight(0xfff8ef, 0xd8c4a5, 1.25);
+const envFill = new THREE.HemisphereLight(0xffffff, 0xe6ddd0, 0.95);
 cardScene.add(envFill);
 
 const ENV_ASPECT = 1.472;                          // горизонтальный конверт: ширина / высота
@@ -330,7 +330,7 @@ linerTex.colorSpace = THREE.SRGBColorSpace;
 linerTex.anisotropy = 8;
 
 const paperMat = (extra = {}) => new THREE.MeshStandardMaterial({
-  map: paperTex, bumpMap: paperBump, bumpScale: 0.6, color: 0xfff9f0, roughness: 0.95, metalness: 0,
+  map: paperTex, bumpMap: paperBump, bumpScale: 0.6, color: 0xf4efe8, roughness: 0.95, metalness: 0,
   toneMapped: false, fog: false, ...extra,
 });
 // UV для фигур: по габаритам конверта
