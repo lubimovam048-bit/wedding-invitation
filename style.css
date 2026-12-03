@@ -471,12 +471,12 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 3.2s; }
 /* ---------- Перевод фокуса: фон размывается ---------- */
 .scene__bgblur {
   position: absolute; inset: 0; pointer-events: none;
-  background: url("assets/bg-landscape-blur.jpg?v=45") center / cover no-repeat;
+  background: url("assets/bg-landscape-blur.jpg?v=79") center / cover no-repeat;
   transform: scale(calc(var(--bg-scale) * 1.04)); transform-origin: 49.8% 49%;
   opacity: var(--focus, 0);
 }
 @media (orientation: portrait) {
-  .scene__bgblur { background-image: url("assets/bg-portrait-blur.jpg?v=45"); transform-origin: 47.9% 47.2%; }
+  .scene__bgblur { background-image: url("assets/bg-portrait-blur.jpg?v=79"); transform-origin: 47.9% 47.2%; }
 }
 
 /* ---------- Большая дата на развороте ---------- */

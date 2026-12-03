@@ -686,8 +686,8 @@ function frame() {
   const dateO = range(p, 0.22, 0.34) * (1 - range(p, 0.58, 0.7));
   // конверт подлетает — фон и цветы одинаково уходят в размытие и чуть темнеют: в центре конверт
   const ap = Math.max(smooth(range(p, 0.6, 0.92)), focus);
-  const blur = ap * Math.max(innerWidth, innerHeight) * 0.03;   // как у заранее размытого фона
-  const shade = ap * 0.55;
+  const blur = ap * Math.max(innerWidth, innerHeight) * 0.015;  // как у заранее размытого фона (вдвое мягче)
+  const shade = ap * 0.6;                                         // лёгкое затемнение
   const bgScale = 1 + 0.06 * smooth(p);
   // надпись «Ловите…» стоит на месте — её перекрывает прилетающее письмо; уходят только подсказки
   root.style.setProperty("--title-o", "1");
