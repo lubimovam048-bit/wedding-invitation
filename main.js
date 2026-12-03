@@ -841,47 +841,63 @@ window.__wedding = { bouquet, camera };
 const intro = document.querySelector(".intro");
 if (!intro) document.fonts.ready.then(() => document.documentElement.classList.add("is-revealed"));
 if (intro) {
-  const word = intro.querySelector(".intro__word");
+  const html = document.documentElement;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const bgReady = new Promise((r) => {
     const img = new Image();
     img.onload = img.onerror = r;
     img.src = getComputedStyle(document.querySelector(".scene__bg")).backgroundImage.slice(5, -2);
   });
-  const leader = intro.querySelector(".leader");
-  const show = async (text, ms, cls = "") => {
-    word.className = "intro__word";
-    leader?.classList.remove("is-run");
-    void word.offsetWidth;            // перезапуск анимации
-    word.textContent = text;
-    word.className = "intro__word is-in " + cls;
-    if (cls === "is-number") leader?.classList.add("is-run"); // стрелка лидера пробегает круг
-    await wait(ms);
+  const fontsReady = Promise.all([
+    document.fonts.load('100px "bickham-script-pro-3"', "Ловите"),
+    document.fonts.load('100px "Great Vibes"', "Ловите"),
+    document.fonts.load('500 30px "Cormorant Garamond"', "ПРИГЛАШЕНИЕ"),
+  ]).then(() => document.fonts.ready);
+
+  html.classList.add("is-intro");
+  html.style.setProperty("--load", "0");
+  scrollTo(0, 0);
+
+  // группа надписи по центру экрана: смещение от её места на первом экране
+  const group = document.querySelector(".catch-group");
+  const place = () => {
+    const prev = group.style.transform;
+    group.style.transform = "none";
+    const r = group.getBoundingClientRect();
+    group.style.transform = prev;
+    html.style.setProperty("--catch-y", (innerHeight / 2 - (r.top + r.height / 2)).toFixed(1) + "px");
   };
 
-  document.documentElement.classList.add("is-intro");
-  scrollTo(0, 0);
+  // прогресс загрузки: фон, шрифты, букет — линия растёт плавно, не быстрее чем за ~1.8 с
+  const tasks = [bgReady, fontsReady, modelPromise];
+  let done = 0;
+  tasks.forEach((t) => t.then(() => done++));
+  const t0 = performance.now();
+  let load = 0, finished = false;
+  const tickLoad = (now) => {
+    const target = Math.min(done / tasks.length, (now - t0) / 1800 + 0.05);
+    load += (target - load) * 0.08;
+    if (done === tasks.length && target >= 1 && load > 0.995) load = 1;
+    html.style.setProperty("--load", load.toFixed(4));
+    if (load < 1) requestAnimationFrame(tickLoad); else finished = true;
+  };
+
   (async () => {
-    // «Готовы?» висит, пока грузятся фон и букет (минимум 1,4 с, максимум 10 с)
-    await show("Готовы?", 1400, "is-question");
-    // шрифты надписи грузим заранее, чтобы анимация не прыгала
-    const fontsReady = Promise.all([
-      document.fonts.load('100px "bickham-script-pro-3"', "Ловите"),
-      document.fonts.load('100px "Great Vibes"', "Ловите"),
-      document.fonts.load('500 30px "Cormorant Garamond"', "ПРИГЛАШЕНИЕ"),
-    ]).then(() => document.fonts.ready);
-    await Promise.race([Promise.all([bgReady, modelPromise, fontsReady]), wait(10000)]);
-    word.classList.add("is-out");
-    await wait(500);
-    for (const n of ["3", "2"]) await show(n, 900, "is-number");
-    show("1", 900, "is-number");
-    await wait(450);
-    intro.classList.add("is-leak");   // тёплая засветка плёнки…
-    await wait(650);
-    intro.classList.add("is-done");   // …и из неё проявляется поле    // занавес уходит, сцена фокусируется
-    document.documentElement.classList.add("is-revealed"); // проявляется надпись «Ловите»
-    document.documentElement.classList.remove("is-intro");
-    await wait(1200);
+    await fontsReady;
+    place();
+    addEventListener("resize", place);
+    html.classList.add("is-writing");       // «Ловите» пишется, строки проявляются
+    requestAnimationFrame(tickLoad);
+    await Promise.race([Promise.all(tasks), wait(12000)]);
+    done = tasks.length;
+    while (!finished) await wait(50);
+    html.classList.add("is-tied");          // линия дошла — завязывается бантик
+    await wait(900);
+    intro.classList.add("is-done");         // фон загрузки растворяется, под ним поле
+    html.classList.add("is-revealed");      // надпись уменьшается и уезжает на место
+    html.classList.remove("is-intro");
+    removeEventListener("resize", place);
+    await wait(1500);
     intro.remove();
   })();
 }
