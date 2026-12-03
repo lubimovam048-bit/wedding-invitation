@@ -792,3 +792,68 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
   html.has-io .welcome:not(.is-in) .welcome__line > span { opacity: 1; transform: none; }
   .welcome__eyebrow, .welcome__body, .welcome__line > span { transition: none; }
 }
+
+/* ---------- Место: текст на бумаге + панорама поля с аркой ---------- */
+.place {
+  --p-ink: #503524;
+  --horizon: 47%;                      /* линия горизонта на фото */
+  width: min(1120px, calc(100vw - 48px));
+  margin-left: calc(50% - min(560px, 50vw - 24px));
+  padding: clamp(24px, 6vh, 64px) 0 clamp(48px, 9vh, 100px);
+  color: var(--p-ink);
+  scroll-margin-top: 80px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas: "label photo" "title photo" "addr photo" "link photo";
+  column-gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.place__label {
+  grid-area: label; margin: 0 0 16px;
+  font: 600 12px/1.4 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.32em; text-transform: uppercase;
+}
+.place__title {
+  grid-area: title; margin: 0;
+  font: 500 clamp(40px, 4.2vw, 64px)/1.04 "Cormorant Garamond", Georgia, serif;
+}
+.place__addr {
+  grid-area: addr; margin: 22px 0 0;
+  font: 400 clamp(17px, 1.35vw, 20px)/1.55 "Cormorant Garamond", Georgia, serif;
+}
+.place__link {
+  grid-area: link; justify-self: start; margin-top: 18px;
+  font: 500 clamp(16px, 1.25vw, 19px)/1.4 "Cormorant Garamond", Georgia, serif;
+  color: var(--p-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
+  text-decoration-color: rgba(80, 53, 36, 0.45);
+  transition: text-decoration-color 0.3s ease;
+}
+.place__link:hover { text-decoration-color: currentColor; }
+.place__photo {
+  grid-area: photo; margin: 2.4em 0 0;          /* верх фото чуть ниже начала текста */
+  aspect-ratio: 1902 / 827;                      /* место зарезервировано сразу */
+  background: rgba(80, 53, 36, 0.05);
+}
+.place__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 36% 50%; }
+
+@media (max-width: 760px) {
+  .place {
+    width: calc(100vw - 40px); margin-left: calc(50% - 50vw + 20px);
+    grid-template-columns: 1fr; grid-template-rows: none;
+    grid-template-areas: "label" "title" "addr" "photo" "link";
+  }
+  .place__photo { margin: 26px -20px 0; aspect-ratio: 3 / 2; }   /* кадр уже — фокус левее центра, к арке */
+}
+
+/* раскрытие: узкая полоса по горизонту → кадр целиком; фото не двигается и не зумится */
+html.has-io .place:not(.is-in) .place__photo img { clip-path: inset(calc(var(--horizon) - 0.6%) 0 calc(100% - var(--horizon) - 0.6%) 0); }
+.place__photo img { clip-path: inset(0 0 0 0); transition: clip-path 1.6s cubic-bezier(.65, 0, .25, 1); }
+@media (max-width: 760px) {
+  html.has-io .place:not(.is-in) .place__photo img { clip-path: inset(30% 0 30% 0); }
+  .place__photo img { transition-duration: 0.8s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.has-io .place:not(.is-in) .place__photo img { clip-path: none; }
+  .place__photo img { transition: none; }
+}

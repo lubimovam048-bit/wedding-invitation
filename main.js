@@ -836,12 +836,18 @@ if (intro) {
 
 /* ---------- Приветствие: появляется один раз при прокрутке ---------- */
 {
-  const w = document.querySelector(".welcome");
-  if (w && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // появление секций — один раз при прокрутке (приветствие, место)
+  const items = [[".welcome", 0.3], [".place__photo", 0.35]];
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.classList.add("has-io");
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { w.classList.add("is-in"); io.disconnect(); }
-    }, { threshold: 0.3 });
-    io.observe(w);
+    for (const [sel, th] of items) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const host = el.closest("section") || el;
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { host.classList.add("is-in"); io.disconnect(); }
+      }, { threshold: th });
+      io.observe(el);
+    }
   }
 }

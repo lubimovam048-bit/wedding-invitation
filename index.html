@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=84" />
+  <link rel="stylesheet" href="style.css?v=85" />
 
   <script type="importmap">
     {
@@ -142,11 +142,18 @@
         </div>
       </section>
 
-      <section class="card" id="place">
-        <p class="eyebrow">Место</p>
-        <h2>Усадьба «Луговая»</h2>
-        <p>Московская область, деревня Полевая, 12</p>
-        <a class="btn" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на карте</a>
+      <section class="place" id="place" aria-labelledby="place-title">
+        <p class="place__label">Место</p>
+        <h2 class="place__title" id="place-title">Усадьба<br>&bdquo;Луговая&ldquo;</h2>
+        <p class="place__addr">Московская область, деревня Полевая,&nbsp;12</p>
+        <figure class="place__photo">
+          <img src="assets/place-panorama.jpg?v=1"
+               srcset="assets/place-panorama-1100.jpg?v=1 1100w, assets/place-panorama.jpg?v=1 1902w"
+               sizes="(max-width: 760px) 100vw, 66vw"
+               width="1902" height="827" loading="lazy" decoding="async"
+               alt="Поле на закате: цветочная арка, белые стулья с лентами и гирлянда огней над холмами">
+        </figure>
+        <a class="place__link" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<span aria-hidden="true">↗</span></a>
       </section>
 
       <section class="card" id="plan">
@@ -206,6 +213,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=84"></script>
+  <script type="module" src="main.js?v=85"></script>
 </body>
 </html>
