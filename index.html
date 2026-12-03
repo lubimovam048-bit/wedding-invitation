@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=55" />
+  <link rel="stylesheet" href="style.css?v=56" />
 
   <script type="importmap">
     {
@@ -85,8 +85,8 @@
     <!-- Приглашение 10:15: лежит в букете, прилетает и «прилипает» к экрану по центру -->
     <section class="invite" id="invite">
       <div class="invite__stage">
-        <!-- Конверт: задняя стенка с подкладкой (за письмом) -->
-        <div class="env env__back"></div>
+        <!-- невидимая «коробка» конверта: по ней ставится 3D-конверт -->
+        <div class="env env-box"></div>
         <!-- Письмо: плоский горизонтальный лист — выезжает из конверта и летит вперёд, становясь фоном -->
         <div class="invite__card letter">
           <div class="invite__frame" data-w="150" data-h="100"></div>
@@ -102,21 +102,6 @@
               <p class="cover__place">суббота, 16:00</p>
               <p class="cover__place">Усадьба «Луговая»</p>
             </div>
-          </div>
-        </div>
-        <!-- Конверт: карман (перед письмом) и клапан с печатью -->
-        <div class="env env__front">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 0 L50 58 L100 0" fill="none" stroke="rgba(120,92,58,0.22)" stroke-width="0.35" vector-effect="non-scaling-stroke"/>
-            <path d="M0 100 L50 58 L100 100" fill="none" stroke="rgba(120,92,58,0.12)" stroke-width="0.35" vector-effect="non-scaling-stroke"/>
-          </svg>
-        </div>
-        <div class="env env__flap">
-          <!-- клапан поворачивается вместе с печатью — она «приклеена» к нему -->
-          <div class="flap__rot">
-            <div class="flap__face flap__out"></div>
-            <div class="flap__face flap__in"></div>
-            <div class="seal" aria-hidden="true"><span>A<i>&amp;</i>M</span></div>
           </div>
         </div>
       </div>
@@ -207,6 +192,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=54"></script>
+  <script type="module" src="main.js?v=56"></script>
 </body>
 </html>

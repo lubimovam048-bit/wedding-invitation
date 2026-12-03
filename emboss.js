@@ -81,8 +81,8 @@ export function applyEmboss(root = document) {
 }
 
 // картинка тиснения для 3D-карточки в полёте
-export function embossImage() {
+export function embossImage(opts = {}) {
   const img = new Image();
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(embossSVG());
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(embossSVG(opts));
   return img;
 }
