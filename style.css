@@ -922,3 +922,16 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
   .tearcal { flex-direction: column; text-align: center; gap: 22px; }
   .tearcal__lead { max-width: none; }
 }
+
+/* приветствие на чуть более тёплом, песочном оттенке бумаги — отдельная зона письма */
+html { overflow-x: clip; }
+.welcome__grid { position: relative; isolation: isolate; }
+.welcome__grid::before {
+  content: ""; position: absolute; z-index: -1;
+  top: clamp(-90px, -9vh, -48px); bottom: clamp(-90px, -9vh, -48px);
+  left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2);
+  background: #efe3cf;
+  -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+          mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  pointer-events: none;
+}
