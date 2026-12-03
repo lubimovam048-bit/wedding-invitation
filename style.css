@@ -683,3 +683,6 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
     #fbf6ee;
 }
 .footer, .footer .names { color: #795025; }
+
+/* надпись письма — первый «экран» страницы; разделы идут сразу за ней, без пустого листа */
+.sections { margin-top: -26vh; margin-top: -26svh; position: relative; z-index: 3; }
