@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=89" />
+  <link rel="stylesheet" href="style.css?v=90" />
 
   <script type="importmap">
     {
@@ -135,10 +135,18 @@
             <p class="welcome__sign">Анна &amp; Михаил</p>
           </div>
         </div>
-        <div class="countdown welcome__countdown" data-date="2027-07-17T16:00:00+03:00" aria-label="До свадьбы осталось">
-          <div><b data-cd="d">—</b><span>дней</span></div>
-          <div><b data-cd="h">—</b><span>часов</span></div>
-          <div><b data-cd="m">—</b><span>минут</span></div>
+        <div class="tearcal" data-date="2027-07-17">
+          <p class="tearcal__lead">Мы&nbsp;уже считаем дни</p>
+          <div class="tearcal__pad" role="img" aria-label="До свадьбы осталось несколько дней">
+            <div class="tearcal__under"></div>
+            <div class="tearcal__under tearcal__under--2"></div>
+            <div class="tearcal__sheet" aria-hidden="true">
+              <span class="tearcal__top">осталось</span>
+              <b class="tearcal__num">—</b>
+              <span class="tearcal__unit">дней до&nbsp;свадьбы</span>
+              <span class="tearcal__date">17 июля 2027</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -213,6 +221,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=89"></script>
+  <script type="module" src="main.js?v=90"></script>
 </body>
 </html>

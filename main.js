@@ -765,18 +765,69 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-/* ---------- countdown ---------- */
-const cd = document.querySelector(".countdown");
-if (cd) {
-  const when = new Date(cd.dataset.date).getTime();
-  const tick = () => {
-    const ms = Math.max(0, when - Date.now());
-    cd.querySelector('[data-cd="d"]').textContent = Math.floor(ms / 864e5);
-    cd.querySelector('[data-cd="h"]').textContent = Math.floor((ms / 36e5) % 24);
-    cd.querySelector('[data-cd="m"]').textContent = Math.floor((ms / 6e4) % 60);
-  };
-  tick();
-  setInterval(tick, 30000);
+/* ---------- Отрывной календарь: сколько дней до свадьбы ---------- */
+{
+  const cal = document.querySelector(".tearcal");
+  if (cal) {
+    const pad = cal.querySelector(".tearcal__pad");
+    const sheet = cal.querySelector(".tearcal__sheet");
+    const [Y, M, D] = cal.dataset.date.split("-").map(Number);
+    const daysLeft = () => {
+      const t = new Date();
+      return Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    };
+    const plural = (n, one, few, many) => {
+      const a = Math.abs(n) % 100, b = a % 10;
+      return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
+    };
+    // заполнить лист под число n
+    const fill = (el, n) => {
+      const top = el.querySelector(".tearcal__top"), num = el.querySelector(".tearcal__num"), unit = el.querySelector(".tearcal__unit");
+      el.classList.toggle("is-today", n <= 0);
+      if (n > 1) { top.textContent = plural(n, "остался", "осталось", "осталось"); num.textContent = n; unit.innerHTML = plural(n, "день", "дня", "дней") + " до&nbsp;свадьбы"; }
+      else if (n === 1) { top.textContent = "остался"; num.textContent = "1"; unit.innerHTML = "день — свадьба завтра"; }
+      else if (n === 0) { top.textContent = "сегодня"; num.textContent = "Сегодня!"; unit.innerHTML = "ждём вас в&nbsp;16:00"; }
+      else { top.textContent = "17 июля"; num.textContent = "Спасибо"; unit.innerHTML = "что были с&nbsp;нами"; }
+    };
+    const label = (n) => pad.setAttribute("aria-label", n > 0 ? `До свадьбы ${plural(n, "остался", "осталось", "осталось")} ${n} ${plural(n, "день", "дня", "дней")}` : sheet.textContent.trim());
+    let shown = daysLeft();
+    fill(sheet, shown); label(shown);
+
+    // отрыв листов: один раз при появлении в кадре
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tearFrom = (start, end) => {
+      const steps = start - end;
+      const durs = [560, 470, 400, 350, 330, 520].slice(-steps);
+      let i = 0, v = start;
+      fill(sheet, v);
+      const next = () => {
+        if (v <= end) return;
+        const fly = sheet.cloneNode(true);
+        fly.classList.add("is-flying");
+        fly.style.zIndex = 3;
+        pad.appendChild(fly);
+        v -= 1; fill(sheet, v);
+        const d = durs[i++] || 400, side = i % 2 ? 1 : -1;
+        fly.animate([
+          { transform: "rotateX(0deg)", opacity: 1 },
+          { transform: `rotateX(-24deg) rotateZ(${side * 1.5}deg)`, opacity: 1, offset: 0.28 },
+          { transform: `translate(${side * 30}px, 150%) rotateX(-70deg) rotateZ(${side * 14}deg)`, opacity: 0 },
+        ], { duration: d * 1.6, easing: "cubic-bezier(.45,.05,.55,.95)", fill: "forwards" }).finished.then(() => fly.remove());
+        setTimeout(next, d * 0.6);
+      };
+      next();
+    };
+    if (!reduce && shown > 1 && "IntersectionObserver" in window) {
+      const extra = Math.min(6, shown - 1);
+      fill(sheet, shown + extra);
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => tearFrom(shown + extra, shown), 250); }
+      }, { threshold: 0.6 });
+      io.observe(pad);
+    }
+    // в полночь число тихо обновляется
+    setInterval(() => { const n = daysLeft(); if (n !== shown) { shown = n; fill(sheet, n); label(n); } }, 60000);
+  }
 }
 
 // для отладки в консоли: __wedding.bouquet, __wedding.camera

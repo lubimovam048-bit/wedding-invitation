@@ -866,3 +866,59 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
 @media (prefers-reduced-motion: reduce) {
   .place__photo img { clip-path: none; }
 }
+
+/* ---------- Отрывной календарь вместо таймера ---------- */
+.tearcal {
+  --t-ink: #503524;
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(28px, 5vw, 72px);
+  margin: clamp(80px, 15vh, 160px) auto clamp(40px, 8vh, 90px);
+  color: var(--t-ink);
+}
+.tearcal__lead {
+  margin: 0; max-width: 9em;
+  font: italic 400 clamp(26px, 2.4vw, 34px)/1.2 "Cormorant Garamond", Georgia, serif;
+}
+.tearcal__pad { position: relative; width: 180px; height: 226px; perspective: 900px; flex: none; }
+/* корешок блока: листы отрываются из-под него */
+.tearcal__pad::before {
+  content: ""; position: absolute; z-index: 5; left: -4px; right: -4px; top: 0; height: 18px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(#e8ddcb, #ded0ba);
+  box-shadow: 0 2px 4px rgba(80, 53, 36, 0.18);
+}
+.tearcal__sheet, .tearcal__under {
+  position: absolute; left: 0; right: 0; top: 14px; bottom: 0;
+  background:
+    radial-gradient(circle, rgba(80, 53, 36, 0.32) 1.2px, transparent 1.9px) 0 7px / 9px 6px repeat-x,  /* перфорация */
+    url("assets/env/letter_paper.jpg?v=4") center / 260px auto,
+    #fbf7ef;
+  border-radius: 1px 1px 3px 3px;
+}
+/* края следующих листов — толщина блока */
+.tearcal__under { transform: translate(2px, 3px); background: #f1e9dc; box-shadow: 0 12px 26px rgba(80, 53, 36, 0.14); }
+.tearcal__under--2 { transform: translate(4px, 6px); background: #e9dfcf; z-index: -1; }
+.tearcal__sheet {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-top: 10px;
+  transform-origin: 50% 0;
+  box-shadow: 0 1px 2px rgba(80, 53, 36, 0.08);
+  backface-visibility: hidden;
+}
+.tearcal__top { font: 600 11px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.28em; text-transform: uppercase; }
+.tearcal__num { font: 500 84px/1 "Cormorant Garamond", Georgia, serif; margin: 10px 0 6px; font-variant-numeric: lining-nums; }
+.tearcal__unit { font: 400 17px/1.2 "Cormorant Garamond", Georgia, serif; }
+.tearcal__date {
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(80, 53, 36, 0.18);
+  font: 600 11px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(80, 53, 36, 0.75);
+}
+.tearcal__sheet.is-today .tearcal__num { font-size: 46px; font-style: italic; }
+@media (hover: hover) {
+  .tearcal__pad:hover .tearcal__sheet:not(.is-flying) { transform: rotateX(-7deg); transition: transform 0.35s ease; }
+}
+.tearcal__pad .tearcal__sheet:not(.is-flying) { transition: transform 0.35s ease; }
+@media (max-width: 760px) {
+  .tearcal { flex-direction: column; text-align: center; gap: 22px; }
+  .tearcal__lead { max-width: none; }
+}
