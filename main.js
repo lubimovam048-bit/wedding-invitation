@@ -529,6 +529,7 @@ bouquet.add(makeRibbon());
 
 const slipM = new THREE.Matrix4(), slipP = new THREE.Vector3(), slipQ = new THREE.Quaternion(), slipE = new THREE.Euler(), slipS = new THREE.Vector3(1, 1, 1);
 const mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3();
+const bz1 = new THREE.Vector3(), bz2 = new THREE.Vector3(), Zax = new THREE.Vector3(0, 0, 1);
 const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
 const envBox = document.querySelector(".env-box");     // невидимая коробка: где стоит конверт
 const htmlLetter = document.querySelector(".letter");  // HTML-письмо: где стоит лист
@@ -563,9 +564,21 @@ function updateCard(time) {
   const target = c > 0.001 ? cardScene : scene;
   if (card.parent !== target) target.add(card);
 
-  card.position.lerpVectors(pA, pB, c);
-  card.position.y += Math.sin(Math.PI * c) * pA.distanceTo(pB) * 0.06; // лёгкая дуга, а не прямая
-  card.quaternion.slerpQuaternions(qA, qB, c);
+  // траектория: письмо отрывается от падающего букета, взлетает над кадром перед ним
+  // и сверху падает на своё место (кубическая кривая Безье)
+  const topY = tanV * D;                                    // верх кадра на глубине конверта
+  bz1.copy(pA).lerp(pB, 0.35); bz1.y = Math.max(pA.y, pB.y) + topY * 0.9;
+  bz2.copy(pB); bz2.y = pB.y + topY * 1.6;                  // прямо над местом посадки, выше кадра
+  const u1 = 1 - c;
+  card.position.set(0, 0, 0)
+    .addScaledVector(pA, u1 * u1 * u1)
+    .addScaledVector(bz1, 3 * u1 * u1 * c)
+    .addScaledVector(bz2, 3 * u1 * c * c)
+    .addScaledVector(pB, c * c * c);
+  // быстро разворачивается клапаном с печатью к зрителю и, падая, слегка покачивается, как бумага
+  card.quaternion.slerpQuaternions(qA, qB, smooth(range(c, 0, 0.45)));
+  const sway = Math.sin(c * Math.PI * 3) * (1 - c) * smooth(range(c, 0.1, 0.4));
+  card.quaternion.multiply(qTilt.setFromAxisAngle(Zax, 0.22 * sway));
   card.scale.setScalar(lerp(1, scaleB, c * c));
   const tilt = c > 0 ? 0.9 * (1 - easeOutBack(s)) * Math.min(1, c * 3) : 0;
   card.quaternion.multiply(qTilt.setFromAxisAngle(X, tilt));
