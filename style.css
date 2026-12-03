@@ -802,12 +802,12 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
   padding: clamp(24px, 6vh, 64px) 0 clamp(48px, 9vh, 100px);
   color: var(--p-ink);
   scroll-margin-top: 80px;
+  /* два яруса: сверху название слева и адрес со ссылкой справа, снизу — панорама на всю ширину */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  grid-template-rows: auto auto auto 1fr;
-  grid-template-areas: "label photo" "title photo" "addr photo" "link photo";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: "label ." "title addr" "title link" "photo photo";
   column-gap: clamp(32px, 5vw, 80px);
-  align-items: start;
 }
 .place__label {
   grid-area: label; margin: 0 0 16px;
@@ -816,14 +816,15 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
 }
 .place__title {
   grid-area: title; margin: 0;
-  font: 500 clamp(40px, 4.2vw, 64px)/1.04 "Cormorant Garamond", Georgia, serif;
+  font: 500 clamp(40px, 4.4vw, 62px)/1.05 "Cormorant Garamond", Georgia, serif;
+  white-space: nowrap;
 }
 .place__addr {
-  grid-area: addr; margin: 22px 0 0;
+  grid-area: addr; margin: 0; align-self: end; justify-self: end; text-align: right;
   font: 400 clamp(17px, 1.35vw, 20px)/1.55 "Cormorant Garamond", Georgia, serif;
 }
 .place__link {
-  grid-area: link; justify-self: start; margin-top: 18px;
+  grid-area: link; justify-self: end; align-self: end; margin-top: 6px;
   font: 500 clamp(16px, 1.25vw, 19px)/1.4 "Cormorant Garamond", Georgia, serif;
   color: var(--p-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
   text-decoration-color: rgba(80, 53, 36, 0.45);
@@ -831,7 +832,7 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
 }
 .place__link:hover { text-decoration-color: currentColor; }
 .place__photo {
-  grid-area: photo; margin: 2.4em 0 0;          /* верх фото чуть ниже начала текста */
+  grid-area: photo; margin: 28px 0 0;
   aspect-ratio: 1902 / 827;                      /* место зарезервировано сразу */
   background: rgba(80, 53, 36, 0.05);
 }
@@ -843,6 +844,9 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
     grid-template-columns: 1fr; grid-template-rows: none;
     grid-template-areas: "label" "title" "addr" "photo" "link";
   }
+  .place__title { white-space: normal; }
+  .place__addr { justify-self: start; text-align: left; margin-top: 18px; }
+  .place__link { justify-self: start; margin-top: 18px; }
   .place__photo { margin: 26px -20px 0; aspect-ratio: 3 / 2; }   /* кадр уже — фокус левее центра, к арке */
 }
 
