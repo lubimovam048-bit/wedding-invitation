@@ -299,13 +299,13 @@ cardRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const cardScene = new THREE.Scene();
 // свой мягкий «студийный» свет для конверта: сверху-слева-спереди, с тенями; почти нейтральный,
 // чтобы кремовая бумага не уходила в жёлтый
-const envKey = new THREE.DirectionalLight(0xfff8f0, 1.15);
+const envKey = new THREE.DirectionalLight(0xfffaf3, 2.1);
 envKey.castShadow = true;
 envKey.shadow.mapSize.set(1024, 1024);
 envKey.shadow.bias = -0.0004;
 envKey.shadow.normalBias = 0.002;
 cardScene.add(envKey, envKey.target);
-const envFill = new THREE.HemisphereLight(0xffffff, 0xe6ddd0, 0.95);
+const envFill = new THREE.HemisphereLight(0xffffff, 0xf0e8dc, 1.6);
 cardScene.add(envFill);
 
 const ENV_ASPECT = 1.472;                          // горизонтальный конверт: ширина / высота
@@ -330,7 +330,7 @@ linerTex.colorSpace = THREE.SRGBColorSpace;
 linerTex.anisotropy = 8;
 
 const paperMat = (extra = {}) => new THREE.MeshStandardMaterial({
-  map: paperTex, bumpMap: paperBump, bumpScale: 0.6, color: 0xf4efe8, roughness: 0.95, metalness: 0,
+  map: paperTex, bumpMap: paperBump, bumpScale: 0.6, color: 0xfbf7f2, roughness: 0.95, metalness: 0,
   toneMapped: false, fog: false, ...extra,
 });
 // UV для фигур: по габаритам конверта
