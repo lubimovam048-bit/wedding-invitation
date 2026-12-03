@@ -40,7 +40,7 @@ body {
 }
 .scene__canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  filter: sepia(0.15) saturate(0.85) blur(var(--blur));
+  filter: sepia(var(--b-sep, 0.15)) saturate(var(--b-sat, 0.85)) contrast(var(--b-con, 1)) blur(var(--blur));
   will-change: filter;
 }
 /* рука невесты поверх букета, пока он у неё в руке (слой совпадает с фоном пиксель в пиксель) */

@@ -35,7 +35,15 @@ const CONFIG = {
   drift: 0.04,         // снос в сторону (доля расстояния до арки)
   slowmo: 1.25,        // >1 — букет замедляется на подлёте (1 — без замедления)
 
-  maxBlur: 14,                          // px, размытие букета после приземления
+  maxBlur: 14,
+  // букет по расстоянию: вдали — как арка (мягче, тусклее), рядом — светлее и чётче
+  distance: {
+    exposureFar: 0.95, exposureNear: 1.25,
+    satFar: 0.72, satNear: 0.98,
+    sepiaFar: 0.22, sepiaNear: 0.06,
+    contrastFar: 0.88, contrastNear: 1.03,
+    softFar: 0.7,                       // px, мягкость вдали — как у фото
+  },                          // px, размытие букета после приземления
 
   // «фотографичность» материала модели
   material: {
@@ -684,7 +692,6 @@ function frame() {
   root.style.setProperty("--title-o", "1");
   root.style.setProperty("--hint-o", titleO.toFixed(3));
   root.style.setProperty("--date-o", dateO.toFixed(3));
-  root.style.setProperty("--blur", blur.toFixed(2) + "px");
   root.style.setProperty("--shade", shade.toFixed(3));
   root.style.setProperty("--focus", ap.toFixed(3));
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
@@ -728,6 +735,16 @@ function frame() {
   ));
 
   bouquet.quaternion.copy(qRock).multiply(qHover).multiply(qTumble).multiply(qSpin);
+
+  // воздушная перспектива: вдали букет как арка на фото — мягче, тусклее, менее насыщенный;
+  // подлетая, плавно становится светлее, сочнее и чётче
+  const near = smooth(range(camera.position.distanceTo(bouquet.position), d0 * 0.95, d0 * 0.18));
+  const L = CONFIG.distance;
+  renderer.toneMappingExposure = lerp(L.exposureFar, L.exposureNear, near);
+  root.style.setProperty("--b-sat", lerp(L.satFar, L.satNear, near).toFixed(3));
+  root.style.setProperty("--b-sep", lerp(L.sepiaFar, L.sepiaNear, near).toFixed(3));
+  root.style.setProperty("--b-con", lerp(L.contrastFar, L.contrastNear, near).toFixed(3));
+  root.style.setProperty("--blur", Math.max(blur, (1 - near) * L.softFar).toFixed(2) + "px");
 
 
   updateFold();
