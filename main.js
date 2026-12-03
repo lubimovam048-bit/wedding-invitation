@@ -546,12 +546,9 @@ let envProgress = 0.24, letterHandoff = 0, envHidden = false;            // за
 
 function updateCard(time) {
   // A — поза в букете; сначала лента ослабевает: конверт соскальзывает по стеблям и чуть качается
-  const slip = smooth(range(p, 0.47, 0.6));
-  slipM.compose(
-    slipP.set(0, -0.03 * slip, 0.008 * slip),
-    slipQ.setFromEuler(slipE.set(-0.12 * slip, 0, 0.14 * Math.sin(Math.PI * slip))),
-    slipS
-  );
+  // до отрыва конверт крепко сидит на ленте; лишь перед самым отрывом чуть отходит от стеблей
+  const slip = smooth(range(p, 0.52, 0.56));
+  slipM.compose(slipP.set(0, 0.004 * slip, 0.006 * slip), slipQ.setFromEuler(slipE.set(-0.05 * slip, 0, 0)), slipS);
   bouquet.updateMatrixWorld();
   mA.multiplyMatrices(bouquet.matrixWorld, inBouquet).multiply(slipM).decompose(pA, qA, sA);
 
@@ -569,8 +566,8 @@ function updateCard(time) {
   const c0 = range(p, 0.56, 0.9);
   const c = c0 < 0.5 ? 4 * c0 * c0 * c0 : 1 - Math.pow(-2 * c0 + 2, 3) / 2;
   const s = range(p, 0.82, 0.97);
-  const target = c > 0.001 ? cardScene : scene;
-  if (card.parent !== target) target.add(card);
+  // на передний слой переносим, только когда конверт уже ближе к зрителю, чем любая часть букета, —
+  // иначе он «перескакивает» из-за стеблей вперёд
 
   // траектория: письмо отрывается от падающего букета, взлетает над кадром перед ним
   // и сверху падает на своё место (кубическая кривая Безье)
@@ -588,6 +585,10 @@ function updateCard(time) {
   const sway = Math.sin(c * Math.PI * 3) * (1 - c) * smooth(range(c, 0.1, 0.4));
   card.quaternion.multiply(qTilt.setFromAxisAngle(Zax, 0.22 * sway));
   card.scale.setScalar(lerp(1, scaleB, c * c));
+  const frontOfBouquet = c > 0.6 ||
+    camera.position.distanceTo(card.position) < camera.position.distanceTo(bouquet.position) - CONFIG.bouquetSize * 0.6;
+  const target = c > 0.001 && frontOfBouquet ? cardScene : scene;
+  if (card.parent !== target) target.add(card);
   const tilt = c > 0 ? 0.9 * (1 - easeOutBack(s)) * Math.min(1, c * 3) : 0;
   card.quaternion.multiply(qTilt.setFromAxisAngle(X, tilt));
 
