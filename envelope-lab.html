@@ -46,7 +46,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=5";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=6";
 
 const canvas = document.getElementById("c");
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -98,7 +98,7 @@ async function letterTexture() {
   return tx;
 }
 
-const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=2"), letterTexture: await letterTexture() });
+const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=3"), letterTexture: await letterTexture() });
 scene.add(env.root);
 // ловушка тени: конверт лежит на поверхности и отбрасывает мягкую тень
 const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.ShadowMaterial({ opacity: 0.28 }));
