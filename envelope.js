@@ -313,8 +313,10 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
 
   /* --- карман: боковые клапаны и нижний, нижний поверх боковых --- */
   const [tipX, tipY] = C.sideTip;
-  const leftOutline = roundedOutline([V2(-hw, -hh), V2(-tipX, tipY), V2(-hw, hh)], [C.cornerR, C.tipR, C.cornerR], step);
-  const rightOutline = roundedOutline([V2(hw, -hh), V2(hw, hh), V2(tipX, tipY)], [C.cornerR, C.cornerR, C.tipR], step);
+  // нижняя кромка боковых клапанов уходит под нижний клапан — без щелей
+  const under = C.bottomApexY - 5;
+  const leftOutline = roundedOutline([V2(-hw, -hh), V2(-tipX - 0.8, under), V2(-tipX - 0.3, tipY), V2(-hw, hh)], [C.cornerR, 0.8, C.tipR * 0.6, C.cornerR], step);
+  const rightOutline = roundedOutline([V2(hw, -hh), V2(hw, hh), V2(tipX + 0.3, tipY), V2(tipX + 0.8, under)], [C.cornerR, C.cornerR, C.tipR * 0.6, 0.8], step);
   const bottomOutline = roundedOutline([V2(-hw, -hh), V2(hw, -hh), V2(0, C.bottomApexY)], [C.cornerR, C.cornerR, C.tipR], step);
 
   // контактная тень на боковых клапанах у кромки нижнего
