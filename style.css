@@ -882,8 +882,7 @@ html { overflow-x: clip; }
   content: ""; position: absolute; z-index: -1;
   top: clamp(-110px, -11vh, -64px); bottom: clamp(-110px, -11vh, -64px);
   left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2);
-  background: #f2e7d5 url("assets/env/letter_paper.jpg?v=4") center / 400px auto;
-  background-blend-mode: multiply;
+  background: #f3e8d7;
   /* ровные края листа: тонкая светлая кромка и мягкая тень, как у бумаги, лежащей сверху */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
