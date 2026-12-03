@@ -669,6 +669,7 @@ function updateFold() {
   root.style.setProperty("--paper-o", smooth(range(y, H * 1.35, H * 1.6)).toFixed(3));
   // письмо приблизилось: дальше его блок едет со страницей, а бумагой служит неподвижный фон
   foldEl.classList.toggle("is-page", y > H * 1.58);
+  root.classList.toggle("is-site", y > H * 1.58); // письмо стало частью сайта — показываем меню наверху
 
   // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.3, H * 1.2));
