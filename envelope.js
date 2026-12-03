@@ -308,7 +308,16 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
     roughnessMap: tx.paperRough, roughness: 1, metalness: 0,
   });
   const letterBack = new THREE.MeshStandardMaterial({ color: C.letterColor, roughness: 0.9, metalness: 0 });
-  const letter = mesh(letterGeo, [letterFront, letterBack, M.edge]);
+  const letterEdge = M.edge.clone();
+  const letterMats = [letterFront, letterBack, letterEdge];
+  const letter = mesh(letterGeo, letterMats);
+  // плавная передача письма HTML-листу
+  function setLetterOpacity(a) {
+    const tr = a < 0.999;
+    letterMats.forEach((m) => { if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = a; });
+    letter.visible = a > 0.001;
+    letter.castShadow = a > 0.5;
+  }
   letter.position.z = zLetter;
   body.add(letter);
 
@@ -469,5 +478,5 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
   }
   update(0);
 
-  return { root, body, letter, seal, flap, setSealModel, update, config: C, materials: M };
+  return { root, body, letter, seal, flap, setSealModel, setLetterOpacity, update, config: C, materials: M };
 }

@@ -549,7 +549,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 
 .env {
   /* чуть шире и выше письма, чтобы оно целиком пряталось внутри */
-  width: calc(var(--lw) * 1.06); aspect-ratio: 1.472;
+  width: calc(var(--lw) * 150 / 138); aspect-ratio: 1.5;
   transform: translateY(var(--env-y, 0px)) scale(var(--env-s, 1));
   opacity: var(--env-o, 1);
   pointer-events: none;

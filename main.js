@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=9";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -297,123 +299,53 @@ cardRenderer.outputColorSpace = THREE.SRGBColorSpace;
 cardRenderer.shadowMap.enabled = true;
 cardRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const cardScene = new THREE.Scene();
-// свой мягкий «студийный» свет для конверта: сверху-слева-спереди, с тенями; почти нейтральный,
-// чтобы кремовая бумага не уходила в жёлтый
-const envKey = new THREE.DirectionalLight(0xfffaf3, 2.1);
+// свет конверта как на стенде: мягкое нейтральное окружение, тёплое низкое солнце сверху-слева
+// (скользящий — читаются фактура, сгибы и толщина), слабая фронтальная заливка
+cardRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+cardRenderer.toneMappingExposure = 1.0;
+{
+  const pm = new THREE.PMREMGenerator(cardRenderer);
+  cardScene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  cardScene.environmentIntensity = 0.32;
+}
+const envKey = new THREE.DirectionalLight(0xffcf96, 3.4);
 envKey.castShadow = true;
-envKey.shadow.mapSize.set(1024, 1024);
-envKey.shadow.bias = -0.0004;
-envKey.shadow.normalBias = 0.002;
+envKey.shadow.mapSize.set(2048, 2048);
+envKey.shadow.radius = 2;
 cardScene.add(envKey, envKey.target);
-const envFill = new THREE.HemisphereLight(0xffffff, 0xf0e8dc, 1.6);
-cardScene.add(envFill);
+const envFillLight = new THREE.DirectionalLight(0xfff4e8, 0.45);
+cardScene.add(envFillLight, envFillLight.target);
+const SUN_DIR = new THREE.Vector3(-0.2, 0.287, 0.13).normalize();
+const FILL_DIR = new THREE.Vector3(0.1, -0.05, 1).normalize();
 
-const ENV_ASPECT = 1.472;                          // горизонтальный конверт: ширина / высота
-const CARD_W = 0.15, CARD_H = CARD_W / ENV_ASPECT; // размер конверта в букете (мировые единицы)
+const ENV_ASPECT = 1.5;                             // 150 × 100 мм
+const CARD_W = 0.15, CARD_H = CARD_W / ENV_ASPECT;  // размер конверта в букете (мировые единицы)
 const EW = CARD_W, EH = CARD_H;
-const LW = EW / 1.06, LH = LW / 1.5;               // письмо внутри
 
 applyEmboss();
 const embossImg = embossImage({ w: 150, h: 100 });
 
-// --- текстуры ---
-const texLoader = new THREE.TextureLoader();
-const onPaper = [];
-const paperTex = texLoader.load("assets/paper.jpg?v=55", () => onPaper.forEach((f) => f()));
-paperTex.colorSpace = THREE.SRGBColorSpace;
-paperTex.wrapS = paperTex.wrapT = THREE.MirroredRepeatWrapping;
-paperTex.anisotropy = 8;
-const paperBump = texLoader.load("assets/paper.jpg?v=55");
-paperBump.wrapS = paperBump.wrapT = THREE.MirroredRepeatWrapping;
-const linerTex = texLoader.load("assets/liner.jpg?v=48");
-linerTex.colorSpace = THREE.SRGBColorSpace;
-linerTex.anisotropy = 8;
-
-const paperMat = (extra = {}) => new THREE.MeshStandardMaterial({
-  map: paperTex, bumpMap: paperBump, bumpScale: 0.6, color: 0xfbf7f2, roughness: 0.95, metalness: 0,
-  toneMapped: false, fog: false, ...extra,
-});
-// UV для фигур: по габаритам конверта
-function shapeGeo(points, uvW = EW, uvH = EH) {
-  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
-  const g = new THREE.ShapeGeometry(shape);
-  const pos = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / uvW + 0.5, pos.getY(i) / uvH + 0.5);
-  return g;
-}
-
-// --- сам конверт (ось группы — середина верхнего края, конверт «висит» вниз) ---
-const card = new THREE.Group();
-const envBody = new THREE.Group();
-envBody.position.y = -EH / 2;                     // центр конверта
-card.add(envBody);
-const T = EW * 0.004;                              // «толщина» слоёв бумаги
-
-// задняя стенка: снаружи — бумага, внутри (к нам) — подкладка
-const backIn = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), new THREE.MeshStandardMaterial({
-  map: linerTex, roughness: 0.9, toneMapped: false, fog: false,
-}));
-backIn.receiveShadow = true;
-envBody.add(backIn);
-const backOut = new THREE.Mesh(new THREE.PlaneGeometry(EW, EH), paperMat({ side: THREE.BackSide }));
-envBody.add(backOut);
-
-// письмо
+// письмо: та же раскладка, что у HTML-листа
 const letterTexCanvas = document.createElement("canvas");
 const letterTex = new THREE.CanvasTexture(letterTexCanvas);
 letterTex.colorSpace = THREE.SRGBColorSpace;
 letterTex.anisotropy = 8;
-const letterMat = new THREE.MeshBasicMaterial({ map: letterTex, toneMapped: false, fog: false, transparent: true });
-const letter3d = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), letterMat);
-letter3d.position.z = T;
-envBody.add(letter3d);
 
-// карман: боковые и нижний клапаны с вырезом-V сверху; сгибы чуть затенены
-const V = EH / 2 - EH * 0.58;                      // нижняя точка выреза
-const pocket = new THREE.Mesh(
-  shapeGeo([[-EW / 2, EH / 2], [0, V], [EW / 2, EH / 2], [EW / 2, -EH / 2], [-EW / 2, -EH / 2]]),
-  paperMat({ map: makePocketTex() })
-);
-pocket.position.z = T * 2;
-pocket.castShadow = true;
-pocket.receiveShadow = true;
-envBody.add(pocket);
-
-// клапан на шарнире по верхнему краю: снаружи бумага, изнутри подкладка
-const flapPivot = new THREE.Group();
-flapPivot.position.set(0, 0, T * 3);              // ось — верхний край конверта (начало группы card)
-card.add(flapPivot);
-const flapGeo = shapeGeo([[-EW / 2, 0], [EW / 2, 0], [0, -EH * 0.55]], EW, EH);
-// сдвигаем UV, чтобы подкладка и бумага легли по верхней части листа
-{ const uv = flapGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) + 0.5); }
-const flapOut = new THREE.Mesh(flapGeo, paperMat());
-flapOut.castShadow = true;
-flapOut.receiveShadow = true;
-const flapIn = new THREE.Mesh(flapGeo, new THREE.MeshStandardMaterial({
-  map: linerTex, roughness: 0.9, side: THREE.BackSide, toneMapped: false, fog: false,
-}));
-flapPivot.add(flapOut, flapIn);
-
-// сургучная печать — настоящая 3D-модель, сидит на кончике клапана
-const sealHolder = new THREE.Group();
-sealHolder.position.set(0, -EH * 0.47, T * 1.5);
-flapPivot.add(sealHolder);
+// --- процедурный конверт (envelope.js): ось группы — середина верхнего края, конверт «висит» вниз ---
+const card = new THREE.Group();
+const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=4"), letterTexture: letterTex });
+env.root.position.y = -EH / 2;
+card.add(env.root);
+env.root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => (m.fog = false)); });
 {
   const ld = new GLTFLoader();
   ld.setMeshoptDecoder(MeshoptDecoder);
   ld.load("assets/seal.glb?v=49", (gltf) => {
-    const obj = gltf.scene;
-    const box = new THREE.Box3().setFromObject(obj);
-    const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
-    obj.position.sub(c);
-    const wrap = new THREE.Group();
-    wrap.add(obj);
-    wrap.scale.setScalar((EW * 0.14) / Math.max(s.x, s.y));
-    wrap.position.z = (s.z * wrap.scale.x) / 2;
-    obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material.fog = false; } });
-    sealHolder.add(wrap);
+    gltf.scene.traverse((o) => { if (o.isMesh) o.material.fog = false; });
+    env.setSealModel(gltf.scene);
   });
 }
+const LETTER_MM = env.config.letterW, ENV_MM = env.config.W;
 
 scene.add(card); // пока конверт в букете — он в основной сцене, и цветы его частично закрывают
 
@@ -423,8 +355,7 @@ function drawLetterTexture() {
   const cv = letterTexCanvas;
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  g.fillStyle = "#fbf6ee"; g.fillRect(0, 0, W, H);
-  if (paperTex.image) { g.globalAlpha = 0.35; g.drawImage(paperTex.image, 0, 0, W, H); g.globalAlpha = 1; }
+  g.fillStyle = "#faf5eb"; g.fillRect(0, 0, W, H);
   if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
   const caps = '"Cormorant Garamond", Georgia, serif';
   const script = '"bickham-script-pro-3", "Great Vibes", cursive';
@@ -469,38 +400,7 @@ function drawLetterTexture() {
 }
 drawLetterTexture();
 embossImg.onload = drawLetterTexture;
-onPaper.push(drawLetterTexture);
 document.fonts.ready.then(drawLetterTexture);
-
-// карман: бумага + мягкие тени вдоль сгибов
-function makePocketTex() {
-  const W = 1024, H = Math.round(1024 / ENV_ASPECT);
-  const cv = document.createElement("canvas");
-  cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const draw = () => {
-    g.clearRect(0, 0, W, H);
-    if (paperTex.image) g.drawImage(paperTex.image, 0, 0, W, H); else { g.fillStyle = "#f6ecdc"; g.fillRect(0, 0, W, H); }
-    const vx = W / 2, vy = H * 0.58;
-    const seam = (x1, y1, x2, y2, a) => {
-      g.save();
-      g.strokeStyle = `rgba(110, 80, 45, ${a})`; g.lineWidth = 3; g.filter = "blur(2px)";
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-      g.restore();
-    };
-    // нижний клапан чуть светлее, боковые — с лёгкой тенью от сгиба
-    g.fillStyle = "rgba(255, 255, 255, 0.12)";
-    g.beginPath(); g.moveTo(0, H); g.lineTo(vx, vy); g.lineTo(W, H); g.closePath(); g.fill();
-    seam(0, 0, vx, vy, 0.18); seam(W, 0, vx, vy, 0.18);
-    seam(0, H, vx, vy, 0.12); seam(W, H, vx, vy, 0.12);
-    t.needsUpdate = true;
-  };
-  draw();
-  onPaper.push(draw);
-  return t;
-}
 
 // где конверт сидит в букете (локально относительно букета): торчит из цветов, чуть наклонён
 const inBouquet = new THREE.Matrix4().compose(
@@ -513,7 +413,7 @@ const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Q
 const envBox = document.querySelector(".env-box");     // невидимая коробка: где стоит конверт
 const htmlLetter = document.querySelector(".letter");  // HTML-письмо: где стоит лист
 const easeOutBack = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
-let flapOpen = 0, letterHandoff = 0;                   // задаются в updateFold()
+let envProgress = 0.24, letterHandoff = 0;            // задаются в updateFold()
 
 function updateCard(time) {
   // A — поза в букете
@@ -541,27 +441,28 @@ function updateCard(time) {
   const tilt = c > 0 ? 0.9 * (1 - easeOutBack(s)) * Math.min(1, c * 3) : 0;
   card.quaternion.multiply(qTilt.setFromAxisAngle(X, tilt));
 
-  // клапан откидывается на шарнире; открытый — уходит за письмо
-  flapPivot.rotation.x = -Math.PI * flapOpen;
-  flapPivot.position.z = flapOpen > 0.97 ? -T : T * 3;
-
-  // письмо: туда же, где HTML-лист (в координатах конверта)
+  // конверт: клапан с печатью и изгиб письма — по прогрессу участка
+  env.update(envProgress);
+  // письмо: туда же, где HTML-лист (в миллиметрах конверта)
   const lr = htmlLetter.getBoundingClientRect();
   if (r.width > 1) {
-    const k = EW / r.width;                              // px → единицы конверта
-    letter3d.position.x = (lr.left + lr.width / 2 - (r.left + r.width / 2)) * k;
-    letter3d.position.y = -(lr.top + lr.height / 2 - r.top) * k + EH / 2;
-    letter3d.scale.setScalar((lr.width * k) / LW);
+    const k = ENV_MM / r.width;                          // px → мм конверта
+    env.letter.position.x = (lr.left + lr.width / 2 - (r.left + r.width / 2)) * k;
+    env.letter.position.y = -(lr.top + lr.height / 2 - (r.top + r.height / 2)) * k;
+    env.letter.scale.setScalar((lr.width * k) / LETTER_MM);
   }
-  letterMat.opacity = 1 - letterHandoff;
-  letter3d.visible = letterHandoff < 1;
+  env.setLetterOpacity(1 - letterHandoff);
 
-  // свет конверта следует за ним
-  envKey.position.copy(card.position).add(new THREE.Vector3(-0.35, 0.55, 0.9).multiplyScalar(card.scale.x * EW * 6));
+  // свет и тени следуют за конвертом (масштаб меняется в полёте)
+  const cs = card.scale.x;
   envKey.target.position.copy(card.position);
-  const sc = card.scale.x * EW * 1.2;
-  Object.assign(envKey.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc, near: 0.01, far: sc * 20 });
+  envKey.position.copy(card.position).addScaledVector(SUN_DIR, 0.4 * cs);
+  envFillLight.target.position.copy(card.position);
+  envFillLight.position.copy(card.position).addScaledVector(FILL_DIR, 0.4 * cs);
+  Object.assign(envKey.shadow.camera, { left: -0.16 * cs, right: 0.16 * cs, top: 0.2 * cs, bottom: -0.16 * cs, near: 0.001 * cs, far: 1 * cs });
   envKey.shadow.camera.updateProjectionMatrix();
+  envKey.shadow.bias = -0.000005 * cs;
+  envKey.shadow.normalBias = 0.00001 * cs;
 
   if (cardRenderer.domElement.width !== Math.floor(innerWidth * cardRenderer.getPixelRatio()))
     cardRenderer.setSize(innerWidth, innerHeight, false);
@@ -590,7 +491,9 @@ function updateFold() {
   const cover = Math.max(W / lw, H / lh) * 1.15;
   const letterS = lerp(groupS, cover, fwd * fwd);
   const risenY = (-lh * 0.8 + lh * 0.22) * groupS * rise;          // над конвертом
-  flapOpen = flap;
+  // прогресс конверта (envelope.js): 0.24–0.48 клапан, 0.5–0.77 письмо выезжает
+  const flapRaw = range(y, H * 0.15, H * 0.45), riseRaw = range(y, H * 0.45, H * 0.85);
+  envProgress = riseRaw > 0 ? 0.5 + 0.27 * riseRaw : 0.24 + 0.24 * flapRaw;
   root.style.setProperty("--env-s", groupS.toFixed(4));
   root.style.setProperty("--env-y", (lh * 0.22 * groupS * rise + H * 0.9 * drop).toFixed(1) + "px");
   // письмо из 3D подменяется HTML-листом, когда полностью вышло из конверта
