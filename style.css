@@ -351,12 +351,23 @@ html.is-revealed .catch-group { animation: catch-settle 1.4s cubic-bezier(.6,0,.
   from { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
   to   { transform: none; }
 }
-html:not(.is-writing):not(.is-revealed) .catch__word { opacity: 0; clip-path: inset(-30% 100% -30% -30%); }
-html.is-writing .catch__word { animation: catch-reveal 1.3s cubic-bezier(.45,.05,.25,1) both; }
+/* «Ловите» пишется от руки: контур каждой буквы прорисовывается пером, следом проступает заливка */
+.catch__ink { display: block; height: 1.02em; width: auto; overflow: visible; }
+.catch__ink path {
+  fill: var(--catch-ink); stroke: var(--catch-ink); stroke-width: 1.1; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1; stroke-dashoffset: 0; stroke-linecap: round; stroke-linejoin: round;
+}
+html:not(.is-writing):not(.is-revealed) .catch__ink path { stroke-dashoffset: 1; fill-opacity: 0; }
+html.is-writing .catch__ink path {
+  animation: ink-stroke 0.75s cubic-bezier(.45,.1,.35,1) var(--t) both, ink-fill 0.55s ease calc(var(--t) + 0.45s) both;
+}
+@keyframes ink-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ink-fill { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.is-writing):not(.is-revealed) .catch__line { opacity: 0; transform: translateY(0.5em); }
 html.is-writing .catch__line { animation: catch-line 0.9s ease-out both; }
-html.is-writing .catch__line:nth-child(1) { animation-delay: 0.8s; }
-html.is-writing .catch__line:nth-child(2) { animation-delay: 1s; }
+html.is-writing .catch__line:nth-child(1) { animation-delay: 0s; }
+html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
 .catch__bow path { stroke-dasharray: 1; }
 /* линия загрузки — одна непрерывная линия с бантом, рисуется слева направо по прогрессу */
 .bow-path { stroke-dashoffset: calc(1 - var(--load, 1)); }
@@ -372,7 +383,8 @@ html.is-writing .catch__line:nth-child(2) { animation-delay: 1s; }
 @keyframes catch-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  html.is-writing .catch__word, html.is-writing .catch__line { animation: catch-fade 0.4s ease both; }
+  html.is-writing .catch__line { animation: catch-fade 0.4s ease both; }
+  html.is-writing .catch__ink path { animation: none; stroke-dashoffset: 0; fill-opacity: 1; }
   html.is-revealed .catch-group { animation: none; }
   @keyframes catch-fade { from { opacity: 0; } to { opacity: 1; } }
 }
