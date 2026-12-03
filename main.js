@@ -412,12 +412,98 @@ embossImg.onload = drawLetterTexture;
 letterPaper.onload = drawLetterTexture;
 document.fonts.ready.then(drawLetterTexture);
 
-// где конверт сидит в букете (локально относительно букета): торчит из цветов, чуть наклонён
+// конверт привязан лентой к стеблям букета, под цветами (координаты — в системе букета:
+// стебли идут по −Y, ось стеблей ≈ (−0.008, y, 0.004); D — направление на зрителя в начальной позе)
+const STEM = new THREE.Vector3(-0.008, -0.06, 0.004);
+const STEM_R = 0.037;
+const RIB_D = new THREE.Vector3(-0.384, 0, 0.923).normalize();   // к зрителю
+const RIB_S = new THREE.Vector3(0, 1, 0).cross(RIB_D).normalize(); // вправо
+const RIB_Y = new THREE.Vector3(0, 1, 0);
+const KNOT = STEM.clone().addScaledVector(RIB_D, STEM_R + 0.003);
 const inBouquet = new THREE.Matrix4().compose(
-  new THREE.Vector3(0.01, 0.28, 0.07),
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.4, 0.2, -0.12)),
+  KNOT.clone().addScaledVector(RIB_D, 0.006).addScaledVector(RIB_Y, -0.006), // верхний край конверта — под узлом
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.07, Math.atan2(RIB_D.x, RIB_D.z), 0.05, "YXZ")),
   new THREE.Vector3(1, 1, 1)
 );
+
+// атласная лента: обмотка стеблей, бант и два хвоста, свисающие поверх конверта
+function ribbonStrip(points, widthDirs, width) {
+  const pos = [], idx = [];
+  points.forEach((p, i) => {
+    const w = widthDirs[i];
+    pos.push(p.x + w.x * width / 2, p.y + w.y * width / 2, p.z + w.z * width / 2);
+    pos.push(p.x - w.x * width / 2, p.y - w.y * width / 2, p.z - w.z * width / 2);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+function makeRibbon() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xf2e7d4, roughness: 0.42, metalness: 0, sheen: 1, sheenColor: new THREE.Color(0xfff3e0), sheenRoughness: 0.35,
+    side: THREE.DoubleSide,
+  });
+  const W = 0.011, N = 48;
+  const add = (pts, dirs, w = W) => { const m = new THREE.Mesh(ribbonStrip(pts, dirs, w), mat); m.castShadow = true; g.add(m); };
+  // обмотка вокруг стеблей
+  {
+    const pts = [], dirs = [];
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const r = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+      pts.push(STEM.clone().addScaledVector(r, STEM_R + 0.001 * Math.sin(a * 3)));
+      dirs.push(RIB_Y);
+    }
+    add(pts, dirs, W * 1.1);
+  }
+  const K = KNOT.clone().addScaledVector(RIB_D, 0.004);
+  // петли банта
+  for (const side of [-1, 1]) {
+    const pts = [], dirs = [];
+    const a = 0.017, b = 0.0085;
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      const q = K.clone()
+        .addScaledVector(RIB_S, side * a * (1 - Math.cos(t)))
+        .addScaledVector(RIB_Y, b * Math.sin(t) + a * 0.35 * (1 - Math.cos(t)))
+        .addScaledVector(RIB_D, 0.004 * (1 - Math.cos(t)));
+      pts.push(q);
+      dirs.push(RIB_D.clone().addScaledVector(RIB_Y, 0.25 * side * Math.sin(t)).normalize());
+    }
+    add(pts, dirs);
+  }
+  // узелок
+  {
+    const pts = [], dirs = [];
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      pts.push(K.clone().addScaledVector(RIB_Y, Math.cos(t) * 0.0045).addScaledVector(RIB_D, 0.002 + Math.sin(t) * 0.0045));
+      dirs.push(RIB_S);
+    }
+    add(pts, dirs, W * 0.75);
+  }
+  // хвосты: свисают поверх верха конверта, расходясь в стороны, с лёгким поворотом ленты
+  for (const [side, len] of [[-1, 0.072], [1, 0.06]]) {
+    const pts = [], dirs = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      pts.push(K.clone()
+        .addScaledVector(RIB_Y, -len * t)
+        .addScaledVector(RIB_S, side * (0.004 + 0.03 * t * (1.2 - 0.2 * t)))
+        .addScaledVector(RIB_D, 0.012 + 0.004 * Math.sin(Math.PI * t)));
+      const tw = side * 0.5 * Math.sin(Math.PI * t * 1.3);
+      dirs.push(RIB_S.clone().multiplyScalar(Math.cos(tw)).addScaledVector(RIB_D, Math.sin(tw)).normalize());
+    }
+    add(pts, dirs);
+  }
+  return g;
+}
+bouquet.add(makeRibbon());
+
 const mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3();
 const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
 const envBox = document.querySelector(".env-box");     // невидимая коробка: где стоит конверт
