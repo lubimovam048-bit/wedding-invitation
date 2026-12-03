@@ -837,7 +837,7 @@ if (intro) {
 /* ---------- Приветствие: появляется один раз при прокрутке ---------- */
 {
   // появление секций — один раз при прокрутке (приветствие, место)
-  const items = [[".welcome", 0.3], [".place__photo", 0.35]];
+  const items = [[".welcome", 0.3]];
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.classList.add("has-io");
     for (const [sel, th] of items) {
@@ -849,5 +849,26 @@ if (intro) {
       }, { threshold: th });
       io.observe(el);
     }
+  }
+}
+
+/* ---------- Место: панорама раскрывается по скроллу (в обе стороны) ---------- */
+{
+  const fig = document.querySelector(".place__photo");
+  if (fig && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const r = fig.getBoundingClientRect(), H = innerHeight;
+      const mobile = innerWidth <= 760;
+      // начинает раскрываться, когда верх фото у нижнего края экрана; полностью — когда фото в середине кадра
+      const t = Math.min(1, Math.max(0, (H * 0.95 - r.top) / (H * (mobile ? 0.35 : 0.6))));
+      const e = t * t * (3 - 2 * t);
+      fig.style.setProperty("--open", e.toFixed(4));
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener("scroll", req, { passive: true });
+    addEventListener("resize", req);
+    upd();
   }
 }
