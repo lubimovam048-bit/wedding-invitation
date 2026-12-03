@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=83" />
+  <link rel="stylesheet" href="style.css?v=84" />
 
   <script type="importmap">
     {
@@ -121,11 +121,21 @@
         <a href="#rsvp">Ответ</a>
       </nav>
 
-      <section class="card" id="details">
-        <p class="eyebrow">Дорогие гости</p>
-        <h2>Мы женимся!</h2>
-        <p>Будем счастливы разделить с вами один из самых важных дней нашей жизни — летним вечером, в поле, под открытым небом.</p>
-        <div class="countdown" data-date="2027-07-17T16:00:00+03:00">
+      <section class="welcome" id="details" aria-labelledby="welcome-title">
+        <div class="welcome__grid">
+          <div class="welcome__head">
+            <p class="welcome__eyebrow">Дорогие друзья и&nbsp;родные</p>
+            <h2 class="welcome__title" id="welcome-title">
+              <span class="welcome__line"><span>Ждём вас</span></span>
+              <span class="welcome__line"><span>на&nbsp;нашей <em>свадьбе</em></span></span>
+            </h2>
+          </div>
+          <div class="welcome__body">
+            <p class="welcome__text">Этим летом мы&nbsp;соберёмся за&nbsp;городом, чтобы сказать друг другу &bdquo;да&ldquo;. После церемонии будем ужинать под&nbsp;открытым небом, поднимать бокалы и&nbsp;танцевать до&nbsp;темноты. Очень хотим разделить этот вечер с&nbsp;вами.</p>
+            <p class="welcome__sign">Анна &amp; Михаил</p>
+          </div>
+        </div>
+        <div class="countdown welcome__countdown" data-date="2027-07-17T16:00:00+03:00" aria-label="До свадьбы осталось">
           <div><b data-cd="d">—</b><span>дней</span></div>
           <div><b data-cd="h">—</b><span>часов</span></div>
           <div><b data-cd="m">—</b><span>минут</span></div>
@@ -196,6 +206,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=82"></script>
+  <script type="module" src="main.js?v=84"></script>
 </body>
 </html>

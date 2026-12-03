@@ -833,3 +833,15 @@ if (intro) {
     intro.remove();
   })();
 }
+
+/* ---------- Приветствие: появляется один раз при прокрутке ---------- */
+{
+  const w = document.querySelector(".welcome");
+  if (w && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("has-io");
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { w.classList.add("is-in"); io.disconnect(); }
+    }, { threshold: 0.3 });
+    io.observe(w);
+  }
+}
