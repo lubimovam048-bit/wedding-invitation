@@ -366,51 +366,68 @@ function drawLetterTexture() {
       for (let y = oy - Math.ceil(oy / tile) * tile; y < H; y += tile) g.drawImage(letterPaper, x, y, tile, tile);
   }
   if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
-  const caps = '"Cormorant Garamond", Georgia, serif';
-  const script = '"bickham-script-pro-3", "Great Vibes", cursive';
-  g.textBaseline = "middle";
-  // дата
-  g.font = `500 ${14 * u}px ${caps}`;
-  const lines = [["1", "7"], ["0", "7"], ["202", "7"]];
-  const dateRight = 10 * u + g.measureText("2027").width;
-  const lineH = 14 * u * 0.95;
-  lines.forEach(([soft, acc], i) => {
-    const y = H / 2 + (i - 1) * lineH;
-    const wAcc = g.measureText(acc).width;
-    g.textAlign = "right";
-    g.fillStyle = "#795025"; g.fillText(acc, dateRight, y);
-    g.fillStyle = "#d2b07a"; g.fillText(soft, dateRight - wAcc, y);
-  });
-  // надписи
-  const cx = (dateRight + 6 * u + (W - 10 * u)) / 2;
-  g.textAlign = "center";
-  const spaced = (txt, y, font, color, sp) => {
-    g.font = font; g.fillStyle = color;
-    if (g.letterSpacing !== undefined) g.letterSpacing = sp + "px";
-    g.fillText(txt, cx, y);
-    if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
-  };
-  spaced("ПРИГЛАШАЕМ НА СВАДЬБУ", H / 2 - 13 * u, `500 ${2.1 * u}px ${caps}`, "#795025", 0.25 * 2.1 * u);
-  g.font = `${8 * u}px ${script}`; g.fillStyle = "#795025";
-  const left = "Анна ", right = " Михаил";
-  g.font = `${8 * u}px ${script}`;
-  const wl = g.measureText(left).width, wr = g.measureText(right).width;
-  g.font = `italic 400 ${4 * u}px ${caps}`;
-  const wa = g.measureText("&").width;
-  const x0 = cx - (wl + wa + wr) / 2, ny = H / 2 - 2.5 * u;
-  g.textAlign = "left";
-  g.font = `${8 * u}px ${script}`; g.fillStyle = "#795025"; g.fillText(left, x0, ny);
-  g.font = `italic 400 ${4 * u}px ${caps}`; g.fillStyle = "#b48a5a"; g.fillText("&", x0 + wl, ny);
-  g.font = `${8 * u}px ${script}`; g.fillStyle = "#795025"; g.fillText(right, x0 + wl + wa, ny);
-  g.textAlign = "center";
-  spaced("СУББОТА, 16:00", H / 2 + 8.5 * u, `500 ${2.1 * u}px ${caps}`, "#795025", 0.25 * 2.1 * u);
-  spaced("УСАДЬБА «ЛУГОВАЯ»", H / 2 + 13.5 * u, `500 ${2.1 * u}px ${caps}`, "#795025", 0.25 * 2.1 * u);
+  // текст рисуем ровно там, где он стоит в HTML-листе: каждую строку меряем через Range,
+  // берём её шрифт, цвет и разрядку — при подмене 3D → HTML ничего не сдвигается и не двоится
+  const foldEl = document.querySelector(".letter");
+  const body = foldEl.querySelector(".letter__body");
+  if (body && foldEl.offsetWidth) {
+    const prevTs = foldEl.style.getPropertyValue("--text-s");
+    foldEl.style.setProperty("--text-s", "1");
+    const lr = foldEl.getBoundingClientRect();
+    const k = W / lr.width;                         // px экрана → px холста (с учётом масштаба листа)
+    const kf = W / foldEl.offsetWidth;              // css-размеры шрифта → px холста
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    g.textBaseline = "alphabetic";
+    g.textAlign = "left";
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const raw = n.textContent;
+      if (!raw.trim()) continue;
+      const el = n.parentElement, cs = getComputedStyle(el);
+      const fs = parseFloat(cs.fontSize) * kf;
+      g.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      g.fillStyle = cs.color;
+      const ls = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) * kf;
+      if ("letterSpacing" in g) g.letterSpacing = ls + "px";
+      // строка может переноситься — рисуем по прямоугольникам строк
+      let txt = cs.textTransform === "uppercase" ? raw.toUpperCase() : raw;
+      range.selectNodeContents(n);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+      if (!rects.length) continue;
+      const m = g.measureText("Hg");
+      const asc = m.fontBoundingBoxAscent ?? fs * 0.8, desc = m.fontBoundingBoxDescent ?? fs * 0.2;
+      if (rects.length === 1) {
+        const r = rects[0];
+        const lead = txt.length - txt.trimStart().length;
+        txt = txt.trim();
+        const x = (r.left - lr.left) * k + (lead ? g.measureText(" ").width : 0);
+        const cy = (r.top + r.height / 2 - lr.top) * k;
+        g.fillText(txt, x, cy + (asc - desc) / 2);
+      } else {
+        // разбиваем по словам на строки
+        const words = txt.trim().split(/\s+/);
+        let wi = 0;
+        rects.forEach((r) => {
+          let line = "";
+          while (wi < words.length) {
+            const t = line ? line + " " + words[wi] : words[wi];
+            if (g.measureText(t).width > r.width * k + 2 && line) break;
+            line = t; wi++;
+          }
+          g.fillText(line, (r.left - lr.left) * k, (r.top + r.height / 2 - lr.top) * k + (asc - desc) / 2);
+        });
+      }
+    }
+    if ("letterSpacing" in g) g.letterSpacing = "0px";
+    if (prevTs) foldEl.style.setProperty("--text-s", prevTs); else foldEl.style.removeProperty("--text-s");
+  }
   letterTex.needsUpdate = true;
 }
 drawLetterTexture();
 embossImg.onload = drawLetterTexture;
 letterPaper.onload = drawLetterTexture;
 document.fonts.ready.then(drawLetterTexture);
+addEventListener("resize", () => requestAnimationFrame(drawLetterTexture));
 
 // конверт привязан лентой к стеблям букета, под цветами (координаты — в системе букета:
 // стебли идут по −Y, ось стеблей ≈ (−0.008, y, 0.004); D — направление на зрителя в начальной позе)
@@ -547,7 +564,7 @@ function updateCard(time) {
     env.letter.position.y = -(lr.top + lr.height / 2 - (r.top + r.height / 2)) * k;
     env.letter.scale.setScalar((lr.width * k) / LETTER_MM);
   }
-  env.setLetterOpacity(1 - letterHandoff);
+  env.setLetterOpacity(letterHandoff > 0.995 ? 0 : 1); // HTML-лист проявляется поверх непрозрачного 3D-листа
 
   // свет и тени следуют за конвертом (масштаб меняется в полёте)
   const cs = card.scale.x;
