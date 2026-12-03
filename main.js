@@ -328,7 +328,7 @@ const embossImg = embossImage({ w: 150, h: 100 });
 
 // письмо: та же раскладка, что у HTML-листа
 const letterPaper = new Image();
-letterPaper.src = "assets/env/letter_paper.jpg?v=3";
+letterPaper.src = "assets/env/letter_paper.jpg?v=4";
 const letterTexCanvas = document.createElement("canvas");
 const letterTex = new THREE.CanvasTexture(letterTexCanvas);
 letterTex.colorSpace = THREE.SRGBColorSpace;
