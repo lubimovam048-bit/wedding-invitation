@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=10";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=11";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -327,6 +327,8 @@ applyEmboss();
 const embossImg = embossImage({ w: 150, h: 100 });
 
 // письмо: та же раскладка, что у HTML-листа
+const letterPaper = new Image();
+letterPaper.src = "assets/env/letter_paper.jpg?v=1";
 const letterTexCanvas = document.createElement("canvas");
 const letterTex = new THREE.CanvasTexture(letterTexCanvas);
 letterTex.colorSpace = THREE.SRGBColorSpace;
@@ -334,7 +336,7 @@ letterTex.anisotropy = 8;
 
 // --- процедурный конверт (envelope.js): ось группы — середина верхнего края, конверт «висит» вниз ---
 const card = new THREE.Group();
-const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=4"), letterTexture: letterTex });
+const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=4"), letterTexture: letterTex, letterUnlit: true });
 env.root.position.y = -EH / 2;
 card.add(env.root);
 env.root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => (m.fog = false)); });
@@ -357,6 +359,12 @@ function drawLetterTexture() {
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
   g.fillStyle = "#faf5eb"; g.fillRect(0, 0, W, H);
+  // та же бумага, что у HTML-листа (тайл 60 мм на 138 мм, от центра) — подмена незаметна
+  if (letterPaper.complete && letterPaper.naturalWidth) {
+    const tile = W * 60 / 138, ox = W / 2 - tile / 2, oy = H / 2 - tile / 2;
+    for (let x = ox - Math.ceil(ox / tile) * tile; x < W; x += tile)
+      for (let y = oy - Math.ceil(oy / tile) * tile; y < H; y += tile) g.drawImage(letterPaper, x, y, tile, tile);
+  }
   if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
   const caps = '"Cormorant Garamond", Georgia, serif';
   const script = '"bickham-script-pro-3", "Great Vibes", cursive';
@@ -401,6 +409,7 @@ function drawLetterTexture() {
 }
 drawLetterTexture();
 embossImg.onload = drawLetterTexture;
+letterPaper.onload = drawLetterTexture;
 document.fonts.ready.then(drawLetterTexture);
 
 // где конверт сидит в букете (локально относительно букета): торчит из цветов, чуть наклонён
@@ -503,6 +512,7 @@ function updateFold() {
   letterHandoff = smooth(range(y, H * 0.84, H * 0.9));
   foldEl.style.setProperty("--letter-vis", letterHandoff.toFixed(3));
   foldEl.style.setProperty("--letter-s", letterS.toFixed(4));
+  root.style.setProperty("--paper-tile", (lw * 60 / 138 * cover).toFixed(1) + "px"); // фон = тот же лист в конечном масштабе
   foldEl.style.setProperty("--letter-y", (risenY * (1 - fwd)).toFixed(1) + "px");
   foldEl.style.setProperty("--shadow", (1 - fwd).toFixed(3));
   // надпись остаётся на экране: лист растёт до фона, а текст — только до удобного размера

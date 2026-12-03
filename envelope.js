@@ -246,7 +246,7 @@ function makeMaterials(tx, C) {
 }
 
 /* ---------- сборка конверта ---------- */
-export function createEnvelope({ textures, letterTexture = null, config = {} } = {}) {
+export function createEnvelope({ textures, letterTexture = null, letterUnlit = false, config = {} } = {}) {
   const C = { ...ENV_CONFIG, ...config };
   const tx = textures || loadEnvelopeTextures();
   const M = makeMaterials(tx, C);
@@ -302,7 +302,10 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
     const uv = letterGeo.attributes.uv.array, xy = letterGeo.userData.xy;
     for (let i = 0; i < xy.length / 2; i++) { uv[i * 2] = (xy[i * 2] + lw) / C.letterW; uv[i * 2 + 1] = (xy[i * 2 + 1] + lh) / C.letterH; }
   }
-  const letterFront = new THREE.MeshStandardMaterial({
+  // letterUnlit: лицевая сторона письма без освещения — один в один как HTML-лист, в который она превращается
+  const letterFront = letterUnlit
+    ? new THREE.MeshBasicMaterial({ map: letterTexture, toneMapped: false })
+    : new THREE.MeshStandardMaterial({
     color: letterTexture ? 0xffffff : C.letterColor, map: letterTexture,
     normalMap: tx.paperNormal, normalScale: new THREE.Vector2(0.18, 0.18),
     roughnessMap: tx.paperRough, roughness: 1, metalness: 0,
