@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=100" />
+  <link rel="stylesheet" href="style.css?v=101" />
 
   <script type="importmap">
     {
@@ -54,10 +54,11 @@
         </span>
       </h1>
       <svg class="catch__bow" viewBox="0 0 460 44" fill="none" aria-hidden="true">
-        <!-- одна непрерывная линия: слева → петли банта → вправо (рисуется как прогресс загрузки) -->
+        <!-- две непрерывные линии сходятся с краёв к центру и завязываются бантом (рисуются как прогресс загрузки) -->
         <path class="bow-path" pathLength="1"
-          d="M10 22 H176 C192 22 200 26 204 33 C207 39 212 41 214 37 C217 31 222 26 230 22 C220 13 204 4 196 7 C188 11 192 19 202 21 C212 23 222 23 230 22 C238 23 248 23 258 21 C268 19 272 11 264 7 C256 4 240 13 230 22 C238 26 243 31 246 37 C248 41 253 39 256 33 C260 26 268 22 284 22 H450" />
-      </svg>
+          d="M10 22 H176 C192 22 200 26 204 33 C207 39 212 41 214 37 C217 31 222 26 230 22 C220 13 204 4 196 7 C188 11 192 19 202 21 C212 23 222 23 230 22" />
+        <path class="bow-path" pathLength="1"
+          d="M450 22 H284 C268 22 260 26 256 33 C253 39 248 41 246 37 C243 31 238 26 230 22 C240 13 256 4 264 7 C272 11 268 19 258 21 C248 23 238 23 230 22" />      </svg>
       </div>
     </div>
     <div class="scene__shade"></div>
