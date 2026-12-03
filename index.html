@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=81" />
+  <link rel="stylesheet" href="style.css?v=82" />
 
   <script type="importmap">
     {
@@ -33,7 +33,23 @@
 <body>
   <!-- Загрузочный экран: обратный отсчёт до броска букета -->
   <div class="intro" aria-hidden="true">
-    <div class="intro__word"></div>
+    <div class="film">
+      <div class="film__gate">
+        <div class="leader">
+          <svg class="leader__marks" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="78" />
+            <line x1="100" y1="-40" x2="100" y2="240" /><line x1="-120" y1="100" x2="320" y2="100" />
+          </svg>
+          <div class="leader__sweep"></div>
+          <div class="intro__word"></div>
+        </div>
+      </div>
+      <div class="film__holes film__holes--l"></div>
+      <div class="film__holes film__holes--r"></div>
+      <div class="film__scratch"></div>
+      <div class="film__grain"></div>
+      <div class="film__leak"></div>
+    </div>
   </div>
 
   <!-- Fixed scene: background field + 3D bouquet + warm grading -->
@@ -183,6 +199,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=80"></script>
+  <script type="module" src="main.js?v=82"></script>
 </body>
 </html>

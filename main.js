@@ -796,11 +796,14 @@ if (intro) {
     img.onload = img.onerror = r;
     img.src = getComputedStyle(document.querySelector(".scene__bg")).backgroundImage.slice(5, -2);
   });
+  const leader = intro.querySelector(".leader");
   const show = async (text, ms, cls = "") => {
     word.className = "intro__word";
+    leader?.classList.remove("is-run");
     void word.offsetWidth;            // перезапуск анимации
     word.textContent = text;
     word.className = "intro__word is-in " + cls;
+    if (cls === "is-number") leader?.classList.add("is-run"); // стрелка лидера пробегает круг
     await wait(ms);
   };
 
@@ -818,8 +821,12 @@ if (intro) {
     await Promise.race([Promise.all([bgReady, modelPromise, fontsReady]), wait(10000)]);
     word.classList.add("is-out");
     await wait(500);
-    for (const n of ["3", "2", "1"]) await show(n, 900, "is-number");
-    intro.classList.add("is-done");    // занавес уходит, сцена фокусируется
+    for (const n of ["3", "2"]) await show(n, 900, "is-number");
+    show("1", 900, "is-number");
+    await wait(450);
+    intro.classList.add("is-leak");   // тёплая засветка плёнки…
+    await wait(650);
+    intro.classList.add("is-done");   // …и из неё проявляется поле    // занавес уходит, сцена фокусируется
     document.documentElement.classList.add("is-revealed"); // проявляется надпись «Ловите»
     document.documentElement.classList.remove("is-intro");
     await wait(1200);
