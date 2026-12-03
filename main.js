@@ -488,15 +488,17 @@ function updateFold() {
   const fwd = smooth(range(y, H * 0.85, H * 1.6));
   const drop = smooth(range(y, H * 0.85, H * 1.15));
 
-  const groupS = lerp(1, 0.85, rise);
+  const groupS = lerp(1, 0.72, rise);          // уменьшаем, чтобы конверт и вышедшее письмо влезли в кадр
   const cover = Math.max(W / lw, H / lh) * 1.15;
   const letterS = lerp(groupS, cover, fwd * fwd);
-  const risenY = (-lh * 0.8 + lh * 0.22) * groupS * rise;          // над конвертом
+  // письмо выходит из кармана целиком (нижний край выше конверта), группа центрируется в кадре
+  const envY = lh * 0.53 * groupS * rise;
+  const risenY = (0.53 - 1.1) * lh * groupS * rise;
   // прогресс конверта (envelope.js): 0.24–0.48 клапан, 0.5–0.77 письмо выезжает
   const flapRaw = range(y, H * 0.15, H * 0.45), riseRaw = range(y, H * 0.45, H * 0.85);
   envProgress = riseRaw > 0 ? 0.5 + 0.27 * riseRaw : 0.24 + 0.24 * flapRaw;
   root.style.setProperty("--env-s", groupS.toFixed(4));
-  root.style.setProperty("--env-y", (lh * 0.22 * groupS * rise + H * 0.9 * drop).toFixed(1) + "px");
+  root.style.setProperty("--env-y", (envY + H * 0.9 * drop).toFixed(1) + "px");
   // письмо из 3D подменяется HTML-листом, когда полностью вышло из конверта
   letterHandoff = smooth(range(y, H * 0.84, H * 0.9));
   foldEl.style.setProperty("--letter-vis", letterHandoff.toFixed(3));

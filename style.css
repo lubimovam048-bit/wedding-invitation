@@ -128,7 +128,7 @@ body {
 
 /* ---------- Content ---------- */
 .content {
-  position: relative; z-index: 1;
+  position: relative; z-index: 3; /* выше 3D-конверта: лист бумаги перекрывает конверт, конверт уходит за него */
   /* приглашение «наезжает» на конец hero: к концу полёта карточка уже стоит по центру */
   margin-top: -112vh; margin-top: -112svh;
   pointer-events: none;
