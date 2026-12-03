@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>envelope-lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: radial-gradient(120% 90% at 30% 20%, #e7cfaa, #c9a982 70%, #b8966f); color: #3a2a18; font: 13px/1.4 system-ui, sans-serif; }
+  body { height: 500vh; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .ui { position: fixed; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+        background: rgba(255, 250, 242, .82); backdrop-filter: blur(6px); padding: 10px 14px; border-radius: 12px; z-index: 2; }
+  .ui label { display: flex; gap: 6px; align-items: center; }
+  .ui input[type=range] { width: min(46vw, 420px); }
+  .ui button { border: 1px solid #b99467; background: #fffaf2; border-radius: 8px; padding: 4px 10px; cursor: pointer; color: inherit; }
+  .ui button.on { background: #795025; color: #fff; }
+  .phase { min-width: 190px; font-weight: 600; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui">
+  <label>прогресс <input id="p" type="range" min="0" max="1" step="0.001" value="0"></label>
+  <span class="phase" id="ph"></span>
+  <span>вид:</span>
+  <button data-view="front" class="on">спереди</button>
+  <button data-view="three">3/4</button>
+  <button data-view="low">низкий</button>
+  <button data-view="side">сбоку</button>
+  <button data-view="seal">печать</button>
+  <label>свет <input id="sun" type="range" min="-180" max="180" step="1" value="-35" style="width:120px"></label>
+  <label><input id="wire" type="checkbox"> сетка</label>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=1";
+
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(28, 1, 0.005, 10);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 0.02, 0);
+
+// тёплый контровой (солнце сверху-слева, скользящий) + мягкий нейтральный фронтальный
+const sun = new THREE.DirectionalLight(0xffcf96, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.13, right: 0.13, top: 0.16, bottom: -0.1, near: 0.01, far: 1 });
+sun.shadow.bias = -0.00002;
+sun.shadow.normalBias = 0.00004;
+sun.shadow.radius = 3;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xfff4e8, 0.9);
+fill.position.set(0.1, -0.05, 1);
+scene.add(fill);
+
+// письмо: временная карточка с текстом (в интеграции подставится текущая типографика)
+async function letterTexture() {
+  await document.fonts.load('80px "Great Vibes"').catch(() => {});
+  await document.fonts.load('500 80px "Cormorant Garamond"').catch(() => {});
+  const cv = document.createElement("canvas"); cv.width = 1380; cv.height = 920;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#faf5eb"; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = "#795025"; g.textAlign = "center";
+  g.font = '500 44px "Cormorant Garamond"';
+  g.letterSpacing = "10px"; g.fillText("ПРИГЛАШАЕМ НА СВАДЬБУ", 690, 250);
+  g.font = '150px "Great Vibes"'; g.letterSpacing = "0px"; g.fillText("Анна & Михаил", 690, 470);
+  g.font = '500 96px "Cormorant Garamond"'; g.fillText("17 · 07 · 2027", 690, 660);
+  const tx = new THREE.CanvasTexture(cv);
+  tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  return tx;
+}
+
+const env = createEnvelope({ textures: loadEnvelopeTextures("assets/env/", "?v=1"), letterTexture: await letterTexture() });
+scene.add(env.root);
+sun.target = env.root;
+
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load("assets/seal.glb?v=49", (g) => env.setSealModel(g.scene));
+
+// виды
+const views = {
+  front: [[0, 0.02, 0.56], [0, 0.02, 0]],
+  three: [[-0.2, -0.12, 0.4], [0, 0.0, 0]],
+  low: [[0.02, -0.3, 0.14], [0, 0.0, 0]],
+  side: [[0.32, 0.02, 0.06], [0, 0.02, 0]],
+  seal: [[0.03, -0.02, 0.12], [0, 0.003, 0.002]],
+};
+function setView(k) {
+  const [p, t] = views[k];
+  camera.position.set(...p); controls.target.set(...t); controls.update();
+  document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === k));
+}
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+setView("front");
+
+// прогресс: ползунок и прокрутка страницы — в обе стороны
+const slider = document.getElementById("p"), ph = document.getElementById("ph");
+let progress = 0;
+const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+addEventListener("scroll", () => { progress = scrollY / maxScroll(); slider.value = progress; });
+slider.addEventListener("input", () => { progress = +slider.value; scrollTo(0, progress * maxScroll()); });
+const phaseName = (p) => p < 0.24 ? "закрыт" : p < 0.48 ? "печать отходит, клапан поднимается" : p < 0.77 ? "письмо выезжает" : "письмо вышло";
+
+const sunAng = document.getElementById("sun");
+function placeSun() {
+  const a = (+sunAng.value * Math.PI) / 180;
+  sun.position.set(Math.sin(a) * 0.35, Math.cos(a) * 0.35, 0.16);
+}
+sunAng.addEventListener("input", placeSun); placeSun();
+
+document.getElementById("wire").addEventListener("change", (e) => {
+  env.root.traverse((o) => { if (o.isMesh) [].concat(o.material).forEach((m) => (m.wireframe = e.target.checked)); });
+});
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize); resize();
+
+let shown = 0;
+renderer.setAnimationLoop(() => {
+  shown += (progress - shown) * 0.2;
+  if (Math.abs(progress - shown) < 1e-4) shown = progress;
+  env.update(shown);
+  ph.textContent = `${shown.toFixed(2)} · ${phaseName(shown)}`;
+  controls.update();
+  renderer.render(scene, camera);
+});
+window.__env = env;
+</script>
+</body>
+</html>
