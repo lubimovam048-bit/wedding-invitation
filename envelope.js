@@ -29,7 +29,7 @@ export const ENV_CONFIG = {
   sealY: 3, sealD: 22, sealLift: 0,
   wax: { color: 0xb49458, roughness: 0.5, metalness: 0.15 },
   // письмо
-  letterBow: 0.9,           // мм, изгиб письма при выезде
+  letterBow: 0.15,          // мм, изгиб письма при выезде (в кармане места почти нет)
   letterOutY: 104,          // центр письма, когда оно вышло целиком
   // таймлайн внутри участка конверта (0..1)
   tl: { open: [0.24, 0.48], release: 0.16, slide: [0.5, 0.77] },
@@ -474,7 +474,7 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
     letter.position.y = sl2 * C.letterOutY;
     const bend = Math.sin(Math.PI * sl2) * C.letterBow;
     deformSheet(letterGeo, (x) => bend * (1 - (x / lw) ** 2));
-    letter.position.z = zLetter + bend * 0.2 + (sl2 > 0.5 ? (sl2 - 0.5) * 0.6 : 0);
+    letter.position.z = zLetter; // в кармане зазор ~0.2 мм — письмо не должно проходить сквозь него
   }
   update(0);
 

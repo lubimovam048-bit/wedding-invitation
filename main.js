@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=9";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=10";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -312,6 +312,7 @@ const envKey = new THREE.DirectionalLight(0xffcf96, 3.4);
 envKey.castShadow = true;
 envKey.shadow.mapSize.set(2048, 2048);
 envKey.shadow.radius = 2;
+envKey.shadow.intensity = 0.6; // тень от поднятого клапана мягче, без «грязного» треугольника
 cardScene.add(envKey, envKey.target);
 const envFillLight = new THREE.DirectionalLight(0xfff4e8, 0.45);
 cardScene.add(envFillLight, envFillLight.target);
