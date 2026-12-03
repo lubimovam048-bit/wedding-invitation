@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=11";
+import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=12";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -354,7 +354,7 @@ scene.add(card); // пока конверт в букете — он в осно
 
 function drawLetterTexture() {
   // тот же лист, что HTML-письмо: тиснение у края, слева большая дата, справа надписи
-  const W = 1500, H = 1000, u = W / 100;          // u = 1cqw
+  const W = 1605, H = 980;                         // пропорции макета письма
   const cv = letterTexCanvas;
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
@@ -365,7 +365,6 @@ function drawLetterTexture() {
     for (let x = ox - Math.ceil(ox / tile) * tile; x < W; x += tile)
       for (let y = oy - Math.ceil(oy / tile) * tile; y < H; y += tile) g.drawImage(letterPaper, x, y, tile, tile);
   }
-  if (embossImg.complete && embossImg.naturalWidth) g.drawImage(embossImg, 0, 0, W, H);
   // текст рисуем ровно там, где он стоит в HTML-листе: каждую строку меряем через Range,
   // берём её шрифт, цвет и разрядку — при подмене 3D → HTML ничего не сдвигается и не двоится
   const foldEl = document.querySelector(".letter");
@@ -419,6 +418,12 @@ function drawLetterTexture() {
       }
     }
     if ("letterSpacing" in g) g.letterSpacing = "0px";
+    // картинки в листе (макет письма) — туда же, где они стоят в HTML
+    body.querySelectorAll("img").forEach((im) => {
+      if (!im.complete || !im.naturalWidth) return;
+      const r = im.getBoundingClientRect();
+      g.drawImage(im, (r.left - lr.left) * k, (r.top - lr.top) * k, r.width * k, r.height * k);
+    });
     if (prevTs) foldEl.style.setProperty("--text-s", prevTs); else foldEl.style.removeProperty("--text-s");
   }
   letterTex.needsUpdate = true;
@@ -426,6 +431,7 @@ function drawLetterTexture() {
 drawLetterTexture();
 embossImg.onload = drawLetterTexture;
 letterPaper.onload = drawLetterTexture;
+document.querySelector(".letter__art")?.addEventListener("load", drawLetterTexture);
 document.fonts.ready.then(drawLetterTexture);
 addEventListener("resize", () => requestAnimationFrame(drawLetterTexture));
 
@@ -639,6 +645,8 @@ function updateFold() {
   // тиснение у края уходит за экран вместе с краями листа; сама рамка гаснет
   foldEl.style.setProperty("--frame-o", (1 - smooth(range(y, H * 1.0, H * 1.3))).toFixed(3));
   root.style.setProperty("--paper-o", smooth(range(y, H * 1.35, H * 1.6)).toFixed(3));
+  // письмо приблизилось: дальше его блок едет со страницей, а бумагой служит неподвижный фон
+  foldEl.classList.toggle("is-page", y > H * 1.58);
 
   // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.3, H * 1.2));

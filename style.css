@@ -276,7 +276,7 @@ html.is-intro, html.is-intro body { overflow: hidden; }
 /* ---------- Приглашение 10:15 ---------- */
 /* секция чуть выше экрана: карточка стоит по центру, пока 3D-версия «прилипает», потом уезжает со скроллом */
 /* закреплённая сцена: конверт встал → открылся → письмо вышло и полетело вперёд, став фоном (≈1.8 экрана) */
-.invite { position: relative; height: 280vh; height: 280svh; pointer-events: none; }
+.invite { position: relative; height: 260vh; height: 260svh; pointer-events: none; } /* липкая сцена заканчивается, как только письмо приблизилось */
 .invite__stage {
   --w: min(84vw, calc(76svh / 1.5), 440px);
   --lw: min(86vw, calc(60svh * 1.5), 660px);   /* ширина письма (лист 3:2) */
@@ -634,7 +634,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 
 /* ---------- Письмо: плоский горизонтальный лист 3:2 ---------- */
 .invite__card.letter {
-  width: var(--lw); aspect-ratio: 3 / 2;
+  width: var(--lw); aspect-ratio: 1605 / 980;
   grid-area: 1 / 1; z-index: 2; position: relative;
   container-type: inline-size;
   border-radius: 3px;
@@ -648,10 +648,10 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 /* безопасная зона внутри тиснёной рамки (лист 150×100): 24% сверху/снизу, ~13% по бокам */
 .letter__body {
   position: absolute; inset: 0;
-  padding: 9cqw 10cqw;
-  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6cqw;
   transform: scale(var(--text-s, 1));       /* текст не раздувается вместе с листом */
 }
+.invite__card.letter.is-page { background: transparent; box-shadow: none; }
+.letter__art { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .letter .bigdate {
   position: static; padding: 0;
   font-size: 14cqw; line-height: 0.95;
@@ -683,6 +683,6 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
 .footer, .footer .names { color: #795025; }
 
 /* надпись письма — первый «экран» страницы; разделы идут сразу за ней, без пустого листа */
-.sections { margin-top: -26vh; margin-top: -26svh; position: relative; z-index: 3; }
+.sections { margin-top: -6vh; margin-top: -6svh; position: relative; z-index: 3; }
 
 .env-box { visibility: hidden; }
