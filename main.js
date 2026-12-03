@@ -891,8 +891,7 @@ if (intro) {
     await Promise.race([Promise.all(tasks), wait(12000)]);
     done = tasks.length;
     while (!finished) await wait(50);
-    html.classList.add("is-tied");          // линия дошла — завязывается бантик
-    await wait(900);
+    await wait(350);                         // линия с бантом прорисовалась целиком — короткая пауза
     intro.classList.add("is-done");         // фон загрузки растворяется, под ним поле
     html.classList.add("is-revealed");      // надпись уменьшается и уезжает на место
     html.classList.remove("is-intro");

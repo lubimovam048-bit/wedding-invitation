@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=96" />
+  <link rel="stylesheet" href="style.css?v=97" />
 
   <script type="importmap">
     {
@@ -54,15 +54,9 @@
         </span>
       </h1>
       <svg class="catch__bow" viewBox="0 0 460 44" fill="none" aria-hidden="true">
-        <path class="bow-line bow-line--l" pathLength="1" d="M10 22 H196" />
-        <path class="bow-line bow-line--r" pathLength="1" d="M264 22 H450" />
-        <!-- петли -->
-        <path class="bow-knot" pathLength="1" d="M230 22 C220 12 206 6 200 11 C194 16 196 26 204 28 C212 30 222 26 230 22" />
-        <path class="bow-knot" pathLength="1" d="M230 22 C240 12 254 6 260 11 C266 16 264 26 256 28 C248 30 238 26 230 22" />
-        <!-- хвостики -->
-        <path class="bow-knot" pathLength="1" d="M230 22 C226 28 219 34 211 39" />
-        <path class="bow-knot" pathLength="1" d="M230 22 C234 28 241 34 249 39" />
-        <ellipse class="bow-knot" pathLength="1" cx="230" cy="22" rx="3" ry="2.4" />
+        <!-- одна непрерывная линия: слева → петли банта → вправо (рисуется как прогресс загрузки) -->
+        <path class="bow-path" pathLength="1"
+          d="M10 22 H230 C222 12 206 6 200 11 C194 16 196 26 204 28 C212 30 222 26 230 22 C238 12 254 6 260 11 C266 16 264 26 256 28 C248 30 238 26 230 22 C234 28 240 33 246 37 M230 22 H450" />
       </svg>
       </div>
     </div>
@@ -209,6 +203,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=94"></script>
+  <script type="module" src="main.js?v=97"></script>
 </body>
 </html>

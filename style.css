@@ -357,13 +357,9 @@ html:not(.is-writing):not(.is-revealed) .catch__line { opacity: 0; transform: tr
 html.is-writing .catch__line { animation: catch-line 0.9s ease-out both; }
 html.is-writing .catch__line:nth-child(1) { animation-delay: 0.8s; }
 html.is-writing .catch__line:nth-child(2) { animation-delay: 1s; }
-.catch__bow path, .catch__bow ellipse { stroke-dasharray: 1; stroke-dashoffset: 0; }
-/* линия загрузки: левая половина, потом правая; бантик — когда всё загрузилось */
-.bow-line--l { stroke-dashoffset: calc(1 - min(1, var(--load, 1) * 2)); }
-.bow-line--r { stroke-dashoffset: calc(1 - max(0, min(1, var(--load, 1) * 2 - 1))); }
-html.is-intro .bow-knot { stroke-dashoffset: 1; }
-html.is-tied .bow-knot { animation: catch-draw 0.7s ease-in-out both; }
-html.is-tied .catch__bow .bow-knot:nth-child(n+5) { animation-delay: 0.25s; }
+.catch__bow path { stroke-dasharray: 1; }
+/* линия загрузки — одна непрерывная линия с бантом, рисуется слева направо по прогрессу */
+.bow-path { stroke-dashoffset: calc(1 - var(--load, 1)); }
 
 @keyframes catch-reveal {
   from { clip-path: inset(-30% 100% -30% -30%); opacity: 0.15; }
