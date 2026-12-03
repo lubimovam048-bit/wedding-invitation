@@ -639,7 +639,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   container-type: inline-size;
   border-radius: 3px;
   /* та же бумага, что у 3D-письма: тайл 60 мм на листе 138 мм */
-  background: url("assets/env/letter_paper.jpg?v=2") center / calc(100% * 60 / 138) auto repeat, #faf5eb;
+  background: url("assets/env/letter_paper.jpg?v=3") center / calc(100% * 60 / 138) auto repeat, #faf5eb;
   box-shadow: 0 30px 80px rgba(60, 38, 15, calc(0.3 * var(--shadow, 1))), 0 3px 8px rgba(60, 38, 15, calc(0.15 * var(--shadow, 1)));
   transform: translateY(var(--letter-y, 0px)) scale(var(--letter-s, 1));
   opacity: var(--letter-vis, 0);      /* до подмены виден 3D-лист */
@@ -678,7 +678,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 1.25s; }
   position: absolute; inset: 0; pointer-events: none;
   opacity: var(--paper-o, 0);
   /* продолжение листа письма: тот же тайл, того же размера (--paper-tile задаётся из JS) */
-  background: url("assets/env/letter_paper.jpg?v=2") center / var(--paper-tile, 400px) auto repeat, #faf5eb;
+  background: url("assets/env/letter_paper.jpg?v=3") center / var(--paper-tile, 400px) auto repeat, #faf5eb;
 }
 .footer, .footer .names { color: #795025; }
 
