@@ -20,7 +20,7 @@ export const ENV_CONFIG = {
   pocketTopZ: 1.7,          // высота кармана над письмом
   bulge: 0.9,               // выпуклость кармана в середине
   ramp: 4,                  // мм, на которых карман поднимается от сгиба
-  aoWidth: 1.6, aoStrength: 0.22, // контактная тень у кромок нахлёста
+  aoWidth: 2.4, aoStrength: 0.38, // контактная тень у кромок нахлёста
   // клапан
   flapTipY: -2,             // кончик закрытого клапана
   openAngle: 183,           // градусы раскрытия: >180 — клапан ложится чуть назад, письмо проходит перед ним
@@ -34,9 +34,9 @@ export const ENV_CONFIG = {
   // таймлайн внутри участка конверта (0..1)
   tl: { open: [0.24, 0.48], release: 0.16, slide: [0.5, 0.77] },
   // материалы
-  paper: { normalScale: 0.25, color: 0xffffff, tile: 70 },
-  edgeColor: 0xe8dcc9,
-  damask: { normalScale: 0.35, roughness: 0.78, tile: 56 },
+  paper: { normalScale: 0.75, color: 0xffffff, tile: 48 },
+  edgeColor: 0xdfcfb5,
+  damask: { normalScale: 0.7, roughness: 0.78, tile: 56 },
   letterColor: 0xfaf5eb,
 };
 
