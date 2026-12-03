@@ -34,7 +34,7 @@ export const ENV_CONFIG = {
   // таймлайн внутри участка конверта (0..1)
   tl: { open: [0.24, 0.48], release: 0.16, slide: [0.5, 0.77] },
   // материалы
-  paper: { normalScale: 0.42, color: 0xffffff, tile: 60 },
+  paper: { normalScale: 0.22, color: 0xffffff, tile: 60 },
   edgeColor: 0xdfcfb5,
   damask: { normalScale: 0.7, roughness: 0.78, tile: 56 },
   letterColor: 0xfaf5eb,
