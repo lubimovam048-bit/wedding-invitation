@@ -663,7 +663,6 @@ function updateFold() {
 
   // фокус переводится на письмо: фон полностью размывается
   focus = smooth(range(y, H * 0.3, H * 1.2));
-  root.style.setProperty("--focus", focus.toFixed(3));
   root.style.setProperty("--title-o", (1 - focus).toFixed(3));
 }
 
@@ -676,8 +675,10 @@ function frame() {
   // — тексты и атмосфера —
   const titleO = 1 - range(p, 0.05, 0.2);
   const dateO = range(p, 0.22, 0.34) * (1 - range(p, 0.58, 0.7));
-  const blur = smooth(range(p, 0.74, 0.95)) * CONFIG.maxBlur;
-  const shade = range(p, 0.75, 1);
+  // конверт подлетает — фон и цветы одинаково уходят в размытие и чуть темнеют: в центре конверт
+  const ap = Math.max(smooth(range(p, 0.6, 0.92)), focus);
+  const blur = ap * Math.max(innerWidth, innerHeight) * 0.03;   // как у заранее размытого фона
+  const shade = ap * 0.55;
   const bgScale = 1 + 0.06 * smooth(p);
   // надпись «Ловите…» стоит на месте — её перекрывает прилетающее письмо; уходят только подсказки
   root.style.setProperty("--title-o", "1");
@@ -685,6 +686,7 @@ function frame() {
   root.style.setProperty("--date-o", dateO.toFixed(3));
   root.style.setProperty("--blur", blur.toFixed(2) + "px");
   root.style.setProperty("--shade", shade.toFixed(3));
+  root.style.setProperty("--focus", ap.toFixed(3));
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
 
   // — букет: левитирует в арке → его подбрасывает → летит к нам —
