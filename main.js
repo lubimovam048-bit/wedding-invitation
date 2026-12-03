@@ -521,6 +521,7 @@ function makeRibbon() {
 }
 bouquet.add(makeRibbon());
 
+const slipM = new THREE.Matrix4(), slipP = new THREE.Vector3(), slipQ = new THREE.Quaternion(), slipE = new THREE.Euler(), slipS = new THREE.Vector3(1, 1, 1);
 const mA = new THREE.Matrix4(), pA = new THREE.Vector3(), qA = new THREE.Quaternion(), sA = new THREE.Vector3();
 const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
 const envBox = document.querySelector(".env-box");     // невидимая коробка: где стоит конверт
@@ -529,9 +530,15 @@ const easeOutBack = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 
 let envProgress = 0.24, letterHandoff = 0, envHidden = false;            // задаются в updateFold()
 
 function updateCard(time) {
-  // A — поза в букете
+  // A — поза в букете; сначала лента ослабевает: конверт соскальзывает по стеблям и чуть качается
+  const slip = smooth(range(p, 0.47, 0.6));
+  slipM.compose(
+    slipP.set(0, -0.03 * slip, 0.008 * slip),
+    slipQ.setFromEuler(slipE.set(-0.12 * slip, 0, 0.14 * Math.sin(Math.PI * slip))),
+    slipS
+  );
   bouquet.updateMatrixWorld();
-  mA.multiplyMatrices(bouquet.matrixWorld, inBouquet).decompose(pA, qA, sA);
+  mA.multiplyMatrices(bouquet.matrixWorld, inBouquet).multiply(slipM).decompose(pA, qA, sA);
 
   // B — где сейчас стоит конверт на экране (по невидимой коробке, с её сдвигом и масштабом)
   const D = 1.2;
@@ -543,12 +550,15 @@ function updateCard(time) {
   qB.identity();
 
   // c — отрыв и полёт к экрану; s — «прихлоп» к стеклу
-  const c = smooth(range(p, 0.5, 0.9));
+  // плавный разгон и торможение (ease-in-out), без рывка в начале
+  const c0 = range(p, 0.56, 0.9);
+  const c = c0 < 0.5 ? 4 * c0 * c0 * c0 : 1 - Math.pow(-2 * c0 + 2, 3) / 2;
   const s = range(p, 0.82, 0.97);
   const target = c > 0.001 ? cardScene : scene;
   if (card.parent !== target) target.add(card);
 
   card.position.lerpVectors(pA, pB, c);
+  card.position.y += Math.sin(Math.PI * c) * pA.distanceTo(pB) * 0.06; // лёгкая дуга, а не прямая
   card.quaternion.slerpQuaternions(qA, qB, c);
   card.scale.setScalar(lerp(1, scaleB, c * c));
   const tilt = c > 0 ? 0.9 * (1 - easeOutBack(s)) * Math.min(1, c * 3) : 0;
