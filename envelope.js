@@ -27,6 +27,7 @@ export const ENV_CONFIG = {
   releaseBend: 3.5,         // мм, на сколько печать удерживает кончик в начале подъёма
   // печать
   sealY: 3, sealD: 22, sealLift: 0,
+  wax: { color: 0xb49458, roughness: 0.5, metalness: 0.15 },
   // письмо
   letterBow: 0.9,           // мм, изгиб письма при выезде
   letterOutY: 104,          // центр письма, когда оно вышло целиком
@@ -409,7 +410,17 @@ export function createEnvelope({ textures, letterTexture = null, config = {} } =
     const flip = new THREE.Group();
     flip.rotation.x = Math.PI; // монограмма смотрит наружу (−Z клапана) и стоит ровно в закрытом виде
     flip.add(wrap);
-    obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    obj.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = true;
+      // тёплое античное золото без «монеты»: почти без металла, широкий мягкий блик
+      const m = o.material;
+      m.metalness = C.wax.metalness; m.metalnessMap = null;
+      m.roughness = C.wax.roughness; m.roughnessMap = null;
+      if (!m.map) m.color.set(C.wax.color);
+      m.envMapIntensity = 0.8;
+      m.needsUpdate = true;
+    });
     seal.clear();
     seal.add(flip);
   }
