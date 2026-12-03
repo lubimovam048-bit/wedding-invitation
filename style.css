@@ -461,6 +461,7 @@ html.is-revealed .catch__bow .bow-knot { animation-delay: 3.2s; }
 /* надпись «Ловите…» закреплена вместе с фоном — её перекрывает письмо, потом бумага */
 .scene__title {
   position: absolute; inset: 0;
+  filter: blur(var(--blur, 0px)); /* подлетает конверт — надпись размывается вместе с фоном и цветами */
   justify-content: flex-start;
   padding: max(4.5vh, 28px) 24px 0;
   text-align: center;
