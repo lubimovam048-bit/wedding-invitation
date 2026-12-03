@@ -929,10 +929,10 @@ html { overflow-x: clip; }
 .welcome__grid::before {
   content: ""; position: absolute; z-index: -1;
   top: clamp(-110px, -11vh, -64px); bottom: clamp(-110px, -11vh, -64px);
-  left: calc((100% - 112vw) / 2); right: calc((100% - 112vw) / 2);
-  border-radius: 50% / clamp(70px, 9vw, 130px);         /* верх и низ — дуги полукругом */
-  background: #f1e5d1 url("assets/env/letter_paper.jpg?v=4") center / 400px auto;
-  background-blend-mode: multiply;
+  /* лист шире экрана: боковые закругления уходят за край, в кадре остаются пологие дуги сверху и снизу */
+  left: calc((100% - 170vw) / 2); right: calc((100% - 170vw) / 2);
+  border-radius: 50% / clamp(180px, 22vw, 300px);
+  background: #f2e7d5;
   /* тиснение по краю: светлый блик снаружи, мягкая тень внутри — как продавленный край листа */
   box-shadow:
     0 -1px 0 rgba(255, 255, 255, 0.9),
