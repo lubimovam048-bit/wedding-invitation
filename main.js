@@ -38,11 +38,11 @@ const CONFIG = {
   maxBlur: 14,
   // букет по расстоянию: вдали — как арка (мягче, тусклее), рядом — светлее и чётче
   distance: {
-    exposureFar: 0.95, exposureNear: 1.25,
-    satFar: 0.72, satNear: 0.98,
-    sepiaFar: 0.22, sepiaNear: 0.06,
-    contrastFar: 0.88, contrastNear: 1.03,
-    softFar: 0.7,                       // px, мягкость вдали — как у фото
+    exposureFar: 1.12, exposureNear: 1.25,   // вдали тёплый и светлый, как цветы на арке
+    satFar: 0.86, satNear: 0.98,
+    sepiaFar: 0.18, sepiaNear: 0.06,
+    contrastFar: 0.95, contrastNear: 1.03,
+    softFar: 0,                              // без размытия: маленький букет и так мягкий
   },                          // px, размытие букета после приземления
 
   // «фотографичность» материала модели
