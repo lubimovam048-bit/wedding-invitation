@@ -526,7 +526,7 @@ const pB = new THREE.Vector3(), qB = new THREE.Quaternion(), qTilt = new THREE.Q
 const envBox = document.querySelector(".env-box");     // невидимая коробка: где стоит конверт
 const htmlLetter = document.querySelector(".letter");  // HTML-письмо: где стоит лист
 const easeOutBack = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
-let envProgress = 0.24, letterHandoff = 0;            // задаются в updateFold()
+let envProgress = 0.24, letterHandoff = 0, envHidden = false;            // задаются в updateFold()
 
 function updateCard(time) {
   // A — поза в букете
@@ -577,6 +577,9 @@ function updateCard(time) {
   envKey.shadow.bias = -0.000005 * cs;
   envKey.shadow.normalBias = 0.00001 * cs;
 
+  const hide = envHidden && c > 0.5;
+  if (cardCanvas.style.visibility !== (hide ? "hidden" : "visible")) cardCanvas.style.visibility = hide ? "hidden" : "visible";
+  if (hide) return;
   if (cardRenderer.domElement.width !== Math.floor(innerWidth * cardRenderer.getPixelRatio()))
     cardRenderer.setSize(innerWidth, innerHeight, false);
   cardRenderer.render(cardScene, camera);
@@ -610,7 +613,9 @@ function updateFold() {
   const flapRaw = range(y, H * 0.15, H * 0.45), riseRaw = range(y, H * 0.45, H * 0.85);
   envProgress = riseRaw > 0 ? 0.5 + 0.27 * riseRaw : 0.24 + 0.24 * flapRaw;
   root.style.setProperty("--env-s", groupS.toFixed(4));
-  root.style.setProperty("--env-y", (envY + H * 0.9 * drop).toFixed(1) + "px");
+  root.style.setProperty("--env-y", (envY + H * 1.2 * drop).toFixed(1) + "px");
+  // лист письма закрыл экран — конверт больше не рисуем (иначе он виден сквозь страницу)
+  envHidden = y > H * 1.45;
   // письмо из 3D подменяется HTML-листом, когда полностью вышло из конверта
   letterHandoff = smooth(range(y, H * 0.84, H * 0.9));
   foldEl.style.setProperty("--letter-vis", letterHandoff.toFixed(3));
