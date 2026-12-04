@@ -794,9 +794,9 @@ requestAnimationFrame(frame);
     // финальные позы листов (в долях ширины листа F) — как в макете
     const poses = () => innerWidth <= 760
       ? [ // мобильный: короче траектории, листы у углов, под календарём
-          { dx: -0.66, dy: 0.5, r: -13, s: 0.44, curl: null, down: true },
-          { dx: 0.64, dy: -0.48, r: 9, s: 0.38, curl: "left", down: true },
-          { dx: 0.7, dy: 0.56, r: 7, s: 0.32, curl: "right", down: true } ]
+          { dx: -0.5, dy: 0.3, r: -13, s: 0.42, curl: null, down: true },
+          { dx: 0.5, dy: -0.4, r: 9, s: 0.38, curl: "left", down: true },
+          { dx: 0.54, dy: 0.38, r: 7, s: 0.34, curl: "right", down: true } ]
       : [ { dx: -1.28, dy: 0.3, r: -13, s: 0.68, curl: null },         // N+1 — слева внизу
           { dx: 1.08, dy: -0.44, r: 9, s: 0.56, curl: "left" },         // N+2 — справа вверху
           { dx: 1.26, dy: 0.52, r: 7, s: 0.42, curl: "right" } ];       // N+3 — дальше справа внизу
@@ -839,7 +839,7 @@ requestAnimationFrame(frame);
       cal.classList.add("is-played");                 // 0–450 мс: падение
       if (N <= 0) { setTimeout(() => cal.classList.add("is-writing", "is-done"), 600); return; }
       // три верхних листа лежат стопкой поверх лица: сверху N+3
-      const stack = [3, 2, 1].map((k) => {
+      const stack = [1, 2, 3].map((k) => {   // вставляем снизу вверх: N+3 — верхний лист
         const el = makeLeaf(N + k, P[k - 1]);
         calEl.insertBefore(el, calEl.querySelector(".cc-binding"));
         return { el, k, pose: P[k - 1] };

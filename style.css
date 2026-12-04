@@ -850,7 +850,7 @@ html { overflow-x: clip; }
   margin: clamp(72px, 13vh, 150px) auto clamp(36px, 7vh, 80px);
   color: var(--ink);
 }
-.cc-stage { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.cc-stage { position: relative; width: 100%; overflow-x: clip; display: flex; flex-direction: column; align-items: center; }
 .cc-anchor { position: relative; width: var(--c); aspect-ratio: 480 / 500; }
 .cc-shadow, .cc-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .cc-cal { position: absolute; inset: 0; transform-origin: 50% 91%; perspective: 1400px; }
@@ -881,7 +881,7 @@ html { overflow-x: clip; }
 .cc-leaf__side--back { transform: rotateY(180deg); }
 .cc-leaf__side img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.12s linear; }
 /* до отрыва лист выглядит как лицевой лист календаря (с перфорацией) */
-.cc-leaf .cc-look { left: calc(var(--k) * -53); top: calc(var(--k) * -46); width: var(--c); height: calc(var(--c) * 500 / 480); inset: auto; }
+.cc-leaf .cc-look { inset: auto; left: calc(var(--k) * -53); top: calc(var(--k) * -46); width: var(--c); height: calc(var(--c) * 500 / 480); }
 .cc-leaf .cc-torn, .cc-leaf .cc-curl { opacity: 0; }
 .cc-leaf.is-torn .cc-look { opacity: 0; }
 .cc-leaf.is-torn .cc-torn { opacity: 1; }
