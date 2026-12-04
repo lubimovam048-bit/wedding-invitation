@@ -926,3 +926,17 @@ html { overflow-x: clip; }
   .countcal .cc-cal, .countcal .cc-shadow { animation: none !important; opacity: 1 !important; }
   .countcal .cc-pen { animation: none !important; stroke-dashoffset: 0 !important; }
 }
+
+/* лист с календарём — белый текстурный лист письма, лежит следом под песочным листом */
+.welcome__grid { z-index: 2; }
+.countcal { position: relative; z-index: 1; isolation: isolate; padding: clamp(40px, 7vh, 80px) 0 clamp(48px, 8vh, 96px); }
+.countcal::before {
+  content: ""; position: absolute; z-index: -1;
+  top: calc(-1 * clamp(72px, 13vh, 150px) - 8px);          /* заходит под песочный лист */
+  bottom: 0;
+  left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2);
+  background: #fdfbf6 url("assets/env/letter_paper.jpg?v=4") center top / var(--paper-tile, 420px) auto repeat;
+  filter: brightness(1.025);
+  box-shadow: 0 8px 18px -8px rgba(80, 53, 36, 0.16), 0 1px 0 rgba(80, 53, 36, 0.06);
+  pointer-events: none;
+}
