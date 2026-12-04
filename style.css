@@ -351,20 +351,14 @@ html.is-revealed .catch-group { animation: catch-settle 1.4s cubic-bezier(.6,0,.
   from { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
   to   { transform: none; }
 }
-/* «Ловите» пишется от руки: контур каждой буквы прорисовывается пером, следом проступает заливка */
+/* «Ловите» пишется от руки: перо идёт по линии каждой буквы (маска из штрихов по её осевой линии),
+   чернила проступают ровно там, где прошло перо; черточка над «т» — последней */
 .catch__ink { display: block; height: 1.02em; width: auto; overflow: visible; }
-.catch__ink path {
-  fill: var(--catch-ink); stroke: var(--catch-ink); stroke-width: 1.1; vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1; stroke-dashoffset: 0; stroke-linecap: round; stroke-linejoin: round;
-}
-/* перо и чернила идут вместе: контур буквы прорисовывается, и одновременно за ним слева направо проступает заливка */
-.catch__ink path { clip-path: inset(-10% -10% -10% -10%); }
-html:not(.is-writing):not(.is-revealed) .catch__ink path { stroke-dashoffset: 1; clip-path: inset(-10% 110% -10% -10%); }
-html.is-writing .catch__ink path {
-  animation: ink-stroke 0.7s cubic-bezier(.4,.1,.4,1) var(--t) both, ink-wipe 0.7s cubic-bezier(.4,.1,.4,1) var(--t) both;
-}
-@keyframes ink-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes ink-wipe { from { clip-path: inset(-10% 110% -10% -10%); } to { clip-path: inset(-10% -10% -10% -10%); } }
+.catch__ink > path { fill: var(--catch-ink); }
+.catch__ink .pen { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+html:not(.is-writing):not(.is-revealed) .catch__ink .pen { stroke-dashoffset: 1; }
+html.is-writing .catch__ink .pen { stroke-dashoffset: 1; animation: pen-write var(--d) linear var(--t) forwards; }
+@keyframes pen-write { to { stroke-dashoffset: 0; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.is-writing):not(.is-revealed) .catch__line { opacity: 0; transform: translateY(0.5em); }
 html.is-writing .catch__line { animation: catch-line 0.9s ease-out both; }
@@ -386,7 +380,7 @@ html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
 
 @media (prefers-reduced-motion: reduce) {
   html.is-writing .catch__line { animation: catch-fade 0.4s ease both; }
-  html.is-writing .catch__ink path { animation: none; stroke-dashoffset: 0; clip-path: none; }
+  html.is-writing .catch__ink .pen { animation: none; stroke-dashoffset: 0; }
   html.is-revealed .catch-group { animation: none; }
   @keyframes catch-fade { from { opacity: 0; } to { opacity: 1; } }
 }
