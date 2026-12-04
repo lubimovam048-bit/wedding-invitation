@@ -354,7 +354,7 @@ html.is-revealed .catch-group { animation: catch-settle 1.4s cubic-bezier(.6,0,.
 /* «Ловите» пишется от руки: перо идёт по линии каждой буквы (маска из штрихов по её осевой линии),
    чернила проступают ровно там, где прошло перо; черточка над «т» — последней */
 .catch__ink { display: block; height: 1.02em; width: auto; overflow: visible; }
-.catch__ink > path { fill: var(--catch-ink); }
+.catch__ink > g > path { fill: var(--catch-ink); }
 .catch__ink .pen { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 html:not(.is-writing):not(.is-revealed) .catch__ink .pen { stroke-dashoffset: 1; }
 html.is-writing .catch__ink .pen { stroke-dashoffset: 1; animation: pen-write var(--d) linear var(--t) forwards; }
