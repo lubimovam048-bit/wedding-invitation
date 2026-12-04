@@ -765,12 +765,12 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-/* ---------- Отрывной календарь: сколько дней до свадьбы ---------- */
+/* ---------- Отрывной календарь: падение, отрыв листов N+3…N+1, рукописная фраза ---------- */
 {
-  const cal = document.querySelector(".tearcal");
+  const cal = document.querySelector(".countcal");
   if (cal) {
-    const pad = cal.querySelector(".tearcal__pad");
-    const sheet = cal.querySelector(".tearcal__sheet");
+    const face = cal.querySelector(".cc-face");
+    const calEl = cal.querySelector(".cc-cal");
     const [Y, M, D] = cal.dataset.date.split("-").map(Number);
     const daysLeft = () => {
       const t = new Date();
@@ -780,53 +780,119 @@ requestAnimationFrame(frame);
       const a = Math.abs(n) % 100, b = a % 10;
       return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
     };
-    // заполнить лист под число n
-    const fill = (el, n) => {
-      const top = el.querySelector(".tearcal__top"), num = el.querySelector(".tearcal__num"), unit = el.querySelector(".tearcal__unit");
-      el.classList.toggle("is-today", n <= 0);
-      if (n > 1) { top.textContent = plural(n, "остался", "осталось", "осталось"); num.textContent = n; unit.innerHTML = plural(n, "день", "дня", "дней") + " до&nbsp;свадьбы"; }
-      else if (n === 1) { top.textContent = "остался"; num.textContent = "1"; unit.innerHTML = "день — свадьба завтра"; }
-      else if (n === 0) { top.textContent = "сегодня"; num.textContent = "Сегодня!"; unit.innerHTML = "ждём вас в&nbsp;16:00"; }
-      else { top.textContent = "17 июля"; num.textContent = "Спасибо"; unit.innerHTML = "что были с&nbsp;нами"; }
+    const fill = (root, n) => {
+      const num = root.querySelector(".cc-num"), unit = root.querySelector(".cc-unit");
+      if (n > 0) { num.textContent = n; unit.innerHTML = plural(n, "день", "дня", "дней") + " до&nbsp;свадьбы"; }
+      else if (n === 0) { num.textContent = "Сегодня"; unit.innerHTML = "ждём вас в&nbsp;16:00"; }
+      else { num.textContent = "Спасибо"; unit.innerHTML = "что были с&nbsp;нами"; }
     };
-    const label = (n) => pad.setAttribute("aria-label", n > 0 ? `До свадьбы ${plural(n, "остался", "осталось", "осталось")} ${n} ${plural(n, "день", "дня", "дней")}` : sheet.textContent.trim());
-    let shown = daysLeft();
-    fill(sheet, shown); label(shown);
+    const N = daysLeft();
+    fill(face, N);
+    cal.querySelector(".cc-sr").textContent =
+      N > 0 ? `До свадьбы ${N} ${plural(N, "день", "дня", "дней")}, 17 июля 2027. Мы уже считаем дни` : "Мы уже считаем дни";
 
-    // отрыв листов: один раз при появлении в кадре
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tearFrom = (start, end) => {
-      const steps = start - end;
-      const durs = [560, 470, 400, 350, 330, 520].slice(-steps);
-      let i = 0, v = start;
-      fill(sheet, v);
-      const next = () => {
-        if (v <= end) return;
-        const fly = sheet.cloneNode(true);
-        fly.classList.add("is-flying");
-        fly.style.zIndex = 3;
-        pad.appendChild(fly);
-        v -= 1; fill(sheet, v);
-        const d = durs[i++] || 400, side = i % 2 ? 1 : -1;
-        fly.animate([
-          { transform: "rotateX(0deg)", opacity: 1 },
-          { transform: `rotateX(-24deg) rotateZ(${side * 1.5}deg)`, opacity: 1, offset: 0.28 },
-          { transform: `translate(${side * 30}px, 150%) rotateX(-70deg) rotateZ(${side * 14}deg)`, opacity: 0 },
-        ], { duration: d * 1.6, easing: "cubic-bezier(.45,.05,.55,.95)", fill: "forwards" }).finished.then(() => fly.remove());
-        setTimeout(next, d * 0.6);
-      };
-      next();
+    // финальные позы листов (в долях ширины листа F) — как в макете
+    const poses = () => innerWidth <= 760
+      ? [ // мобильный: короче траектории, листы у углов, под календарём
+          { dx: -0.66, dy: 0.5, r: -13, s: 0.44, curl: null, down: true },
+          { dx: 0.64, dy: -0.48, r: 9, s: 0.38, curl: "left", down: true },
+          { dx: 0.7, dy: 0.56, r: 7, s: 0.32, curl: "right", down: true } ]
+      : [ { dx: -1.28, dy: 0.3, r: -13, s: 0.68, curl: null },         // N+1 — слева внизу
+          { dx: 1.08, dy: -0.44, r: 9, s: 0.56, curl: "left" },         // N+2 — справа вверху
+          { dx: 1.26, dy: 0.52, r: 7, s: 0.42, curl: "right" } ];       // N+3 — дальше справа внизу
+
+    const makeLeaf = (n, pose) => {
+      const el = document.createElement("div");
+      el.className = "cc-leaf";
+      const curl = pose.curl ? `assets/calendar/leaf-curl-${pose.curl}.webp?v=1` : "assets/calendar/leaf-front.webp?v=1";
+      el.innerHTML = `
+        <div class="cc-leaf__side">
+          <img class="cc-look" src="assets/calendar/calendar-face.webp?v=1" alt="">
+          <img class="cc-torn" src="assets/calendar/leaf-front.webp?v=1" alt="">
+          <img class="cc-curl" src="${curl}" alt="">
+          <div class="cc-text"><b class="cc-num"></b><span class="cc-unit"></span><i class="cc-rule"></i><span class="cc-date">17 июля 2027</span></div>
+        </div>
+        <div class="cc-leaf__side cc-leaf__side--back"><img src="assets/calendar/leaf-back.webp?v=1" alt=""></div>`;
+      fill(el, n);
+      return el;
     };
-    if (!reduce && shown > 1 && "IntersectionObserver" in window) {
-      const extra = Math.min(6, shown - 1);
-      fill(sheet, shown + extra);
+    const finalT = (p, F) => `translate(${p.dx * F}px, ${p.dy * F}px) rotate(${p.r}deg) scale(${p.s})`;
+    const leaves = [];
+
+    const showFinal = () => {
+      const F = face.getBoundingClientRect().width * 373 / 480;
+      if (N > 0) poses().forEach((p, i) => {
+        const el = makeLeaf(N + 1 + i, p);
+        el.classList.add("is-torn", "is-settled");
+        if (p.down) el.classList.add("is-down");
+        el.style.transform = finalT(p, F);
+        el.style.opacity = "0.62";
+        calEl.appendChild(el);
+        leaves.push(el);
+      });
+      cal.classList.add("is-ready", "is-played", "is-done", "is-writing");
+    };
+
+    const play = () => {
+      const F = face.getBoundingClientRect().width * 373 / 480;
+      const P = poses();
+      cal.classList.add("is-played");                 // 0–450 мс: падение
+      if (N <= 0) { setTimeout(() => cal.classList.add("is-writing", "is-done"), 600); return; }
+      // три верхних листа лежат стопкой поверх лица: сверху N+3
+      const stack = [3, 2, 1].map((k) => {
+        const el = makeLeaf(N + k, P[k - 1]);
+        calEl.insertBefore(el, calEl.querySelector(".cc-binding"));
+        return { el, k, pose: P[k - 1] };
+      });
+      fill(face, N);
+      // траектории: N+3 скользит низко у бумаги, N+2 уходит по дуге, N+1 переворачивается
+      const paths = {
+        3: (p) => [
+          { transform: "none" },
+          { transform: "translateY(-1%) rotateX(-22deg)", offset: 0.16 },
+          { transform: `translate(${p.dx * F * 0.35}px, ${p.dy * F * 0.2 + F * 0.06}px) rotate(${p.r * 0.5}deg) rotateX(-6deg) scale(0.9)`, offset: 0.45 },
+          { transform: finalT(p, F) } ],
+        2: (p) => [
+          { transform: "none" },
+          { transform: "translateY(-1%) rotateX(-24deg)", offset: 0.16 },
+          { transform: `translate(${p.dx * F * 0.55}px, ${-F * 0.75}px) rotate(${p.r * 2.4}deg) rotateX(-14deg) scale(0.78)`, offset: 0.55 },
+          { transform: finalT(p, F) } ],
+        1: (p) => [
+          { transform: "none" },
+          { transform: "translateY(-1%) rotateX(-24deg)", offset: 0.15 },
+          { transform: `translate(${p.dx * F * 0.5}px, ${-F * 0.28}px) rotateY(180deg) rotate(${p.r}deg) scale(0.82)`, offset: 0.55 },
+          { transform: `${finalT(p, F)} rotateY(360deg)` } ],
+      };
+      const starts = { 3: 500, 2: 760, 1: 1000 };
+      const durs = { 3: 640, 2: 720, 1: 760 };
+      stack.forEach(({ el, k, pose }) => {
+        setTimeout(() => {
+          setTimeout(() => el.classList.add("is-torn"), durs[k] * 0.16);           // оторвался по перфорации
+          const anim = el.animate(paths[k](pose), { duration: durs[k], easing: "cubic-bezier(.4,.05,.3,1)", fill: "forwards" });
+          el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0.62 }], { duration: durs[k] + 500, fill: "forwards" });
+          anim.finished.then(() => {
+            el.style.transform = finalT(pose, F);   // rotateY(360deg) ≡ без поворота
+            if (pose.down) el.classList.add("is-down");
+            el.classList.add("is-settled");
+          });
+          if (k === 1) setTimeout(() => cal.classList.add("is-writing"), 150); // 1150 мс — фраза пишется
+        }, starts[k]);
+      });
+      setTimeout(() => cal.classList.add("is-done"), 2600);
+    };
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) showFinal();
+    else {
+      cal.classList.add("is-ready");
       const io = new IntersectionObserver((es) => {
-        if (es.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => tearFrom(shown + extra, shown), 250); }
-      }, { threshold: 0.6 });
-      io.observe(pad);
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); }
+      }, { threshold: 0.55 });
+      io.observe(cal.querySelector(".cc-anchor"));
     }
     // в полночь число тихо обновляется
-    setInterval(() => { const n = daysLeft(); if (n !== shown) { shown = n; fill(sheet, n); label(n); } }, 60000);
+    let shownN = N;
+    setInterval(() => { const n = daysLeft(); if (n !== shownN) { shownN = n; fill(face, n); } }, 60000);
   }
 }
 

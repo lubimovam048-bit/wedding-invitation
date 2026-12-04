@@ -823,61 +823,6 @@ html.has-io .welcome:not(.is-in) .welcome__line > span { transform: translateY(1
   .place__photo img { clip-path: none; }
 }
 
-/* ---------- Отрывной календарь вместо таймера ---------- */
-.tearcal {
-  --t-ink: #503524;
-  display: flex; align-items: center; justify-content: center;
-  gap: clamp(28px, 5vw, 72px);
-  margin: clamp(80px, 15vh, 160px) auto clamp(40px, 8vh, 90px);
-  color: var(--t-ink);
-}
-.tearcal__lead {
-  margin: 0; max-width: 9em;
-  font: italic 400 clamp(26px, 2.4vw, 34px)/1.2 "Cormorant Garamond", Georgia, serif;
-}
-.tearcal__pad { position: relative; width: 180px; height: 226px; perspective: 900px; flex: none; }
-/* корешок блока: листы отрываются из-под него */
-.tearcal__pad::before {
-  content: ""; position: absolute; z-index: 5; left: -4px; right: -4px; top: 0; height: 18px;
-  border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(#e8ddcb, #ded0ba);
-  box-shadow: 0 2px 4px rgba(80, 53, 36, 0.18);
-}
-.tearcal__sheet, .tearcal__under {
-  position: absolute; left: 0; right: 0; top: 14px; bottom: 0;
-  background:
-    radial-gradient(circle, rgba(80, 53, 36, 0.32) 1.2px, transparent 1.9px) 0 7px / 9px 6px repeat-x,  /* перфорация */
-    url("assets/env/letter_paper.jpg?v=4") center / 260px auto,
-    #fbf7ef;
-  border-radius: 1px 1px 3px 3px;
-}
-/* края следующих листов — толщина блока */
-.tearcal__under { transform: translate(2px, 3px); background: #f1e9dc; box-shadow: 0 12px 26px rgba(80, 53, 36, 0.14); }
-.tearcal__under--2 { transform: translate(4px, 6px); background: #e9dfcf; z-index: -1; }
-.tearcal__sheet {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding-top: 10px;
-  transform-origin: 50% 0;
-  box-shadow: 0 1px 2px rgba(80, 53, 36, 0.08);
-  backface-visibility: hidden;
-}
-.tearcal__top { font: 600 11px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.28em; text-transform: uppercase; }
-.tearcal__num { font: 500 84px/1 "Cormorant Garamond", Georgia, serif; margin: 10px 0 6px; font-variant-numeric: lining-nums; }
-.tearcal__unit { font: 400 17px/1.2 "Cormorant Garamond", Georgia, serif; }
-.tearcal__date {
-  margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(80, 53, 36, 0.18);
-  font: 600 11px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.22em; text-transform: uppercase;
-  color: rgba(80, 53, 36, 0.75);
-}
-.tearcal__sheet.is-today .tearcal__num { font-size: 46px; font-style: italic; }
-@media (hover: hover) {
-  .tearcal__pad:hover .tearcal__sheet:not(.is-flying) { transform: rotateX(-7deg); transition: transform 0.35s ease; }
-}
-.tearcal__pad .tearcal__sheet:not(.is-flying) { transition: transform 0.35s ease; }
-@media (max-width: 760px) {
-  .tearcal { flex-direction: column; text-align: center; gap: 22px; }
-  .tearcal__lead { max-width: none; }
-}
 
 /* приветствие на следующем листе — ровный лист песочной бумаги, лежащий поверх айвори */
 html { overflow-x: clip; }
@@ -894,4 +839,90 @@ html { overflow-x: clip; }
     0 -6px 14px -6px rgba(80, 53, 36, 0.16),
     0 6px 14px -6px rgba(80, 53, 36, 0.12);
   pointer-events: none;
+}
+
+/* ---------- Отрывной календарь: сборка из ассетов, падение, отрыв листов, рукописная фраза ---------- */
+.countcal {
+  --c: clamp(250px, 30vw, 340px);            /* ширина холста календаря 480×500 */
+  --k: calc(var(--c) / 480);                 /* масштаб 1 px холста */
+  --F: calc(var(--k) * 373);                 /* ширина листа */
+  --ink: #4a3222;
+  margin: clamp(72px, 13vh, 150px) auto clamp(36px, 7vh, 80px);
+  color: var(--ink);
+}
+.cc-stage { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.cc-anchor { position: relative; width: var(--c); aspect-ratio: 480 / 500; }
+.cc-shadow, .cc-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.cc-cal { position: absolute; inset: 0; transform-origin: 50% 91%; perspective: 1400px; }
+.cc-face { position: absolute; inset: 0; z-index: 2; }
+.cc-binding { z-index: 6; }
+/* текст листа — внутри области листа на холсте (x 53…426, y 46…456) */
+.cc-text {
+  position: absolute; left: calc(var(--k) * 53); top: calc(var(--k) * 46);
+  width: calc(var(--k) * 373); height: calc(var(--k) * 410);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-top: calc(var(--k) * 34); text-align: center;
+}
+.cc-num { font: 500 calc(var(--k) * 150)/0.9 "Cormorant Garamond", Georgia, serif; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.cc-unit { margin-top: calc(var(--k) * 10); font: 500 calc(var(--k) * 27)/1.2 "Cormorant Garamond", Georgia, serif; }
+.cc-rule { display: block; width: 62%; height: 1px; margin: calc(var(--k) * 20) 0 calc(var(--k) * 16); background: rgba(74, 50, 34, 0.22); }
+.cc-date { font: 500 calc(var(--k) * 24)/1.2 "Cormorant Garamond", Georgia, serif; }
+
+/* отрывные листы: тот же размер и место, что у листа календаря */
+.cc-leaf {
+  position: absolute; z-index: 4;
+  left: calc(var(--k) * 53); top: calc(var(--k) * 46);
+  width: calc(var(--k) * 373); height: calc(var(--k) * 410);
+  transform-style: preserve-3d; will-change: transform, opacity;
+}
+.cc-leaf.is-torn { z-index: 8; }
+.cc-leaf.is-down { z-index: 1; }
+.cc-leaf__side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.cc-leaf__side--back { transform: rotateY(180deg); }
+.cc-leaf__side img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.12s linear; }
+/* до отрыва лист выглядит как лицевой лист календаря (с перфорацией) */
+.cc-leaf .cc-look { left: calc(var(--k) * -53); top: calc(var(--k) * -46); width: var(--c); height: calc(var(--c) * 500 / 480); inset: auto; }
+.cc-leaf .cc-torn, .cc-leaf .cc-curl { opacity: 0; }
+.cc-leaf.is-torn .cc-look { opacity: 0; }
+.cc-leaf.is-torn .cc-torn { opacity: 1; }
+.cc-leaf.is-settled .cc-torn { opacity: 0; transition-duration: 0.35s; }
+.cc-leaf.is-settled .cc-curl { opacity: 1; transition: opacity 0.35s ease; }
+.cc-leaf .cc-text { left: 0; top: 0; }
+.cc-leaf .cc-unit, .cc-leaf .cc-rule, .cc-leaf .cc-date { transition: opacity 0.3s ease; }
+.cc-leaf.is-torn .cc-unit, .cc-leaf.is-torn .cc-rule, .cc-leaf.is-torn .cc-date { opacity: 0; }
+.cc-leaf .cc-num { transition: color 0.6s ease; }
+.cc-leaf.is-settled .cc-num { color: rgba(74, 50, 34, 0.34); }
+
+/* рукописная фраза: готовый PNG, раскрывается маской по штрихам */
+.cc-phrase { display: block; width: calc(var(--F) * 1.72); height: auto; margin: calc(var(--k) * -6) 0 0 calc(var(--F) * -0.2); overflow: visible; }
+.cc-pen { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.countcal.is-ready:not(.is-done) .cc-pen { stroke-dashoffset: 1; }
+.countcal.is-writing .cc-pen { animation: cc-pen var(--d) linear var(--t) forwards; }
+@keyframes cc-pen { to { stroke-dashoffset: 0; } }
+
+/* падение календаря: касается бумаги нижним краем, затем ложится; тень собирается */
+.countcal.is-ready:not(.is-played) .cc-cal { opacity: 0; }
+.countcal.is-ready:not(.is-played) .cc-shadow { opacity: 0; }
+.countcal.is-played .cc-cal { animation: cc-drop 0.45s cubic-bezier(.3,.6,.35,1) both; }
+.countcal.is-played .cc-shadow { animation: cc-shadow 0.45s cubic-bezier(.3,.6,.35,1) both; }
+.countcal.is-done .cc-cal, .countcal.is-done .cc-shadow { animation: none; }
+@keyframes cc-drop {
+  0%   { transform: translateY(calc(var(--c) * -0.34)) rotateX(16deg) rotate(-4deg); opacity: 0; }
+  18%  { opacity: 1; }
+  68%  { transform: translateY(0) rotateX(9deg) rotate(-1deg); }          /* касание нижним краем */
+  86%  { transform: translateY(calc(var(--c) * -0.004)) rotateX(-1deg) rotate(0deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes cc-shadow {
+  0%   { opacity: 0; transform: translateY(calc(var(--c) * 0.08)) scale(1.18); filter: blur(10px); }
+  68%  { opacity: 0.7; transform: translateY(calc(var(--c) * 0.015)) scale(1.04); filter: blur(3px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@media (max-width: 760px) {
+  .countcal { --c: min(72vw, 300px); }
+  .cc-phrase { width: min(calc(var(--F) * 1.6), 86vw); margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countcal .cc-cal, .countcal .cc-shadow { animation: none !important; opacity: 1 !important; }
+  .countcal .cc-pen { animation: none !important; stroke-dashoffset: 0 !important; }
 }
