@@ -1041,17 +1041,29 @@ if (intro) {
       // после — свет теплеет у верхнего края бумаги и затихает
       set("--warm", Math.sin(Math.PI * rg(p, 0.7, 1)).toFixed(3));
     };
-    const upd = () => {
+    // луч срабатывает от скролла, но проходит сам — резко, за долю секунды, как настоящий солнечный блик;
+    // при прокрутке обратно — так же быстро в обратную сторону
+    let v = 0, target = 0, last = 0, anim = 0;
+    const step = (now) => {
+      const dt = Math.min(64, now - (last || now)); last = now;
+      const speed = target > v ? 1 / 1000 : 1 / 850;        // вперёд ~1 с, назад ~0.85 с
+      v = target > v ? Math.min(target, v + dt * speed) : Math.max(target, v - dt * speed);
+      render(v);
+      if (v !== target) anim = requestAnimationFrame(step); else { anim = 0; last = 0; }
+    };
+    const go = (t) => { if (t === target) return; target = t; if (!anim) anim = requestAnimationFrame(step); };
+    const check = () => {
       raf = 0;
       const r = sec.getBoundingClientRect();
-      const p = reduce ? 1 : cl(-r.top / Math.max(1, r.height - innerHeight));
-      render(p);
+      if (r.top <= innerHeight * 0.12 && r.bottom > innerHeight * 0.5) go(1);   // сцена заняла экран — луч
+      else if (r.top > innerHeight * 0.4) go(0);                                // ушли выше — обратно
     };
     if (reduce) render(1);
     else {
-      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
-      addEventListener("resize", upd);
-      upd();
+      render(0);
+      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+      addEventListener("resize", check);
+      check();
     }
   }
 }
