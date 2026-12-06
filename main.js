@@ -1006,3 +1006,52 @@ if (intro) {
     upd();
   }
 }
+
+/* ---------- Меню: сцена сервировки по скроллу ---------- */
+{
+  const sec = document.querySelector(".dinner");
+  if (sec) {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cl = (v) => Math.min(1, Math.max(0, v));
+    const rg = (v, a, b) => cl((v - a) / (b - a));
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const sm = (t) => t * t * (3 - 2 * t);
+    let raf = 0;
+    const set = (k, v) => sec.style.setProperty(k, v);
+    const render = (p) => {
+      // 0–25%: тёплое пятно света проходит по дереву слева, в конце чуть ярче блик у бокала
+      const l = rg(p, 0, 0.25);
+      set("--sx", (-12 + 40 * sm(l)).toFixed(2) + "%");
+      set("--sun", (Math.sin(Math.PI * Math.min(1, l * 1.1)) * 0.9 + 0.25 * rg(p, 0.25, 1) * 0).toFixed(3));
+      set("--glint", (0.8 * sm(rg(p, 0.17, 0.27)) * (1 - 0.6 * rg(p, 0.35, 0.6))).toFixed(3));
+      // 25–75%: карточка входит снизу с наклоном ~2°, касается ткани нижним краем, затем ложится
+      const c = rg(p, 0.25, 0.75);
+      const move = ease(rg(c, 0, 0.6));          // подъезд
+      const lay = sm(rg(c, 0.45, 1));            // ложится всей плоскостью
+      const ty = (1 - move) * 16;                // % своей высоты
+      const rz = 2 * (1 - lay);
+      const rx = -9 * (1 - lay) * (0.4 + 0.6 * move);
+      set("--card-t", `translateY(${ty.toFixed(2)}%) perspective(1600px) rotateX(${rx.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg)`);
+      set("--card-o", sm(rg(c, 0, 0.25)).toFixed(3));
+      // тень: из длинной и мягкой — в короткую и чёткую по мере касания
+      const near = sm(rg(c, 0.3, 1));
+      const y = 6 - 5.2 * near, b = 9 - 7.6 * near, a = 0.16 + 0.22 * near;
+      set("--card-sh", `0 ${y.toFixed(2)}cqw ${b.toFixed(2)}cqw rgba(30,10,5,${a.toFixed(3)}), 0 ${(0.15 + 0.05 * near).toFixed(2)}cqw ${(0.5 - 0.2 * near).toFixed(2)}cqw rgba(30,10,5,${(0.35 * near).toFixed(3)})`);
+      // 75–100%: свет теплеет у верхнего края бумаги и затихает
+      const w = rg(p, 0.75, 1);
+      set("--warm", Math.sin(Math.PI * Math.min(1, w * 1.15)).toFixed(3));
+    };
+    const upd = () => {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      const p = reduce ? 1 : cl(-r.top / Math.max(1, r.height - innerHeight));
+      render(p);
+    };
+    if (reduce) render(1);
+    else {
+      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      addEventListener("resize", upd);
+      upd();
+    }
+  }
+}

@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=111" />
+  <link rel="stylesheet" href="style.css?v=113" />
 
   <script type="importmap">
     {
@@ -128,17 +128,41 @@
         <a class="place__link" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<span aria-hidden="true">↗</span></a>
       </section>
 
-      <section class="card" id="plan">
-        <p class="eyebrow">План дня</p>
-        <h2>Программа</h2>
-        <ol class="timeline">
-          <li><time>15:30</time><div><b>Сбор гостей</b><span>Welcome-зона, лёгкие закуски</span></div></li>
-          <li><time>16:00</time><div><b>Церемония</b><span>У цветочной арки в поле</span></div></li>
-          <li><time>17:00</time><div><b>Фотосессия</b><span>Золотой час и игристое</span></div></li>
-          <li><time>18:00</time><div><b>Банкет</b><span>Ужин, тосты и первый танец</span></div></li>
-          <li><time>21:30</time><div><b>Торт и букет</b><span>Кто поймает — следующий?</span></div></li>
-          <li><time>23:00</time><div><b>Завершение</b><span>Огни, музыка и трансфер</span></div></li>
-        </ol>
+      <section class="dinner" id="plan" aria-labelledby="dinner-title">
+        <div class="dn-sticky">
+          <div class="dn-fill" aria-hidden="true"></div>
+          <div class="dn-scene">
+            <img class="dn-table" src="assets/dinner/table.jpg?v=1"
+                 srcset="assets/dinner/table-1100.jpg?v=1 1100w, assets/dinner/table.jpg?v=1 1671w" sizes="(max-width: 760px) 180vh, 100vw"
+                 width="1671" height="941" loading="lazy" decoding="async"
+                 alt="Сервировка: белая фигурная тарелка на льняной салфетке, калла, бокал и золотистые приборы на тёмном дереве">
+            <div class="dn-sun" aria-hidden="true"></div>
+            <div class="dn-glint" aria-hidden="true"></div>
+            <article class="dn-card">
+              <div class="dn-sheet">
+                <h2 class="dn-title" id="dinner-title"><img src="assets/dinner/title-menu.png?v=1" width="798" height="396" alt="Меню"></h2>
+                <p class="dn-date"><time datetime="2027-07-17">17 июля 2027</time></p>
+                <h3 class="dn-course">Аперитив</h3>
+                <ul class="dn-list">
+                  <li><time>15:30</time><span>Сбор гостей</span></li>
+                  <li><time>16:00</time><span>Церемония</span></li>
+                  <li><time>17:00</time><span>Фотосессия</span></li>
+                </ul>
+                <h3 class="dn-course">Основная подача</h3>
+                <ul class="dn-list">
+                  <li><time>18:00</time><span>Банкет</span></li>
+                </ul>
+                <h3 class="dn-course">Десерт</h3>
+                <ul class="dn-list">
+                  <li><time>21:30</time><span>Торт и&nbsp;букет</span></li>
+                  <li><time>23:00</time><span>Завершение</span></li>
+                </ul>
+                <p class="dn-sign"><img src="assets/dinner/sign.png?v=1" width="660" height="150" alt="Анна и Михаил"></p>
+              </div>
+            </article>
+            <img class="dn-stem" src="assets/dinner/stem.png?v=2" width="216" height="523" alt="" aria-hidden="true">
+          </div>
+        </div>
       </section>
 
       <section class="card" id="food">
@@ -185,6 +209,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=109"></script>
+  <script type="module" src="main.js?v=113"></script>
 </body>
 </html>
