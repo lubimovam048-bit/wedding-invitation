@@ -984,9 +984,13 @@ html { overflow-x: clip; }
 .dn-flare__ray--a { --r: -32deg; }
 .dn-flare__ray--b { --r: 38deg; }
 .dn-flare__ray--c { --r: 4deg; opacity: 0.6; }
+/* второй блик — на шейке вилки, лучи зеркально */
+.dn-flare--fork { left: 19%; top: 38.5%; opacity: var(--fo2, 0); }
+.dn-flare--fork .dn-flare__bloom { transform: scale(var(--fs2, 0)); }
+.dn-flare--fork .dn-flare__ray { transform: rotate(calc(var(--r) * -1)) scaleX(var(--fr2, 0)) scaleY(calc(0.6 + var(--fs2, 0) * 3)); }
 .dn-glare {
   position: absolute; z-index: 7; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 140% at 86.8% 15.4%, rgba(255, 252, 244, 1) 0%, rgba(255, 244, 222, 0.96) 35%, rgba(255, 228, 186, 0.85) 70%, rgba(255, 214, 160, 0.75) 100%);
+  background: radial-gradient(90% 120% at 19% 38.5%, rgba(255, 250, 238, 0.9), transparent 70%), radial-gradient(120% 140% at 86.8% 15.4%, rgba(255, 252, 244, 1) 0%, rgba(255, 244, 222, 0.96) 35%, rgba(255, 228, 186, 0.85) 70%, rgba(255, 214, 160, 0.75) 100%);
   opacity: var(--glare, 0);
 }
 /* блик у бокала */

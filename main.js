@@ -1026,6 +1026,11 @@ if (intro) {
       set("--fs", (0.04 + 1.1 * size).toFixed(3));
       set("--fr", (0.15 + 1.2 * Math.sqrt(size)).toFixed(3));
       set("--fo", Math.min(1, 0.25 + size * 1.4).toFixed(3));
+      // второй блик — от вилки, чуть позже и встречно: лучи сходятся к центру, где появляется меню
+      const up2 = sm(rg(b, 0.06, 0.5)), size2 = up2 * up2 * (1 - down);
+      set("--fs2", (0.03 + 1.0 * size2).toFixed(3));
+      set("--fr2", (0.12 + 1.15 * Math.sqrt(size2)).toFixed(3));
+      set("--fo2", Math.min(1, 0.2 + size2 * 1.4).toFixed(3));
       set("--glare", (0.95 * Math.exp(-Math.pow((b - 0.5) / 0.1, 2))).toFixed(3));
       set("--glint", (0.35 + 0.65 * Math.max(up * (1 - down), 0.25 * down)).toFixed(3));
       // карточка: возникает на пике вспышки и ложится, пока свет уходит
