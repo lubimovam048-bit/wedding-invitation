@@ -951,7 +951,7 @@ html { overflow-x: clip; }
 }
 .dn-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #2a160e; }
 /* поля по бокам — тот же стол, размыто, чтобы композиция 16:9 целиком помещалась без полос */
-.dn-fill { position: absolute; inset: -40px; background: url("assets/dinner/table-1100.jpg?v=1") center / cover; filter: blur(24px) brightness(0.8); }
+.dn-fill { position: absolute; inset: -40px; background: url("assets/dinner/table-1100.jpg?v=2") center / cover; filter: blur(24px) brightness(0.8); }
 .dn-scene {
   --sw: min(100vw, 177.78vh);                   /* 16:9 целиком в кадре */
   position: absolute; width: var(--sw); aspect-ratio: 1671 / 941;
@@ -962,23 +962,29 @@ html { overflow-x: clip; }
 /* передний фрагмент стебля каллы — совмещён с фоном по координатам, перекрывает угол карточки */
 .dn-stem { left: 60.652%; top: 63.815%; width: 6.463%; height: 27.79%; z-index: 4; pointer-events: none; }
 
-/* луч солнца: резко и быстро проходит через всю сцену, в середине ослепляет — под вспышкой появляется меню */
-.dn-beam {
-  position: absolute; z-index: 6; top: -40%; bottom: -40%; left: -60%; width: 220%; pointer-events: none;
-  transform: translateX(var(--bx, -60%)); opacity: var(--beam, 0);
-  background: linear-gradient(104deg,
-    transparent 30%, rgba(255, 200, 130, 0.22) 38%, rgba(255, 224, 168, 0.65) 45%,
-    rgba(255, 250, 232, 1) 50%, rgba(255, 224, 168, 0.65) 55%, rgba(255, 200, 130, 0.22) 62%, transparent 70%);
-  mix-blend-mode: screen;
+/* солнечный блик от бокала: вспыхивает у его основания, разрастается и на миг ослепляет — под вспышкой появляется меню */
+.dn-flare {
+  position: absolute; z-index: 6; left: 86.8%; top: 15.4%; width: 0; height: 0; pointer-events: none;
+  opacity: var(--fo, 0);
 }
-/* светлое ядро луча обычным наложением — высветляет и светлую бумагу меню */
-.dn-beam::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(104deg, transparent 41%, rgba(255, 246, 226, 0.5) 46%, rgba(255, 251, 240, 0.85) 50%, rgba(255, 246, 226, 0.5) 54%, transparent 59%);
+.dn-flare > i { position: absolute; left: 0; top: 0; display: block; transform-origin: 50% 50%; mix-blend-mode: screen; }
+.dn-flare__bloom {
+  width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax;
+  background: radial-gradient(closest-side, #fffaf0 0%, rgba(255, 236, 196, 0.95) 6%, rgba(255, 210, 140, 0.55) 18%, rgba(255, 190, 110, 0.22) 38%, transparent 70%);
+  transform: scale(var(--fs, 0));
 }
+/* лучи-звезда, как у блика на стекле */
+.dn-flare__ray {
+  width: 160vmax; height: 1.4vmax; margin: -0.7vmax 0 0 -80vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 250, 235, 1), rgba(255, 214, 150, 0.55) 35%, transparent 75%);
+  transform: rotate(var(--r)) scaleX(var(--fr, 0)) scaleY(calc(0.6 + var(--fs, 0) * 3));
+}
+.dn-flare__ray--a { --r: -32deg; }
+.dn-flare__ray--b { --r: 38deg; }
+.dn-flare__ray--c { --r: 4deg; opacity: 0.6; }
 .dn-glare {
   position: absolute; z-index: 7; inset: 0; pointer-events: none;
-  background: radial-gradient(80% 100% at var(--gx, 50%) 45%, rgba(255, 252, 244, 1) 0%, rgba(255, 244, 222, 0.96) 35%, rgba(255, 228, 186, 0.85) 70%, rgba(255, 214, 160, 0.75) 100%);
+  background: radial-gradient(120% 140% at 86.8% 15.4%, rgba(255, 252, 244, 1) 0%, rgba(255, 244, 222, 0.96) 35%, rgba(255, 228, 186, 0.85) 70%, rgba(255, 214, 160, 0.75) 100%);
   opacity: var(--glare, 0);
 }
 /* блик у бокала */

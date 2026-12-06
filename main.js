@@ -1019,16 +1019,15 @@ if (intro) {
     let raf = 0;
     const set = (k, v) => sec.style.setProperty(k, v);
     const render = (p) => {
-      // единое движение луча: слева направо через всю сцену (назад — обратно)
-      const b = rg(p, 0.08, 0.92);
-      set("--bx", (-54.1 + 90 * b).toFixed(2) + "%");        // центр луча: −49% → 50% (b=0.5) → 149% ширины сцены
-      set("--beam", (Math.sin(Math.PI * b) * 1.0).toFixed(3));
-      // ослепление в середине прохода — под вспышкой появляется меню
-      const g = Math.exp(-Math.pow((b - 0.5) / 0.11, 2));
-      set("--glare", (0.94 * g).toFixed(3));
-      set("--gx", (20 + 60 * b).toFixed(1) + "%");
-      // блик у бокала вспыхивает, когда луч проходит справа
-      set("--glint", (0.9 * Math.exp(-Math.pow((b - 0.78) / 0.09, 2))).toFixed(3));
+      // блик от бокала: разгорается у основания бокала, раскрывается на весь кадр (ослепляет) и снова собирается в блик
+      const b = rg(p, 0.0, 1.0);
+      const up = sm(rg(b, 0.0, 0.5)), down = sm(rg(b, 0.5, 1.0));
+      const size = up * up * (1 - down) ;                    // 0 → 1 (пик) → 0
+      set("--fs", (0.04 + 1.1 * size).toFixed(3));
+      set("--fr", (0.15 + 1.2 * Math.sqrt(size)).toFixed(3));
+      set("--fo", Math.min(1, 0.25 + size * 1.4).toFixed(3));
+      set("--glare", (0.95 * Math.exp(-Math.pow((b - 0.5) / 0.1, 2))).toFixed(3));
+      set("--glint", (0.35 + 0.65 * Math.max(up * (1 - down), 0.25 * down)).toFixed(3));
       // карточка: возникает на пике вспышки и ложится, пока свет уходит
       const appear = sm(rg(b, 0.44, 0.56));
       const lay = sm(rg(b, 0.5, 0.74));
