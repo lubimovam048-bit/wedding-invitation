@@ -958,7 +958,7 @@ if (intro) {
     await Promise.race([Promise.all(tasks), wait(12000)]);
     done = tasks.length;
     while (!finished) await wait(50);
-    await wait(175);                         // линия с бантом прорисовалась целиком — короткая пауза
+    await wait(80);                         // линия с бантом прорисовалась целиком — короткая пауза
     intro.classList.add("is-done");         // фон загрузки растворяется, под ним поле
     html.classList.add("is-revealed");      // надпись уменьшается и уезжает на место
     html.classList.remove("is-intro");

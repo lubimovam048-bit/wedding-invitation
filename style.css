@@ -235,7 +235,7 @@ html.is-intro .hero__sticky { visibility: hidden; }
 .intro {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(110% 90% at 50% 50%, #fbf9f5 40%, #efebe4 100%);
-  transition: opacity 0.7s ease;
+  transition: opacity 0.4s ease;
 }
 .intro.is-done { opacity: 0; }
 
@@ -346,7 +346,7 @@ html.is-intro .hero__sticky { visibility: hidden; }
    Загрузилось — группа мягко уменьшается и уезжает на своё место над полем. */
 .catch-group { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 50%; }
 html.is-intro .catch-group { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
-html.is-revealed .catch-group { animation: catch-settle 0.7s cubic-bezier(.6,0,.3,1) both; }
+html.is-revealed .catch-group { animation: catch-settle 0.4s cubic-bezier(.6,0,.3,1) both; }
 @keyframes catch-settle {
   from { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
   to   { transform: none; }
@@ -678,7 +678,7 @@ html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
   background: rgba(255, 250, 243, 0.22);
   -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
 }
-html.is-revealed .scene__intro { animation: intro-clear 0.7s cubic-bezier(.6,0,.3,1) 0.1s both; }
+html.is-revealed .scene__intro { animation: intro-clear 0.4s cubic-bezier(.6,0,.3,1) 0.05s both; }
 @keyframes intro-clear { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
   html.is-revealed .scene__intro { animation: intro-clear 0.4s ease both; }
