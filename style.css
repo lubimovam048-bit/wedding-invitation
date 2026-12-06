@@ -1004,7 +1004,7 @@ html { overflow-x: clip; }
   background: #4b2228;
   border-radius: 0.4cqw;
   transform-origin: 50% 100%;
-  transform: translateX(-50%) var(--card-t, none);
+  transform: translateX(-50%) var(--card-t, translate(0));
   box-shadow: var(--card-sh, 0 0.8cqw 1.4cqw rgba(30, 10, 5, 0.35), 0 0.2cqw 0.4cqw rgba(30, 10, 5, 0.3));
   opacity: var(--card-o, 1);
   will-change: transform;
