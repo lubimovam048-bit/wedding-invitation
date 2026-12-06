@@ -1019,23 +1019,15 @@ if (intro) {
     let raf = 0;
     const set = (k, v) => sec.style.setProperty(k, v);
     const render = (p) => {
-      // блик от бокала: разгорается у основания бокала, раскрывается на весь кадр (ослепляет) и снова собирается в блик
-      const b = rg(p, 0.0, 1.0);
-      const up = sm(rg(b, 0.0, 0.5)), down = sm(rg(b, 0.5, 1.0));
-      const size = up * up * (1 - down) ;                    // 0 → 1 (пик) → 0
-      set("--fs", (0.04 + 1.1 * size).toFixed(3));
-      set("--fr", (0.15 + 1.2 * Math.sqrt(size)).toFixed(3));
-      set("--fo", Math.min(1, 0.25 + size * 1.4).toFixed(3));
-      // второй блик — от вилки, чуть позже и встречно: лучи сходятся к центру, где появляется меню
-      const up2 = sm(rg(b, 0.06, 0.5)), size2 = up2 * up2 * (1 - down);
-      set("--fs2", (0.03 + 1.0 * size2).toFixed(3));
-      set("--fr2", (0.12 + 1.15 * Math.sqrt(size2)).toFixed(3));
-      set("--fo2", Math.min(1, 0.2 + size2 * 1.4).toFixed(3));
-      // направленный засвет: конусы тянутся навстречу друг другу
-      set("--fc", (1.15 * Math.pow(size, 0.8)).toFixed(3));
-      set("--fc2", (1.05 * Math.pow(size2, 0.8)).toFixed(3));
-      set("--glare", (0.95 * Math.exp(-Math.pow((b - 0.5) / 0.1, 2))).toFixed(3));
-      set("--glint", (0.35 + 0.65 * Math.max(up * (1 - down), 0.25 * down)).toFixed(3));
+      // плавный перелив: свет от бокала и от вилки течёт через стол навстречу и мягко расходится
+      const b = p;
+      const flow = sm(b);                                  // движение пятен через весь проход
+      set("--ax", (87 - 52 * flow).toFixed(2) + "%"); set("--ay", (15 + 45 * flow).toFixed(2) + "%");
+      set("--bx2", (19 + 50 * flow).toFixed(2) + "%"); set("--by2", (38 + 14 * flow).toFixed(2) + "%");
+      const swell = Math.sin(Math.PI * b);                 // нарастает и спадает плавно
+      set("--glare", (0.95 * swell).toFixed(3));
+      set("--lift", (0.38 * Math.pow(swell, 2)).toFixed(3));
+      set("--glint", (0.3 + 0.5 * swell).toFixed(3));
       // карточка: возникает на пике вспышки и ложится, пока свет уходит
       const appear = sm(rg(b, 0.44, 0.56));
       const lay = sm(rg(b, 0.5, 0.74));
@@ -1053,7 +1045,7 @@ if (intro) {
     let v = 0, target = 0, last = 0, anim = 0;
     const step = (now) => {
       const dt = Math.min(64, now - (last || now)); last = now;
-      const speed = target > v ? 1 / 1000 : 1 / 850;        // вперёд ~1 с, назад ~0.85 с
+      const speed = target > v ? 1 / 1700 : 1 / 1400;       // плавно: вперёд ~1.7 с, назад ~1.4 с
       v = target > v ? Math.min(target, v + dt * speed) : Math.max(target, v - dt * speed);
       render(v);
       if (v !== target) anim = requestAnimationFrame(step); else { anim = 0; last = 0; }
