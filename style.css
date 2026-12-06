@@ -362,7 +362,7 @@ html.is-writing .catch__ink .pen { stroke-dashoffset: 1; animation: pen-write va
 /* линия загрузки под «Ловите»: цвет текста, растёт слева направо по --load, исчезает при переходе */
 .catch__word { position: relative; display: block; }
 .catch__load {
-  position: absolute; left: 4%; right: 4%; bottom: -0.16em; height: max(1.5px, 0.025em);
+  position: absolute; left: 4%; right: 4%; bottom: 0.06em; height: max(1.5px, 0.025em);
   background: var(--catch-ink); border-radius: 1px;
   transform-origin: 0 50%; transform: scaleX(var(--load, 0));
   opacity: 0; transition: opacity 0.3s ease;
