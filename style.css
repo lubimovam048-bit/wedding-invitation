@@ -1028,7 +1028,7 @@ html { overflow-x: clip; }
 
 /* карточка: матовая бордовая подложка + лист айвори; позиция — в координатах сцены */
 .dn-card {
-  position: absolute; z-index: 3; left: 49.3%; top: 6.9%; width: min(26.4%, 46vh);
+  position: absolute; z-index: 3; left: 49.3%; top: 6.9%; width: 26.4%;
   aspect-ratio: 440 / 800; container-type: inline-size;
   padding: 1.3cqw 1.9cqw 2cqw 1.3cqw;
   background: #4b2228;
@@ -1069,8 +1069,8 @@ html { overflow-x: clip; }
 @media (max-width: 760px) {
   /* отдельное кадрирование вокруг центра тарелки: сцена по высоте экрана, центр тарелки — по центру */
   .dn-scene { top: 0; left: calc(50vw - var(--sw) * 0.493); }
-  .dn-card { top: 6vh; width: min(88vw, 47vh); }
-  .dn-stem { display: none; }
+  .dn-card { top: 16%; width: min(92vw, 44vh); }   /* правый край карточки — на стебле каллы */
+  /* стебель в координатах сцены — ложится поверх карточки и на телефоне */
   .dn-fill { display: none; }
 }
 
@@ -1090,3 +1090,6 @@ html { overflow-x: clip; }
 .choice span { font-size: 17px; font-weight: 500; }
 .menu a { font: 600 14px/1 var(--serif); letter-spacing: 0.1em; }
 .footer { font-family: var(--serif); font-size: 17px; }
+
+/* экраны шире 16:9: сцена обрезается сверху-снизу — карточку держим в высоте экрана */
+@media (min-aspect-ratio: 17/9) { .dn-card { width: min(26.4%, 46vh); } }
