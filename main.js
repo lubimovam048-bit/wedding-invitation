@@ -1019,27 +1019,27 @@ if (intro) {
     let raf = 0;
     const set = (k, v) => sec.style.setProperty(k, v);
     const render = (p) => {
-      // 0–25%: тёплое пятно света проходит по дереву слева, в конце чуть ярче блик у бокала
-      const l = rg(p, 0, 0.25);
-      set("--sx", (-12 + 40 * sm(l)).toFixed(2) + "%");
-      set("--sun", (Math.sin(Math.PI * Math.min(1, l * 1.1)) * 0.9 + 0.25 * rg(p, 0.25, 1) * 0).toFixed(3));
-      set("--glint", (0.8 * sm(rg(p, 0.17, 0.27)) * (1 - 0.6 * rg(p, 0.35, 0.6))).toFixed(3));
-      // 25–75%: карточка входит снизу с наклоном ~2°, касается ткани нижним краем, затем ложится
-      const c = rg(p, 0.25, 0.75);
-      const move = ease(rg(c, 0, 0.6));          // подъезд
-      const lay = sm(rg(c, 0.45, 1));            // ложится всей плоскостью
-      const ty = (1 - move) * 16;                // % своей высоты
-      const rz = 2 * (1 - lay);
-      const rx = -9 * (1 - lay) * (0.4 + 0.6 * move);
+      // единое движение луча: слева направо через всю сцену (назад — обратно)
+      const b = rg(p, 0.08, 0.92);
+      set("--bx", (-54.1 + 90 * b).toFixed(2) + "%");        // центр луча: −49% → 50% (b=0.5) → 149% ширины сцены
+      set("--beam", (Math.sin(Math.PI * b) * 1.0).toFixed(3));
+      // ослепление в середине прохода — под вспышкой появляется меню
+      const g = Math.exp(-Math.pow((b - 0.5) / 0.11, 2));
+      set("--glare", (0.94 * g).toFixed(3));
+      set("--gx", (20 + 60 * b).toFixed(1) + "%");
+      // блик у бокала вспыхивает, когда луч проходит справа
+      set("--glint", (0.9 * Math.exp(-Math.pow((b - 0.78) / 0.09, 2))).toFixed(3));
+      // карточка: возникает на пике вспышки и ложится, пока свет уходит
+      const appear = sm(rg(b, 0.44, 0.56));
+      const lay = sm(rg(b, 0.5, 0.74));
+      const ty = (1 - lay) * 6, rz = 2 * (1 - lay), rx = -7 * (1 - lay);
       set("--card-t", `translateY(${ty.toFixed(2)}%) perspective(1600px) rotateX(${rx.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg)`);
-      set("--card-o", sm(rg(c, 0, 0.25)).toFixed(3));
-      // тень: из длинной и мягкой — в короткую и чёткую по мере касания
-      const near = sm(rg(c, 0.3, 1));
-      const y = 6 - 5.2 * near, b = 9 - 7.6 * near, a = 0.16 + 0.22 * near;
-      set("--card-sh", `0 ${y.toFixed(2)}cqw ${b.toFixed(2)}cqw rgba(30,10,5,${a.toFixed(3)}), 0 ${(0.15 + 0.05 * near).toFixed(2)}cqw ${(0.5 - 0.2 * near).toFixed(2)}cqw rgba(30,10,5,${(0.35 * near).toFixed(3)})`);
-      // 75–100%: свет теплеет у верхнего края бумаги и затихает
-      const w = rg(p, 0.75, 1);
-      set("--warm", Math.sin(Math.PI * Math.min(1, w * 1.15)).toFixed(3));
+      set("--card-o", appear.toFixed(3));
+      const near = lay;
+      const y = 6 - 5.2 * near, bl = 9 - 7.6 * near, a = 0.16 + 0.22 * near;
+      set("--card-sh", `0 ${y.toFixed(2)}cqw ${bl.toFixed(2)}cqw rgba(30,10,5,${a.toFixed(3)}), 0 ${(0.15 + 0.05 * near).toFixed(2)}cqw ${(0.5 - 0.2 * near).toFixed(2)}cqw rgba(30,10,5,${(0.35 * near).toFixed(3)})`);
+      // после — свет теплеет у верхнего края бумаги и затихает
+      set("--warm", Math.sin(Math.PI * rg(p, 0.7, 1)).toFixed(3));
     };
     const upd = () => {
       raf = 0;

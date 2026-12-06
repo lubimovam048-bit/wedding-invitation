@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=113" />
+  <link rel="stylesheet" href="style.css?v=114" />
 
   <script type="importmap">
     {
@@ -114,20 +114,6 @@
         </div>
       </section>
 
-      <section class="place" id="place" aria-labelledby="place-title">
-        <p class="place__label">Место</p>
-        <h2 class="place__title" id="place-title">Усадьба «Луговая»</h2>
-        <p class="place__addr">Московская область, деревня Полевая,&nbsp;12</p>
-        <figure class="place__photo">
-          <img src="assets/place-panorama.jpg?v=1"
-               srcset="assets/place-panorama-1100.jpg?v=1 1100w, assets/place-panorama.jpg?v=1 1902w"
-               sizes="(max-width: 760px) 100vw, min(1120px, 100vw)"
-               width="1902" height="827" loading="lazy" decoding="async"
-               alt="Поле на закате: цветочная арка, белые стулья с лентами и гирлянда огней над холмами">
-        </figure>
-        <a class="place__link" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<span aria-hidden="true">↗</span></a>
-      </section>
-
       <section class="dinner" id="plan" aria-labelledby="dinner-title">
         <div class="dn-sticky">
           <div class="dn-fill" aria-hidden="true"></div>
@@ -136,7 +122,6 @@
                  srcset="assets/dinner/table-1100.jpg?v=1 1100w, assets/dinner/table.jpg?v=1 1671w" sizes="(max-width: 760px) 180vh, 100vw"
                  width="1671" height="941" loading="lazy" decoding="async"
                  alt="Сервировка: белая фигурная тарелка на льняной салфетке, калла, бокал и золотистые приборы на тёмном дереве">
-            <div class="dn-sun" aria-hidden="true"></div>
             <div class="dn-glint" aria-hidden="true"></div>
             <article class="dn-card">
               <div class="dn-sheet">
@@ -161,9 +146,26 @@
               </div>
             </article>
             <img class="dn-stem" src="assets/dinner/stem.png?v=2" width="216" height="523" alt="" aria-hidden="true">
+            <div class="dn-beam" aria-hidden="true"></div>
+            <div class="dn-glare" aria-hidden="true"></div>
           </div>
         </div>
       </section>
+
+      <section class="place" id="place" aria-labelledby="place-title">
+        <p class="place__label">Место</p>
+        <h2 class="place__title" id="place-title">Усадьба «Луговая»</h2>
+        <p class="place__addr">Московская область, деревня Полевая,&nbsp;12</p>
+        <figure class="place__photo">
+          <img src="assets/place-panorama.jpg?v=1"
+               srcset="assets/place-panorama-1100.jpg?v=1 1100w, assets/place-panorama.jpg?v=1 1902w"
+               sizes="(max-width: 760px) 100vw, min(1120px, 100vw)"
+               width="1902" height="827" loading="lazy" decoding="async"
+               alt="Поле на закате: цветочная арка, белые стулья с лентами и гирлянда огней над холмами">
+        </figure>
+        <a class="place__link" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<span aria-hidden="true">↗</span></a>
+      </section>
+
 
       <section class="card" id="food">
         <p class="eyebrow">Меню</p>
@@ -209,6 +211,6 @@
     </div>
   </main>
 
-  <script type="module" src="main.js?v=113"></script>
+  <script type="module" src="main.js?v=114"></script>
 </body>
 </html>
