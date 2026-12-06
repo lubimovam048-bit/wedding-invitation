@@ -361,9 +361,9 @@ html.is-writing .catch__ink .pen { stroke-dashoffset: 1; animation: pen-write va
 @keyframes pen-write { to { stroke-dashoffset: 0; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.is-writing):not(.is-revealed) .catch__line { opacity: 0; transform: translateY(0.5em); }
-html.is-writing .catch__line { animation: catch-line 0.9s ease-out both; }
+html.is-writing .catch__line { animation: catch-line 0.45s ease-out both; }
 html.is-writing .catch__line:nth-child(1) { animation-delay: 0s; }
-html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
+html.is-writing .catch__line:nth-child(2) { animation-delay: 0.12s; }
 .catch__bow path { stroke-dasharray: 1; }
 /* линия загрузки — одна непрерывная линия с бантом, рисуется слева направо по прогрессу */
 .bow-path { stroke-dashoffset: calc(1 - var(--load, 1)); }
@@ -691,7 +691,9 @@ html.is-revealed .scene__intro { animation: intro-clear 1.4s cubic-bezier(.6,0,.
   position: relative;
   width: min(1120px, calc(100vw - 48px));
   margin-left: calc(50% - min(560px, 50vw - 24px));
-  padding: clamp(48px, 9vh, 110px) 0 0;
+  --w-pad: clamp(88px, 13vh, 150px);   /* одинаковые поля листа сверху и снизу */
+  padding: var(--w-pad) 0 0;
+  margin-bottom: calc(var(--w-pad) - 20px);   /* лист встык со сценой меню (gap секций 20px) */
   color: var(--w-ink);
   scroll-margin-top: 80px;
 }
@@ -829,7 +831,7 @@ html { overflow-x: clip; }
 .welcome__grid { position: relative; isolation: isolate; }
 .welcome__grid::before {
   content: ""; position: absolute; z-index: -1;
-  top: clamp(-110px, -11vh, -64px); bottom: clamp(-110px, -11vh, -64px);
+  top: calc(var(--w-pad) * -1); bottom: calc(var(--w-pad) * -1);
   left: calc((100% - 100vw) / 2); right: calc((100% - 100vw) / 2);
   background: #f3e8d7;
   /* ровные края листа: тонкая светлая кромка и мягкая тень, как у бумаги, лежащей сверху */

@@ -942,7 +942,7 @@ if (intro) {
   let load = 0, finished = false;
   const tickLoad = (now) => {
     // линия идёт не быстрее надписи: строки (~1 с) + «Ловите» от руки (~2.5 с)
-    const target = Math.min(done / tasks.length, (now - t0) / 3900 + 0.02);
+    const target = Math.min(done / tasks.length, (now - t0) / 1950 + 0.02);
     load += (target - load) * 0.08;
     if (done === tasks.length && target >= 1 && load > 0.995) load = 1;
     html.style.setProperty("--load", load.toFixed(4));
@@ -958,7 +958,7 @@ if (intro) {
     await Promise.race([Promise.all(tasks), wait(12000)]);
     done = tasks.length;
     while (!finished) await wait(50);
-    await wait(350);                         // линия с бантом прорисовалась целиком — короткая пауза
+    await wait(175);                         // линия с бантом прорисовалась целиком — короткая пауза
     intro.classList.add("is-done");         // фон загрузки растворяется, под ним поле
     html.classList.add("is-revealed");      // надпись уменьшается и уезжает на место
     html.classList.remove("is-intro");
