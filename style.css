@@ -235,7 +235,7 @@ html.is-intro .hero__sticky { visibility: hidden; }
 .intro {
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(110% 90% at 50% 50%, #fbf9f5 40%, #efebe4 100%);
-  transition: opacity 1.4s ease;
+  transition: opacity 0.7s ease;
 }
 .intro.is-done { opacity: 0; }
 
@@ -346,7 +346,7 @@ html.is-intro .hero__sticky { visibility: hidden; }
    Загрузилось — группа мягко уменьшается и уезжает на своё место над полем. */
 .catch-group { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 50%; }
 html.is-intro .catch-group { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
-html.is-revealed .catch-group { animation: catch-settle 1.4s cubic-bezier(.6,0,.3,1) both; }
+html.is-revealed .catch-group { animation: catch-settle 0.7s cubic-bezier(.6,0,.3,1) both; }
 @keyframes catch-settle {
   from { transform: translateY(var(--catch-y, 30vh)) scale(1.2); }
   to   { transform: none; }
@@ -361,9 +361,9 @@ html.is-writing .catch__ink .pen { stroke-dashoffset: 1; animation: pen-write va
 @keyframes pen-write { to { stroke-dashoffset: 0; } }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.is-writing):not(.is-revealed) .catch__line { opacity: 0; transform: translateY(0.5em); }
-html.is-writing .catch__line { animation: catch-line 0.45s ease-out both; }
+html.is-writing .catch__line { animation: catch-line 0.9s ease-out both; }
 html.is-writing .catch__line:nth-child(1) { animation-delay: 0s; }
-html.is-writing .catch__line:nth-child(2) { animation-delay: 0.12s; }
+html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
 .catch__bow path { stroke-dasharray: 1; }
 /* линия загрузки — одна непрерывная линия с бантом, рисуется слева направо по прогрессу */
 .bow-path { stroke-dashoffset: calc(1 - var(--load, 1)); }
@@ -678,7 +678,7 @@ html.is-writing .catch__line:nth-child(2) { animation-delay: 0.12s; }
   background: rgba(255, 250, 243, 0.22);
   -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
 }
-html.is-revealed .scene__intro { animation: intro-clear 1.4s cubic-bezier(.6,0,.3,1) 0.2s both; }
+html.is-revealed .scene__intro { animation: intro-clear 0.7s cubic-bezier(.6,0,.3,1) 0.1s both; }
 @keyframes intro-clear { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
   html.is-revealed .scene__intro { animation: intro-clear 0.4s ease both; }
