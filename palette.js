@@ -96,17 +96,23 @@
     return { el: f, in: f.firstElementChild, idle: f.querySelector(".idle"), pose: f.querySelector(".pose") };
   });
   const thumbs = [...thumbsEl.children];
+  // пьедестал из травы: стоит на месте передней пары, пары сменяются на нём
+  const ped = document.createElement("img");
+  ped.className = "lb-ped"; ped.alt = ""; ped.decoding = "async";
+  ped.src = `${A}podium-660.webp${V}`; ped.srcset = `${A}podium-660.webp${V} 670w, ${A}podium.webp${V} 1339w`; ped.sizes = "(max-width: 760px) 100vw, 80vh";
+  figsEl.appendChild(ped);
+  const PED_R = 399 / 1339, PED_FEET = 0.52;   // высота/ширина; где на картинке стоят ноги (доля высоты)
 
   // ---------- геометрия ----------
   // доли кадра: cx — от ширины, top и h — от высоты; h — высота холста пары (1100×1300, пара занимает 7…98 %)
   const SLOT = [
-    { cx: 0.5, top: 0.1, h: 0.86, op: 1, bl: 0 },
+    { cx: 0.5, top: 0.06, h: 0.76, op: 1, bl: 0 },
     { cx: 0.79, top: 0.33, h: 0.5, op: 0.6, bl: 1.2 },
     { cx: 0.655, top: 0.41, h: 0.38, op: 0.42, bl: 2.2 },
     { cx: 0.5, top: 0.45, h: 0.3, op: 0, bl: 3 },
   ];
   const SLOTM = [
-    { cx: 0.5, top: 0.2, h: 0.56, op: 1, bl: 0 },
+    { cx: 0.5, top: 0.19, h: 0.54, op: 1, bl: 0 },
     { cx: 0.9, top: 0.3, h: 0.34, op: 0.5, bl: 1.4 },
     { cx: 0.72, top: 0.34, h: 0.27, op: 0.3, bl: 2.4 },
     { cx: 0.5, top: 0.36, h: 0.22, op: 0, bl: 3 },
@@ -166,6 +172,14 @@
         const po = i === cur ? smooth(clamp((m - 0.18) / 0.6)) : 0;
         f.pose.style.opacity = po; f.idle.style.opacity = 1 - po;
       }
+    }
+    { // пьедестал под передней парой
+      const q0 = (mob ? SLOTM : SLOT)[0], feet = (q0.top + q0.h * 0.977) * fh;
+      const pw = mob ? Math.min(fw * 0.98, fh * 0.56) : fh * 0.74, ph = pw * PED_R;
+      const pst = ped.style, k = 1 - 0.08 * m;
+      pst.width = pw + "px";
+      pst.transform = `translate3d(${(fw - pw) / 2}px,${(feet - ph * PED_FEET + m * fh * 0.12).toFixed(1)}px,0) scale(${k})`;
+      pst.opacity = (1 - L) * clamp(1 - m * 1.6);
     }
     const c = C[cur];
     root.style.setProperty("--stage", mix(STAGE0, c.d, m));
