@@ -110,7 +110,7 @@
         img.alt = `Образ в цвете «${c.name}», вариант ${k}`;
         img.decoding = "async";
         img.onerror = () => { f.classList.add("is-empty"); f.innerHTML = "<span>Скоро здесь будет образ</span>"; };
-        img.src = `assets/palette/refs/${c.id}-${k}.webp?v=1`;
+        img.src = `assets/palette/refs/${c.id}-${k}.webp?v=2`;
         f.appendChild(img);
         f.addEventListener("click", () => { if (f.classList.contains("is-empty")) return; lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add("on"); });
         grid.appendChild(f);
