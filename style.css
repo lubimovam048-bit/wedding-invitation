@@ -1240,3 +1240,4 @@ html { overflow-x: clip; }
 .lb.is-shop .lb-detail > .lb-intro { pointer-events: none; }
 .lb-figs { z-index: 1; isolation: isolate; }
 .lb-line, .lb-detail { z-index: 2; }
+.lb { font-variant-numeric: lining-nums; }
