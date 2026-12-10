@@ -1370,3 +1370,10 @@ html { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) { .vn-card > i { transition: none; } }
 @media (max-width: 760px) { .vn-word { font-size: 14vw; } }
+
+/* ---------- Тарелка: из «Ждём вас» на стол «Меню» ---------- */
+.welcome { z-index: 3; }
+.dinner { z-index: 1; }
+.dn-table { opacity: var(--tbl, 1); }
+.fly-plate { position: fixed; left: 0; top: 0; z-index: 2; width: 300px; height: auto; pointer-events: none;
+  visibility: hidden; transform-origin: 50% 50%; will-change: transform, width; -webkit-user-drag: none; }
