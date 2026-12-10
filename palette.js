@@ -4,7 +4,7 @@
 (() => {
   const root = document.querySelector(".lb");
   if (!root) return;
-  const V = "?v=1";
+  const V = "?v=2";
   const A = "assets/palette/";
 
   // ---------- данные ----------
