@@ -22,6 +22,10 @@
 
   // ---------- кадры облёта ----------
   const FR = 81, frames = new Array(FR), cam = $(".vn-cam"), cx = cam.getContext("2d");
+  // компьютер — кадры 1600 px, телефон — лёгкие 1024 px
+  const HQ = innerWidth > 760 && innerWidth * (devicePixelRatio || 1) > 1300;
+  const DIR = HQ ? "f16" : "f", CW = HQ ? 1600 : 1024, CH = HQ ? 900 : 576;
+  cam.width = CW; cam.height = CH;
   let framesWanted = false;
   function loadFrames() {
     if (framesWanted) return; framesWanted = true;
@@ -35,7 +39,7 @@
       im.decoding = "async";
       im.onload = () => { frames[i] = im; if (Math.abs(i - lastF) < 3) drawFrame(curV, true); next(); };
       im.onerror = next;
-      im.src = `assets/venue/f/${String(i).padStart(3, "0")}.webp${V}`;
+      im.src = `assets/venue/${DIR}/${String(i).padStart(3, "0")}.webp${V}`;
     };
     for (let j = 0; j < 4; j++) next();
   }
@@ -50,8 +54,8 @@
     if (a < 0) return;
     if (!force && a === lastF && t < 0.02) return;
     lastF = a;
-    cx.globalAlpha = 1; cx.drawImage(frames[a], 0, 0, 1024, 576);
-    if (b >= 0 && b !== a && t > 0.02) { cx.globalAlpha = t; cx.drawImage(frames[b], 0, 0, 1024, 576); cx.globalAlpha = 1; }
+    cx.globalAlpha = 1; cx.drawImage(frames[a], 0, 0, CW, CH);
+    if (b >= 0 && b !== a && t > 0.02) { cx.globalAlpha = t; cx.drawImage(frames[b], 0, 0, CW, CH); cx.globalAlpha = 1; }
   }
 
   // ---------- слово за аркой ----------
@@ -160,7 +164,7 @@
       // трава поверх подошв — кусок того же кадра, выровненный по месту в сцене
       if (q.g > 0.01) {
         const gs = f.grass.style;
-        gs.backgroundImage = `url(assets/venue/front.jpg${V})`;
+        gs.backgroundImage = `url(${front.currentSrc || front.src})`;
         gs.backgroundSize = `${sw}px ${sh}px`;
         const gx = xpx - wpx * 0.04, gy = q.y * sh - hpx * 0.045 + hpx * 0.012;
         gs.backgroundPosition = `${(-gx).toFixed(1)}px ${(-gy + sh * 0.012).toFixed(1)}px`;
