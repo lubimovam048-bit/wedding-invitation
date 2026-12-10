@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=138" />
+  <link rel="stylesheet" href="style.css?v=140" />
 
   <script type="importmap">
     {
@@ -92,9 +92,9 @@
     <div class="sections">
       <nav class="menu" aria-label="Разделы">
         <a href="#details">Дата</a>
-        <a href="#place">Место</a>
         <a href="#plan">План</a>
         <a href="#food">Меню</a>
+        <a href="#place">Место</a>
         <a href="#dress">Дресс-код</a>
         <a href="#rsvp">Ответ</a>
       </nav>
@@ -154,21 +154,6 @@
         </div>
       </section>
 
-      <section class="place" id="place" aria-labelledby="place-title">
-        <p class="place__label">Место</p>
-        <h2 class="place__title" id="place-title">Усадьба «Луговая»</h2>
-        <p class="place__addr">Московская область, деревня Полевая,&nbsp;12</p>
-        <figure class="place__photo">
-          <img src="assets/place-panorama.jpg?v=1"
-               srcset="assets/place-panorama-1100.jpg?v=1 1100w, assets/place-panorama.jpg?v=1 1902w"
-               sizes="(max-width: 760px) 100vw, min(1120px, 100vw)"
-               width="1902" height="827" loading="lazy" decoding="async"
-               alt="Поле на закате: цветочная арка, белые стулья с лентами и гирлянда огней над холмами">
-        </figure>
-        <a class="place__link" href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<span aria-hidden="true">↗</span></a>
-      </section>
-
-
       <section class="card" id="food">
         <p class="eyebrow">Меню</p>
         <h2>Ужин</h2>
@@ -180,50 +165,55 @@
         </ul>
       </section>
 
-      <section class="lb" id="dress" aria-label="Дресс-код: палитра">
-        <div class="lb-stage">
-          <p class="lb-ghost" aria-hidden="true">ПАЛИТРА</p>
-          <div class="lb-brand" aria-hidden="true"><span class="lb-brand__eye">Палитра нашего дня</span><span class="lb-brand__word">ДРЕСС-КОД</span></div>
-          <p class="lb-gname" aria-hidden="true"></p>
-          <div class="lb-figs"></div>
+      <section class="venue" id="place" aria-labelledby="venue-title">
+        <div class="vn-sticky">
+          <div class="vn-scene">
+            <img class="vn-still vn-side" src="assets/venue/f/000.webp?v=1" alt="Площадка: ряды стульев, арка из белых пионов и гирлянды на закате" decoding="async">
+            <canvas class="vn-cam" width="1024" height="576" aria-hidden="true"></canvas>
+            <img class="vn-still vn-front" src="assets/venue/front.jpg?v=1" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <p class="vn-word" aria-hidden="true"></p>
+            <img class="vn-arch" src="assets/venue/arch.webp?v=1" alt="" aria-hidden="true" decoding="async" loading="lazy">
+          </div>
+          <div class="vn-shade" aria-hidden="true"></div>
 
-          <!-- карусель -->
-          <div class="lb-line">
-            <h2 class="lb-eye">Дресс-код <span>· шесть цветов вечера</span></h2>
-            <div class="lb-thumbs" role="tablist" aria-label="Цвета палитры"></div>
-            <button class="lb-arrow lb-prev" type="button" aria-label="Предыдущий цвет"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button class="lb-arrow lb-next" type="button" aria-label="Следующий цвет"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-                        <div class="lb-namebox" aria-live="polite">
-              <p class="lb-count"><span class="lb-count__n">01</span> / 06</p>
-              <p class="lb-name"></p>
-              <p class="lb-tag"></p>
-              <p class="lb-hint">Листайте · нажмите на пару</p>
+          <!-- 1. место -->
+          <div class="vn-place">
+            <p class="vn-eye vn-m"><span>Место</span></p>
+            <h2 class="vn-title vn-m" id="venue-title"><span>Усадьба «Луговая»</span></h2>
+            <p class="vn-addr vn-m"><span>Московская область, деревня Полевая,&nbsp;12</span></p>
+            <p class="vn-text vn-m"><span>Церемония под открытым небом на&nbsp;краю луга, банкет за&nbsp;длинным столом и&nbsp;танцы под гирляндами до&nbsp;темноты.</span></p>
+            <p class="vn-link vn-m"><span><a href="https://yandex.ru/maps" target="_blank" rel="noopener">Открыть на&nbsp;карте&nbsp;<i aria-hidden="true">↗</i></a></span></p>
+            <div class="vn-cards">
+              <article class="vn-card"><i style="background-image:url(assets/venue/card-ceremony.jpg?v=1)"></i><p><b>Церемония</b><span>16:00 · под аркой</span></p></article>
+              <article class="vn-card"><i style="background-image:url(assets/venue/card-banquet.jpg?v=1)"></i><p><b>Банкет и&nbsp;танцпол</b><span>18:00 · у&nbsp;холмов</span></p></article>
+              <article class="vn-card"><i style="background-image:url(assets/venue/card-transfer.jpg?v=1)"></i><p><b>Трансфер</b><span>из&nbsp;Москвы · время уточним</span></p></article>
             </div>
-            <button class="lb-open" type="button"><span>Смотреть образ</span><i>+</i></button>
-            <p class="lb-note">Пожалуйста, без белого — он для невесты</p>
           </div>
 
-          <!-- образ -->
-          <div class="lb-detail" aria-hidden="true">
-            <div class="lb-title">
-              <p class="lb-d-eye dt"></p>
-              <p class="lb-d-name dt"></p>
-              <p class="lb-d-tag dt"></p>
-              <p class="lb-chips dt"></p>
+          <!-- 2. дресс-код -->
+          <div class="vn-dress" aria-label="Дресс-код: палитра">
+            <h2 class="visually-hidden">Дресс-код</h2>
+            <div class="vn-sw" role="tablist" aria-label="Цвета палитры"></div>
+            <button class="vn-arrow vn-prev" type="button" aria-label="Предыдущий цвет"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="vn-arrow vn-next" type="button" aria-label="Следующий цвет"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="vn-namebox" aria-live="polite">
+              <p class="vn-count"><span class="vn-count__n">01</span> / 06</p>
+              <p class="vn-name"></p>
+              <p class="vn-tag"></p>
             </div>
-            <div class="lb-intro dt">
-              <p class="lb-intro__p"></p>
-              <button class="lb-shopbtn" type="button">Смотреть оттенки <span>→</span></button>
-            </div>
-            <div class="lb-cards"></div>
-            <div class="lb-total">
-              <p class="lb-total__l">Палитра образа</p>
-              <div class="lb-total__sw"></div>
-            </div>
-            <button class="lb-back dt" type="button"><span>←</span> К палитре</button>
+            <a class="vn-open" href="look.html"><span>Смотреть образ</span><i>+</i></a>
+            <p class="vn-note">Пожалуйста, без белого — он&nbsp;для невесты</p>
           </div>
         </div>
+        <span class="vn-anchor" id="dress" aria-hidden="true"></span>
       </section>
+
+      
+
+
+      
+
+      
 
       <section class="card" id="rsvp">
         <p class="eyebrow">Подтверждение</p>
@@ -249,7 +239,7 @@
   </main>
 
   <script defer src="palette-data.js?v=1"></script>
-  <script defer src="palette.js?v=8"></script>
+  <script defer src="venue.js?v=1"></script>
   <script type="module" src="main.js?v=125"></script>
 </body>
 </html>
