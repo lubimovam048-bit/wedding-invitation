@@ -150,9 +150,20 @@
   let locked = false;
   const stop = (e) => { if (locked) e.preventDefault(); };
   const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
-  addEventListener("wheel", stop, { passive: false });
-  addEventListener("touchmove", stop, { passive: false });
-  addEventListener("keydown", (e) => { if (locked && KEYS.has(e.key)) e.preventDefault(); });
+  addEventListener("wheel", (e) => {
+    if (locked) { e.preventDefault(); return; }
+    if (state === "dress" && e.deltaY < -2 && P <= T + 0.06 && inView) { e.preventDefault(); playBack(); }
+  }, { passive: false });
+  let ty0 = null;
+  addEventListener("touchstart", (e) => { ty0 = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (locked) { e.preventDefault(); return; }
+    if (state === "dress" && ty0 !== null && e.touches[0].clientY - ty0 > 12 && P <= T + 0.06 && inView) { e.preventDefault(); ty0 = null; playBack(); }
+  }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if (locked && KEYS.has(e.key)) { e.preventDefault(); return; }
+    if (state === "dress" && (e.key === "ArrowUp" || e.key === "PageUp") && P <= T + 0.06 && inView) { e.preventDefault(); playBack(); }
+  });
   const T = 0.3;                                  // где на прокрутке блока срабатывает облёт
   const yAt = (p) => root.getBoundingClientRect().top + scrollY + p * (root.offsetHeight - innerHeight);
   const holdAt = (p) => { const y = yAt(p); document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, y); };
@@ -174,10 +185,11 @@
     state = "dress"; fx = 0.5; render();
     setTimeout(() => { showVid = null; render(); }, 60);
     tween("reveal", reveal, 1, 1800, (v) => (reveal = v), () => { locked = false; kick(); });
+    holdAt(T);
     setTimeout(() => { locked = false; }, 900);
   }
   function playBack() {
-    state = "rewinding"; locked = true; holdAt(T - 0.02); loadRev();
+    state = "rewinding"; locked = true; holdAt(T - 0.01); loadRev();
     tween("reveal", reveal, 0, 500, (v) => (reveal = v), () => {
       const go = () => {
         showVid = vr; render(); vr.currentTime = 0; vr.playbackRate = RATE;
@@ -191,7 +203,8 @@
   function finishBack() {
     if (state !== "rewinding") return;
     state = "side"; showVid = null; fx = 0.7; render();
-    tween("out", out, 0, 700, (v) => (out = v), () => { locked = false; });
+    holdAt(T - 0.01);
+    tween("out", out, 0, 700, (v) => (out = v), () => { setTimeout(() => { locked = false; }, 250); });
   }
   function snapTo(dress) { // без ролика: пришли по ссылке или перезагрузили страницу посреди блока
     cancelAnimationFrame(tw.out); cancelAnimationFrame(tw.reveal);
@@ -288,10 +301,11 @@
       P = clamp(-r.top / Math.max(1, r.height - H));
       if (!entered && r.top < H * 0.35) { entered = true; render(); }
       if (!locked) {
+        const jump = lastP < 0 || Math.abs(P - lastP) > 0.5;   // переход по ссылке/перезагрузка — без ролика
         if (state === "side" && P >= T) {
-          if (RM.matches || lastP < 0 || P - T > 0.25 || lastP > T) snapTo(true); else playForward();
-        } else if (state === "dress" && P < T - 0.04) {
-          if (RM.matches || T - P > 0.25) snapTo(false); else playBack();
+          if (RM.matches || jump) snapTo(true); else playForward();
+        } else if (state === "dress" && P < T) {
+          if (RM.matches || jump) snapTo(false); else playBack();
         }
       }
       lastP = P;
