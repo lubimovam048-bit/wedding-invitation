@@ -213,12 +213,11 @@
         { duration: 820, delay, easing: "cubic-bezier(.22,.8,.22,1)", fill: "backwards" });
     };
   }
-  const nameEl = $(".lb-name"), tagEl = $(".lb-tag"), ringEl = $(".lb-ring__t"), cntEl = $(".lb-count__n");
+  const nameEl = $(".lb-name"), tagEl = $(".lb-tag"), cntEl = $(".lb-count__n");
   function setName(i, dir = 1) {
     const c = C[i];
     letters(nameEl, c.name.toUpperCase(), dir);
     lineSwap(tagEl, c.tag, dir, 60);
-    lineSwap(ringEl, c.ring, dir, 40);
     lineSwap(cntEl, String(i + 1).padStart(2, "0"), dir, 0);
     thumbs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i); });
     gname.textContent = c.name.toUpperCase();
