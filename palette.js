@@ -52,9 +52,10 @@
   const figs = C.map((c, i) => {
     const f = document.createElement("div");
     f.className = "fig";
-    f.innerHTML = `<div class="fig__in"><img class="idle" alt="Пара в цвете «${c.name}»" decoding="async"
+    const src550 = `${A}${c.id}-550.webp${V}`;
+    f.innerHTML = `<div class="fig__in"><img class="fig__cast" alt="" src="${src550}"><i class="fig__ao"></i><img class="idle" alt="Пара в цвете «${c.name}»" decoding="async"
       src="${A}${c.id}-550.webp${V}" srcset="${A}${c.id}-550.webp${V} 550w, ${A}${c.id}.webp${V} 1100w" sizes="(max-width: 760px) 100vw, 60vh">${
-      c.pose ? `<img class="pose" alt="" decoding="async" src="${A}${c.pose}${V}">` : ""}</div>`;
+      c.pose ? `<img class="pose" alt="" decoding="async" src="${A}${c.pose}${V}">` : ""}<i class="fig__tone" style="-webkit-mask-image:url(${src550});mask-image:url(${src550})"></i></div>`;
     f.dataset.i = i;
     figsEl.appendChild(f);
     const b = document.createElement("button");
@@ -66,9 +67,10 @@
   });
   const thumbs = [...thumbsEl.children];
   // пьедестал из травы: стоит на месте передней пары, пары сменяются на нём
-  const ped = document.createElement("img");
-  ped.className = "lb-ped"; ped.alt = ""; ped.decoding = "async";
-  ped.src = `${A}podium-660.webp${V}`; ped.srcset = `${A}podium-660.webp${V} 670w, ${A}podium.webp${V} 1339w`; ped.sizes = "(max-width: 760px) 100vw, 80vh";
+  const ped = document.createElement("div");
+  ped.className = "lb-ped";
+  ped.innerHTML = `<img alt="" decoding="async" src="${A}podium-660.webp${V}" srcset="${A}podium-660.webp${V} 670w, ${A}podium.webp${V} 1339w" sizes="(max-width: 760px) 100vw, 80vh"><i class="lb-ped__shade"></i>`;
+  ped.querySelector("i").style.cssText = `-webkit-mask-image:url(${A}podium-660.webp${V});mask-image:url(${A}podium-660.webp${V})`;
   figsEl.appendChild(ped);
   const PED_R = 399 / 1339, PED_FEET = 0.52;   // высота/ширина; где на картинке стоят ноги (доля высоты)
 
@@ -137,6 +139,9 @@
       st.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${k.toFixed(4)})`;
       st.opacity = q.op; st.visibility = q.op < 0.01 ? "hidden" : "visible"; st.zIndex = q.z;
       st.filter = q.bl > 0.15 ? `blur(${(q.bl / k).toFixed(1)}px) saturate(.85)` : "none";
+      // тени и рефлекс от травы — только у пары, стоящей на пьедестале
+      const onPed = i === cur && m === 0 ? (1 - L) * clamp(1 - Math.abs(wrap(i - rot)) * 2.2) : clamp(1 - Math.abs(wrap(i - rot)) * 2.2) * (1 - L) * (1 - clamp(m * 2));
+      st.setProperty("--ped", onPed.toFixed(3));
       if (f.pose) {
         const po = i === cur ? smooth(clamp((m - 0.18) / 0.6)) : 0;
         f.pose.style.opacity = po; f.idle.style.opacity = 1 - po;

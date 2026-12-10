@@ -1242,4 +1242,21 @@ html { overflow-x: clip; }
 .lb-line, .lb-detail { z-index: 2; }
 .lb { font-variant-numeric: lining-nums; }
 
-.lb-ped { position: absolute; left: 0; top: 0; z-index: 95; height: auto; pointer-events: none; transform-origin: 50% 50%; opacity: 0; -webkit-user-drag: none; filter: drop-shadow(0 18px 22px rgba(60, 40, 30, .18)); }
+.lb-ped { position: absolute; left: 0; top: 0; z-index: 95; pointer-events: none; transform-origin: 50% 50%; opacity: 0; }
+.lb-ped img { display: block; width: 100%; height: auto; -webkit-user-drag: none;
+  filter: brightness(.78) saturate(.82) contrast(1.06) drop-shadow(0 22px 26px rgba(50, 35, 28, .32)) drop-shadow(0 6px 8px rgba(40, 28, 22, .25)); }
+/* свет студии слева-спереди: дальний и правый край травы в тени */
+.lb-ped__shade { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  background: radial-gradient(70% 90% at 34% 78%, rgba(0,0,0,0) 0%, rgba(10,14,6,.18) 55%, rgba(10,14,6,.42) 100%); }
+/* падающая тень пары на траву (назад и вправо) и контактная тень у ног */
+.fig__cast { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  transform-origin: 50% 97.7%; transform: skewX(-52deg) scaleY(.085);
+  filter: brightness(0) blur(5px); opacity: calc(var(--ped, 0) * .42); }
+.fig__ao { position: absolute; left: 14%; right: 14%; top: 95.6%; height: 3.4%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(12,16,8,.55), rgba(12,16,8,0)); opacity: calc(.35 + var(--ped, 0) * .65); }
+/* люди «садятся» в сцену: низ темнее, лёгкий зелёный рефлекс от травы, общий тон чуть приглушён */
+.fig__tone { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  background: linear-gradient(to bottom, rgba(20,16,14,.06) 0%, rgba(20,16,14,.08) 55%, rgba(22,34,12,.30) 92%, rgba(12,20,6,.45) 100%),
+              linear-gradient(to right, rgba(0,0,0,0) 40%, rgba(15,10,10,.14) 100%);
+  opacity: var(--ped, 0); }
