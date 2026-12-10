@@ -118,6 +118,7 @@
     root.style.setProperty("--v", curV.toFixed(4));
     // кадрирование на телефоне: в начале держим арку справа, к концу — центр
     scene.style.setProperty("--fx", mob ? lerp(0.7, 0.5, sm(rg(v, 0, 0.85))).toFixed(4) : "0.5");
+    cam.style.opacity = v > 0.004 ? 1 : 0;   // в покое — чёткий кадр, в движении — кадры видео
     front.style.opacity = arrive;
     arch.style.opacity = arrive > 0.99 ? 1 : 0;
     // тексты места: въезжают из масок, уходят в маски с началом облёта
