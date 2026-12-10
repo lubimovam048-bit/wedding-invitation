@@ -6,7 +6,7 @@
   if (!root) return;
   const C = window.PALETTE || [];
   const N = C.length;
-  const V = "?v=1";
+  const V = "?v=2";
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (s) => root.querySelector(s);
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -30,7 +30,7 @@
     vf.src = `assets/venue/${SRC}.mp4${V}`; vf.load();
   }
   function loadRev() { if (!vr.src) { vr.src = `assets/venue/${SRC}-rev.mp4${V}`; vr.load(); } }
-  const RATE = 1.8;   // ролик 10 с → около 5,5 с
+  const RATE = 1;     // ролик уже ускорен при сборке: ~1,9 с
 
   // ---------- слово за аркой ----------
   const word = $(".vn-word");
