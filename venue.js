@@ -20,43 +20,17 @@
     camel: { src: "camel", hk: 1.05, studio: true }, graphite: { src: "graphite", hk: 1, studio: true }, blush: { src: "blush", hk: 1, studio: true },
   };
 
-  // ---------- кадры облёта ----------
-  const FR = 81, frames = new Array(FR), cam = $(".vn-cam"), cx = cam.getContext("2d");
-  // компьютер — кадры 1600 px, телефон — лёгкие 1024 px
+  // ---------- видео облёта: проигрывается целиком, назад — перевёрнутый ролик ----------
   const HQ = innerWidth > 760 && innerWidth * (devicePixelRatio || 1) > 1300;
-  const DIR = HQ ? "f16" : "f", CW = HQ ? 1600 : 1024, CH = HQ ? 900 : 576;
-  cam.width = CW; cam.height = CH;
-  let framesWanted = false;
-  function loadFrames() {
-    if (framesWanted) return; framesWanted = true;
-    // сначала каждый 8-й (быстро появляется грубая версия), потом остальные
-    const order = [];
-    for (let s = 8; s >= 1; s = s >> 1) for (let i = 0; i < FR; i += s) if (!order.includes(i)) order.push(i);
-    let k = 0;
-    const next = () => {
-      if (k >= order.length) return;
-      const i = order[k++], im = new Image();
-      im.decoding = "async";
-      im.onload = () => { frames[i] = im; if (Math.abs(i - lastF) < 3) drawFrame(curV, true); next(); };
-      im.onerror = next;
-      im.src = `assets/venue/${DIR}/${String(i).padStart(3, "0")}.webp${V}`;
-    };
-    for (let j = 0; j < 4; j++) next();
+  const SRC = HQ ? "fly" : "fly-720";
+  const vf = $(".vn-fly"), vr = $(".vn-fly-rev");
+  let videosWanted = false;
+  function loadVideos() {
+    if (videosWanted) return; videosWanted = true;
+    vf.src = `assets/venue/${SRC}.mp4${V}`; vf.load();
   }
-  let lastF = -1, curV = 0;
-  function nearest(i) {
-    for (let d = 0; d < FR; d++) { if (frames[i - d]) return i - d; if (frames[i + d]) return i + d; }
-    return -1;
-  }
-  function drawFrame(v, force) {
-    const f = v * (FR - 1), i0 = Math.floor(f), t = f - i0;
-    const a = nearest(i0), b = nearest(Math.min(FR - 1, i0 + 1));
-    if (a < 0) return;
-    if (!force && a === lastF && t < 0.02) return;
-    lastF = a;
-    cx.globalAlpha = 1; cx.drawImage(frames[a], 0, 0, CW, CH);
-    if (b >= 0 && b !== a && t > 0.02) { cx.globalAlpha = t; cx.drawImage(frames[b], 0, 0, CW, CH); cx.globalAlpha = 1; }
-  }
+  function loadRev() { if (!vr.src) { vr.src = `assets/venue/${SRC}-rev.mp4${V}`; vr.load(); } }
+  const RATE = 1.8;   // ролик 10 с → около 5,5 с
 
   // ---------- слово за аркой ----------
   const word = $(".vn-word");
@@ -104,33 +78,36 @@
     return q;
   }
 
-  // ---------- прогресс скролла ----------
+  // ---------- состояние ----------
+  // state: side → playing → dress → rewinding → side
   let P = 0, rot = 0, cur = 0, mob = false, sw = 0, sh = 0;
+  let state = "side", out = 0, reveal = 0, fx = 0.7, showVid = null;
   const placeEls = [...root.querySelectorAll(".vn-m")], cards = [...root.querySelectorAll(".vn-card")];
   const dress = $(".vn-dress");
   function measure() {
     mob = innerWidth <= 760;
     const r = scene.getBoundingClientRect(); sw = r.width; sh = r.height;
   }
+  const tw = {};
+  function tween(key, from, to, dur, set, done) {
+    cancelAnimationFrame(tw[key]);
+    if (RM.matches || dur <= 0) { set(to); done && done(); return; }
+    const t0 = performance.now();
+    const st = (now) => { const t = clamp((now - t0) / dur); set(from + (to - from) * sm(t)); render(); if (t < 1) tw[key] = requestAnimationFrame(st); else done && done(); };
+    tw[key] = requestAnimationFrame(st);
+  }
 
   function render() {
-    const p = P;
-    // фазы: 0–.07 вид сбоку, .07–.5 облёт, .5–.62 слово и пары, дальше — дресс-код
-    const pin = rg(p, 0, 0.07), v = rg(p, 0.07, 0.5), arrive = rg(p, 0.48, 0.56), reveal = rg(p, 0.52, 0.64);
-    curV = sm(v);
-    if (framesWanted) drawFrame(curV);
-    root.style.setProperty("--v", curV.toFixed(4));
-    // кадрирование на телефоне: в начале держим арку справа, к концу — центр
-    scene.style.setProperty("--fx", mob ? lerp(0.7, 0.5, sm(rg(v, 0, 0.85))).toFixed(4) : "0.5");
-    cam.style.opacity = v > 0.004 ? 1 : 0;   // в покое — чёткий кадр, в движении — кадры видео
-    front.style.opacity = arrive;
-    arch.style.opacity = arrive > 0.99 ? 1 : 0;
-    // тексты места: въезжают из масок, уходят в маски с началом облёта
-    const out = rg(v, 0, 0.14);
+    scene.style.setProperty("--fx", mob ? fx.toFixed(4) : "0.5");
+    vf.style.opacity = showVid === vf ? 1 : 0; vr.style.opacity = showVid === vr ? 1 : 0;
+    const atDress = state === "dress" || (state === "rewinding" && !showVid);
+    front.style.opacity = atDress ? 1 : 0;
+    arch.style.opacity = atDress ? 1 : 0;
+    // тексты места
     const intro = entered ? 1 : 0;
     placeEls.forEach((el, k) => {
-      const inT = intro ? 0 : 105, outT = -105 * sm(clamp(out * 1.6 - k * 0.12));
-      el.style.setProperty("--mt", (out > 0 ? outT : inT) + "%");
+      const outT = -105 * sm(clamp(out * 1.6 - k * 0.12));
+      el.style.setProperty("--mt", (out > 0 ? outT : intro ? 0 : 105) + "%");
     });
     cards.forEach((el, k) => {
       const o = clamp(out * 1.5 - k * 0.15);
@@ -142,12 +119,10 @@
       const t = sm(rg(reveal, ORDER.indexOf(k) * 0.06, ORDER.indexOf(k) * 0.06 + 0.45));
       el.style.opacity = t; el.style.transform = `translateY(${((1 - t) * 0.55).toFixed(3)}em)`;
     });
-    // интерфейс дресс-кода
-    const du = rg(p, 0.6, 0.66);
+    const du = rg(reveal, 0.7, 1);
     dress.style.setProperty("--du", du.toFixed(3));
     dress.style.setProperty("--dv", du > 0.01 ? "visible" : "hidden");
     dress.style.pointerEvents = du > 0.5 ? "" : "none";
-    // пары
     const appear = sm(rg(reveal, 0.15, 0.85));
     for (let i = 0; i < N; i++) {
       const f = figs[i], q = slot(wrapN(i - rot), mob), st = f.el.style;
@@ -161,7 +136,6 @@
       st.filter = (q.bl > 0.1 ? `blur(${q.bl.toFixed(1)}px) ` : "") + `saturate(${lerp(1.12, 0.7, q.hz).toFixed(2)}) brightness(${lerp(1, 0.86, q.hz).toFixed(2)})` + warm;
       st.setProperty("--g", (q.g * appear).toFixed(3));
       st.setProperty("--hz", q.hz.toFixed(3));
-      // трава поверх подошв — кусок того же кадра, выровненный по месту в сцене
       if (q.g > 0.01) {
         const gs = f.grass.style;
         gs.backgroundImage = `url(${front.currentSrc || front.src})`;
@@ -170,6 +144,58 @@
         gs.backgroundPosition = `${(-gx).toFixed(1)}px ${(-gy + sh * 0.012).toFixed(1)}px`;
       }
     }
+  }
+
+  // ---------- блокировка скролла на время ролика ----------
+  let locked = false;
+  const stop = (e) => { if (locked) e.preventDefault(); };
+  const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+  addEventListener("wheel", stop, { passive: false });
+  addEventListener("touchmove", stop, { passive: false });
+  addEventListener("keydown", (e) => { if (locked && KEYS.has(e.key)) e.preventDefault(); });
+  const T = 0.3;                                  // где на прокрутке блока срабатывает облёт
+  const yAt = (p) => root.getBoundingClientRect().top + scrollY + p * (root.offsetHeight - innerHeight);
+  const holdAt = (p) => { const y = yAt(p); document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, y); };
+
+  function playForward() {
+    state = "playing"; locked = true; holdAt(T); loadVideos(); loadRev();
+    tween("out", out, 1, 700, (v) => (out = v));
+    const go = () => {
+      showVid = vf; render();
+      vf.currentTime = 0; vf.playbackRate = RATE;
+      const tick = () => { if (state !== "playing") return; if (mob && vf.duration) fx = lerp(0.7, 0.5, sm(clamp(vf.currentTime / vf.duration / 0.85))); render(); if (!vf.ended) requestAnimationFrame(tick); };
+      vf.play().then(() => requestAnimationFrame(tick)).catch(finishForward);
+    };
+    vf.onended = finishForward;
+    if (vf.readyState >= 2) go(); else { vf.addEventListener("canplay", go, { once: true }); setTimeout(() => { if (state === "playing" && showVid !== vf) finishForward(); }, 4000); }
+  }
+  function finishForward() {
+    if (state !== "playing") return;
+    state = "dress"; fx = 0.5; render();
+    setTimeout(() => { showVid = null; render(); }, 60);
+    tween("reveal", reveal, 1, 1800, (v) => (reveal = v), () => { locked = false; kick(); });
+    setTimeout(() => { locked = false; }, 900);
+  }
+  function playBack() {
+    state = "rewinding"; locked = true; holdAt(T - 0.02); loadRev();
+    tween("reveal", reveal, 0, 500, (v) => (reveal = v), () => {
+      const go = () => {
+        showVid = vr; render(); vr.currentTime = 0; vr.playbackRate = RATE;
+        const tick = () => { if (state !== "rewinding") return; if (mob && vr.duration) fx = lerp(0.5, 0.7, sm(clamp(vr.currentTime / vr.duration / 0.85 - 0.15))); render(); if (!vr.ended) requestAnimationFrame(tick); };
+        vr.play().then(() => requestAnimationFrame(tick)).catch(finishBack);
+      };
+      vr.onended = finishBack;
+      if (vr.readyState >= 2) go(); else { vr.addEventListener("canplay", go, { once: true }); setTimeout(() => { if (state === "rewinding" && showVid !== vr) finishBack(); }, 4000); }
+    });
+  }
+  function finishBack() {
+    if (state !== "rewinding") return;
+    state = "side"; showVid = null; fx = 0.7; render();
+    tween("out", out, 0, 700, (v) => (out = v), () => { locked = false; });
+  }
+  function snapTo(dress) { // без ролика: пришли по ссылке или перезагрузили страницу посреди блока
+    cancelAnimationFrame(tw.out); cancelAnimationFrame(tw.reveal);
+    state = dress ? "dress" : "side"; showVid = null; out = dress ? 1 : 0; reveal = dress ? 1 : 0; fx = dress ? 0.5 : 0.7; render(); if (dress) kick();
   }
 
   // ---------- имя и переключение ----------
@@ -233,13 +259,13 @@
   $(".vn-prev").addEventListener("click", () => stepBy(-1));
   $(".vn-next").addEventListener("click", () => stepBy(1));
   scene.addEventListener("click", (e) => {
-    const f = e.target.closest(".vn-fig"); if (!f || P < 0.6) return;
+    const f = e.target.closest(".vn-fig"); if (!f || state !== "dress") return;
     const i = +f.dataset.i;
     if (i === cur) location.href = `look.html?c=${C[cur].id}`; else goTo(i);
   });
   // свайп по сцене (только по горизонтали, вертикальный скролл не трогаем)
   let x0 = null, y0 = 0;
-  root.addEventListener("touchstart", (e) => { if (P < 0.6) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  root.addEventListener("touchstart", (e) => { if (state !== "dress") return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   root.addEventListener("touchend", (e) => {
     if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) stepBy(dx < 0 ? 1 : -1);
@@ -249,24 +275,31 @@
   let auto = 0;
   function kick() {
     clearTimeout(auto); if (RM.matches) return;
-    auto = setTimeout(() => { if (P >= 0.64 && inView && !busy && !document.hidden) stepBy(1); else kick(); }, 2600);
+    auto = setTimeout(() => { if (state === "dress" && reveal > 0.99 && inView && !busy && !document.hidden) stepBy(1); else kick(); }, 2600);
   }
 
   // ---------- скролл ----------
-  let inView = false, entered = false, ticking = false;
+  let inView = false, entered = false, ticking = false, lastP = -1;
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
       const r = root.getBoundingClientRect(), H = innerHeight;
       P = clamp(-r.top / Math.max(1, r.height - H));
-      if (!entered && r.top < H * 0.35) entered = true;
-      render();
+      if (!entered && r.top < H * 0.35) { entered = true; render(); }
+      if (!locked) {
+        if (state === "side" && P >= T) {
+          if (RM.matches || lastP < 0 || P - T > 0.25 || lastP > T) snapTo(true); else playForward();
+        } else if (state === "dress" && P < T - 0.04) {
+          if (RM.matches || T - P > 0.25) snapTo(false); else playBack();
+        }
+      }
+      lastP = P;
     });
   }
-  new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView) { loadFrames(); kick(); } }), { rootMargin: "150% 0px" }).observe(root);
+  new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView) { loadVideos(); kick(); } }), { rootMargin: "120% 0px" }).observe(root);
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", () => { measure(); render(); });
   document.addEventListener("visibilitychange", kick);
-  measure(); setName(0, 1); render();
+  measure(); setName(0, 1); onScroll(); render();
 })();

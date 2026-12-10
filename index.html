@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=140" />
+  <link rel="stylesheet" href="style.css?v=141" />
 
   <script type="importmap">
     {
@@ -169,7 +169,8 @@
         <div class="vn-sticky">
           <div class="vn-scene">
             <img class="vn-still vn-side" src="assets/venue/side.jpg?v=1" alt="Площадка: ряды стульев, арка из белых пионов и гирлянды на закате" decoding="async">
-            <canvas class="vn-cam" width="1600" height="900" aria-hidden="true"></canvas>
+            <video class="vn-fly" muted playsinline preload="none" aria-hidden="true"></video>
+            <video class="vn-fly-rev" muted playsinline preload="none" aria-hidden="true"></video>
             <img class="vn-still vn-front" src="assets/venue/front.jpg?v=2" srcset="assets/venue/front-1280.jpg?v=2 1280w, assets/venue/front.jpg?v=2 2560w" sizes="max(100vw, 177.78vh)" alt="" aria-hidden="true" decoding="async" loading="lazy">
             <p class="vn-word" aria-hidden="true"></p>
             <img class="vn-arch" src="assets/venue/arch.webp?v=2" srcset="assets/venue/arch-1280.webp?v=2 1280w, assets/venue/arch.webp?v=2 2560w" sizes="max(100vw, 177.78vh)" alt="" aria-hidden="true" decoding="async" loading="lazy">
@@ -239,7 +240,7 @@
   </main>
 
   <script defer src="palette-data.js?v=1"></script>
-  <script defer src="venue.js?v=3"></script>
+  <script defer src="venue.js?v=4"></script>
   <script type="module" src="main.js?v=125"></script>
 </body>
 </html>
