@@ -1377,3 +1377,15 @@ html { overflow-x: clip; }
 .dn-table { opacity: var(--tbl, 1); }
 .fly-plate { position: fixed; left: 0; top: 0; z-index: 2; width: 300px; height: auto; pointer-events: none;
   visibility: hidden; transform-origin: 50% 50%; will-change: transform, width; -webkit-user-drag: none; }
+
+/* «Ждём вас»: тексты колонкой слева, тарелка крупно справа (вариант A) */
+.welcome__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+.welcome__head { grid-column: 1; grid-row: 1; }
+.welcome__body { grid-column: 1; grid-row: 2; padding-top: 28px; max-width: 460px; }
+.welcome__plate { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center;
+  width: min(100%, 520px); aspect-ratio: 1026 / 1144; }
+@media (max-width: 760px) {
+  .welcome__grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .welcome__head, .welcome__body { grid-column: 1; grid-row: auto; }
+  .welcome__plate { grid-column: 1; grid-row: auto; width: min(86vw, 420px); margin-top: 28px; }
+}
