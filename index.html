@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=131" />
+  <link rel="stylesheet" href="style.css?v=132" />
 
   <script type="importmap">
     {
@@ -180,14 +180,50 @@
         </ul>
       </section>
 
-      <section class="card" id="dress">
-        <p class="eyebrow">Дресс-код</p>
-        <h2>Пастельные тона</h2>
-        <p>Будем рады, если вы поддержите палитру нашего дня. Пожалуйста, без белого — он для невесты.</p>
-        <div class="palette">
-          <i style="--c:#f6efe4"></i><i style="--c:#e9d6bf"></i><i style="--c:#c9d3c0"></i><i style="--c:#9fb0a1"></i><i style="--c:#d8b89b"></i>
+      <section class="lb" id="dress" aria-label="Дресс-код: палитра">
+        <div class="lb-stage">
+          <p class="lb-ghost" aria-hidden="true">ПАЛИТРА</p>
+          <div class="lb-brand" aria-hidden="true"><span class="lb-brand__eye">Палитра нашего дня</span><span class="lb-brand__word">ДРЕСС-КОД</span></div>
+          <p class="lb-gname" aria-hidden="true"></p>
+          <div class="lb-figs"></div>
+
+          <!-- карусель -->
+          <div class="lb-line">
+            <h2 class="lb-eye">Дресс-код <span>· шесть цветов вечера</span></h2>
+            <div class="lb-thumbs" role="tablist" aria-label="Цвета палитры"></div>
+            <button class="lb-arrow lb-prev" type="button" aria-label="Предыдущий цвет"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="lb-arrow lb-next" type="button" aria-label="Следующий цвет"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="lb-ring" aria-hidden="true"><span class="lb-ring__t"></span></div>
+            <div class="lb-namebox" aria-live="polite">
+              <p class="lb-count"><span class="lb-count__n">01</span> / 06</p>
+              <p class="lb-name"></p>
+              <p class="lb-tag"></p>
+              <p class="lb-hint">Листайте · нажмите на пару</p>
+            </div>
+            <button class="lb-open" type="button"><span>Смотреть образ</span><i>+</i></button>
+            <p class="lb-note">Пожалуйста, без белого — он для невесты</p>
+          </div>
+
+          <!-- образ -->
+          <div class="lb-detail" aria-hidden="true">
+            <div class="lb-title">
+              <p class="lb-d-eye dt"></p>
+              <p class="lb-d-name dt"></p>
+              <p class="lb-d-tag dt"></p>
+              <p class="lb-chips dt"></p>
+            </div>
+            <div class="lb-intro dt">
+              <p class="lb-intro__p"></p>
+              <button class="lb-shopbtn" type="button">Смотреть оттенки <span>→</span></button>
+            </div>
+            <div class="lb-cards"></div>
+            <div class="lb-total">
+              <p class="lb-total__l">Палитра образа</p>
+              <div class="lb-total__sw"></div>
+            </div>
+            <button class="lb-back dt" type="button"><span>←</span> К палитре</button>
+          </div>
         </div>
-        <p class="note">Церемония проходит на траве — удобная обувь приветствуется.</p>
       </section>
 
       <section class="card" id="rsvp">
@@ -213,6 +249,7 @@
     </div>
   </main>
 
+  <script defer src="palette.js?v=1"></script>
   <script type="module" src="main.js?v=125"></script>
 </body>
 </html>
