@@ -965,7 +965,7 @@ html { overflow-x: clip; }
 /* ---------- Меню: программа вечера на сервировке (сцена по скроллу) ---------- */
 .dinner {
   --p: 1;                                       /* прогресс сцены 0…1 (из JS) */
-  position: relative; height: 150vh; height: 150svh;
+  position: relative; height: 400vh; height: 400svh;
   width: 100vw; margin-left: calc(50% - 50vw);
   scroll-margin-top: 0;
 }
@@ -1371,21 +1371,31 @@ html { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .vn-card > i { transition: none; } }
 @media (max-width: 760px) { .vn-word { font-size: 14vw; } }
 
-/* ---------- Тарелка: из «Ждём вас» на стол «Меню» ---------- */
-.welcome { z-index: 3; }
-.dinner { z-index: 1; }
-.dn-table { opacity: var(--tbl, 1); }
-.fly-plate { position: fixed; left: 0; top: 0; z-index: 2; width: 300px; height: auto; pointer-events: none;
-  visibility: hidden; transform-origin: 50% 50%; will-change: transform, width; -webkit-user-drag: none; }
-
-/* «Ждём вас»: тексты колонкой слева, тарелка крупно справа (вариант A) */
+/* ---------- «Ждём вас» внутри сцены «Меню»: камера наезжает на тарелку, под ней проявляется стол ---------- */
+.dn-anchor { position: absolute; left: 0; width: 1px; height: 1px; }
+.dn-anchor--details { top: 0; }
+.dn-anchor--plan { top: calc((400svh - 100svh) * .62); }
+.dn-welcome { position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; overflow: hidden; }
+.dn-welcome::before { content: ""; position: absolute; inset: 0; background: #f3e8d7; opacity: var(--wbg, 1); }
+.dn-zoom { position: relative; width: 100%; transform-origin: 0 0; will-change: transform; }
+.dn-zoom .welcome { margin: 0 auto; padding: 0; width: min(1120px, calc(100vw - 48px)); }
+.dn-zoom .welcome__grid::before { display: none; }
+.dn-zoom .welcome__head, .dn-zoom .welcome__body { opacity: var(--wtx, 1); }
+.welcome__plate { position: relative; }
+.dn-wplate { position: absolute; max-width: none; width: calc(100% * 1122 / 1026); left: calc(-100% * 17 / 1026); top: calc(-100% * 126 / 1144);
+  opacity: var(--wpl, 1); filter: drop-shadow(0 18px 28px rgba(60, 35, 20, calc(.3 * var(--wsh, 1)))); pointer-events: none; -webkit-user-drag: none; }
+@media (max-width: 760px) {
+  .dn-zoom .welcome { width: calc(100vw - 40px); }
+  .dn-zoom .welcome__plate { width: min(70vw, 340px); margin-top: 22px; }
+}
+/* «Ждём вас»: тексты колонкой слева, тарелка крупно справа */
 .welcome__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
 .welcome__head { grid-column: 1; grid-row: 1; }
 .welcome__body { grid-column: 1; grid-row: 2; padding-top: 28px; max-width: 460px; }
-.welcome__plate { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center;
-  width: min(100%, 520px); aspect-ratio: 1026 / 1144; }
+.welcome__plate { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center; width: min(100%, 500px); aspect-ratio: 1026 / 1144; }
 @media (max-width: 760px) {
   .welcome__grid { grid-template-columns: 1fr; grid-template-rows: auto; }
   .welcome__head, .welcome__body { grid-column: 1; grid-row: auto; }
-  .welcome__plate { grid-column: 1; grid-row: auto; width: min(86vw, 420px); margin-top: 28px; }
+  .welcome__plate { grid-column: 1; grid-row: auto; justify-self: center; }
 }
+@media (min-width: 761px) { .dn-zoom .welcome__plate { width: min(100%, 500px, 62vh); } }

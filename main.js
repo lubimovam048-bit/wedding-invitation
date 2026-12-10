@@ -1040,29 +1040,43 @@ if (intro) {
       // после — свет теплеет у верхнего края бумаги и затихает
       set("--warm", Math.sin(Math.PI * rg(p, 0.7, 1)).toFixed(3));
     };
-    // луч срабатывает от скролла, но проходит сам — резко, за долю секунды, как настоящий солнечный блик;
-    // при прокрутке обратно — так же быстро в обратную сторону
-    let v = 0, target = 0, last = 0, anim = 0;
-    const step = (now) => {
-      const dt = Math.min(64, now - (last || now)); last = now;
-      const speed = target > v ? 1 / 1700 : 1 / 1400;       // плавно: вперёд ~1.7 с, назад ~1.4 с
-      v = target > v ? Math.min(target, v + dt * speed) : Math.max(target, v - dt * speed);
-      render(v);
-      if (v !== target) anim = requestAnimationFrame(step); else { anim = 0; last = 0; }
+    // «Ждём вас» → камера наезжает на тарелку → под ней проявляется стол → по скроллу ложится карточка
+    const sticky = sec.querySelector(".dn-sticky"), zoom = sec.querySelector(".dn-zoom"), wl = sec.querySelector(".dn-welcome");
+    const wplate = sec.querySelector(".dn-wplate"), scene = sec.querySelector(".dn-scene");
+    const IW = 1122, TX = 1, TY = 386, TW = 1120;
+    let from = null, W0 = null;
+    const measure = () => {
+      zoom.style.transform = "none";
+      const st = sticky.getBoundingClientRect(), pr = wplate.getBoundingClientRect(), zr = zoom.getBoundingClientRect();
+      from = { x: pr.left - st.left, y: pr.top - st.top, w: pr.width };
+      W0 = { x: zr.left - st.left, y: zr.top - st.top };
     };
-    const go = (t) => { if (t === target) return; target = t; if (!anim) anim = requestAnimationFrame(step); };
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const inout = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const check = () => {
       raf = 0;
-      const r = sec.getBoundingClientRect();
-      if (r.top <= innerHeight * 0.12 && r.bottom > innerHeight * 0.5) go(1);   // сцена заняла экран — луч
-      else if (r.top > innerHeight * 0.4) go(0);                                // ушли выше — обратно
+      if (!from || !from.w) measure();
+      const r = sec.getBoundingClientRect(), H = innerHeight;
+      const p = cl(-r.top / Math.max(1, r.height - H));
+      const st = sticky.getBoundingClientRect(), sc = scene.getBoundingClientRect(), k = sc.width / TW;
+      const to = { x: sc.left - st.left - TX * k, y: sc.top - st.top - TY * k, w: IW * k };
+      const e = inout(rg(p, 0.04, 0.42));
+      const S = to.w / from.w, s = Math.pow(S, e), u = S === 1 ? e : (s - 1) / (S - 1);
+      const x = lerp(from.x, to.x, u), y = lerp(from.y, to.y, u);
+      const tx = x - W0.x - (from.x - W0.x) * s, ty = y - W0.y - (from.y - W0.y) * s;
+      zoom.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
+      set("--wtx", (1 - rg(e, 0.12, 0.5)).toFixed(3));
+      const bg = 1 - sm(rg(p, 0.42, 0.56));
+      wl.style.setProperty("--wbg", bg.toFixed(3));
+      wl.style.setProperty("--wpl", (1 - rg(p, 0.57, 0.6)).toFixed(3));
+      wl.style.setProperty("--wsh", (1 - rg(p, 0.3, 0.5)).toFixed(3));
+      wl.style.pointerEvents = bg > 0.5 ? "" : "none";
+      render(rg(p, 0.56, 0.86));
     };
-    if (reduce) render(1);
-    else {
-      render(0);
-      addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
-      addEventListener("resize", check);
-      check();
-    }
+    render(reduce ? 1 : 0);
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+    addEventListener("resize", () => { from = null; check(); });
+    wplate.addEventListener("load", () => { from = null; check(); });
+    check();
   }
 }

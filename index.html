@@ -19,7 +19,7 @@
 
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=143" />
+  <link rel="stylesheet" href="style.css?v=144" />
 
   <script type="importmap">
     {
@@ -98,27 +98,32 @@
         <a href="#rsvp">Ответ</a>
       </nav>
 
-      <section class="welcome" id="details" aria-labelledby="welcome-title">
-        <div class="welcome__grid">
-          <div class="welcome__head">
-            <p class="welcome__eyebrow">Дорогие друзья и&nbsp;родные</p>
-            <h2 class="welcome__title" id="welcome-title">
+
+
+      <section class="dinner" aria-labelledby="dinner-title">
+        <span class="dn-anchor dn-anchor--details" id="details" aria-hidden="true"></span>
+        <span class="dn-anchor dn-anchor--plan" id="plan" aria-hidden="true"></span>
+        <div class="dn-sticky">
+          <div class="dn-welcome">
+            <div class="dn-zoom">
+              <div class="welcome" aria-labelledby="welcome-title">
+              <div class="welcome__grid">
+              <div class="welcome__head">
+              <p class="welcome__eyebrow">Дорогие друзья и&nbsp;родные</p>
+              <h2 class="welcome__title" id="welcome-title">
               <span class="welcome__line"><span>Ждём вас</span></span>
               <span class="welcome__line"><span>на&nbsp;нашей <em>свадьбе</em></span></span>
-            </h2>
+              </h2>
+              </div>
+              <div class="welcome__body">
+              <p class="welcome__text">Этим летом мы&nbsp;соберёмся за&nbsp;городом, чтобы сказать друг другу &bdquo;да&ldquo;. После церемонии будем ужинать под&nbsp;открытым небом, поднимать бокалы и&nbsp;танцевать до&nbsp;темноты. Очень хотим разделить этот вечер с&nbsp;вами.</p>
+              <p class="welcome__sign">Анна &amp; Михаил</p>
+              </div>
+              <div class="welcome__plate" aria-hidden="true"><img class="dn-wplate" src="assets/dinner/plate.webp?v=1" alt="" decoding="async"></div>
+              </div>
+              </div>
+            </div>
           </div>
-          <div class="welcome__body">
-            <p class="welcome__text">Этим летом мы&nbsp;соберёмся за&nbsp;городом, чтобы сказать друг другу &bdquo;да&ldquo;. После церемонии будем ужинать под&nbsp;открытым небом, поднимать бокалы и&nbsp;танцевать до&nbsp;темноты. Очень хотим разделить этот вечер с&nbsp;вами.</p>
-            <p class="welcome__sign">Анна &amp; Михаил</p>
-          </div>
-          <div class="welcome__plate" aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <img class="fly-plate" src="assets/dinner/plate.webp?v=1" alt="" aria-hidden="true" decoding="async">
-
-      <section class="dinner" id="plan" aria-labelledby="dinner-title">
-        <div class="dn-sticky">
           <div class="dn-fill" aria-hidden="true"></div>
           <div class="dn-scene">
             <img class="dn-table" src="assets/dinner/table.jpg?v=3"
@@ -232,7 +237,6 @@
 
   <script defer src="palette-data.js?v=1"></script>
   <script defer src="venue.js?v=6"></script>
-  <script defer src="plate.js?v=2"></script>
-  <script type="module" src="main.js?v=125"></script>
+  <script type="module" src="main.js?v=126"></script>
 </body>
 </html>
