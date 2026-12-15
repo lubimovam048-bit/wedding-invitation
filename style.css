@@ -229,15 +229,104 @@ html.is-site .menu { opacity: 1; visibility: visible; transform: translate(-50%,
   .scroll-hint span { animation: none; }
 }
 
-/* ---------- Загрузочный экран: надпись первого экрана, линия с бантиком — прогресс ---------- */
-html.is-intro, html.is-intro body { overflow: hidden; }
-html.is-intro .hero__sticky { visibility: hidden; }
-.intro {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(110% 90% at 50% 50%, #fbf9f5 40%, #efebe4 100%);
-  transition: opacity 0.4s ease;
+/* ---------- Загрузочный экран: конверт с печатью, вокруг кольцо — прогресс загрузки ---------- */
+/* пока грузимся и пока идёт открывающая сцена — страница не прокручивается (жесты ловит opening.js) */
+html.is-loading, html.is-loading body,
+html.is-side, html.is-side body,
+html.is-flying, html.is-flying body { overflow: hidden; }
+.loader {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: radial-gradient(110% 90% at 50% 50%, #fbf9f5 40%, #efe7dc 100%);
+  transition: opacity 0.7s ease 0.1s, visibility 0s linear 0.8s;
 }
-.intro.is-done { opacity: 0; }
+.loader.is-done { opacity: 0; visibility: hidden; }
+.loader__mark {
+  --d: clamp(180px, 32vmin, 260px);
+  position: relative; width: var(--d); height: var(--d);
+  display: grid; place-items: center;
+  transition: transform 0.8s cubic-bezier(.3,0,.2,1);
+}
+.loader.is-done .loader__mark { transform: scale(1.08); }
+.loader__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.loader__ring circle { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.loader__track { stroke: color-mix(in srgb, var(--ink) 13%, transparent); }
+.loader__bar { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.loader__env {
+  width: 58%; height: auto; border-radius: 2px;
+  box-shadow: 0 12px 26px rgba(80, 50, 25, 0.16), 0 2px 5px rgba(80, 50, 25, 0.12);
+  animation: env-float 3.4s ease-in-out infinite;
+}
+@keyframes env-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(-0.6deg); }
+}
+.loader__pct {
+  font: 500 12px/1 var(--serif); letter-spacing: 0.3em; padding-left: 0.3em;
+  color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Открывающая сцена: арка сбоку → облёт → арка с парой ---------- */
+.opening { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.8s ease; }
+.opening > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.opening__fly, .opening__rev { opacity: 0; }
+/* на узком экране арка на виде сбоку правее центра — сдвигаем кадр к ней */
+@media (orientation: portrait) {
+  /* --fx двигает opening.js: в начале облёта кадр сдвинут к арке, к концу — по центру */
+  .opening > * { object-position: var(--fx, 82%) 50%; }
+  .open-title__head { padding-top: max(11vh, 76px); }
+}
+
+.open-title { position: absolute; inset: 0; pointer-events: none; text-align: center; color: var(--catch-ink); }
+.open-title__head {
+  display: flex; flex-direction: column; align-items: center;
+  padding: max(6vh, 36px) 24px 0;
+}
+.open-title__word {
+  font-family: "Great Vibes", cursive; font-weight: 400;
+  font-size: calc(var(--catch-size) * 0.78); line-height: 1.05;
+  padding: 0 0.3em;
+  text-shadow: 0 0 40px rgba(255, 238, 222, 0.55);
+}
+.open-title__sub {
+  font: 500 var(--catch-sub)/1.5 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.3em; padding-left: 0.3em; text-transform: uppercase;
+  margin-top: calc(var(--catch-size) * -0.02);
+}
+.open-title__hint {
+  position: absolute; left: 0; right: 0; bottom: max(30px, calc(env(safe-area-inset-bottom) + 18px));
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font: 500 clamp(12px, 1.1vw, 14px)/1.3 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 0.24em; padding: 0 16px; text-transform: uppercase;
+  color: var(--cream); text-shadow: 0 1px 14px rgba(60, 30, 10, 0.45);
+}
+.open-title__hint span {
+  order: 2; width: 1px; height: 40px;
+  background: linear-gradient(var(--cream), transparent);
+  animation: hint 1.8s ease-in-out infinite;
+}
+/* появление после загрузки и уход при облёте */
+.open-title__word, .open-title__sub, .open-title__hint {
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+html.is-open.is-side:not(.is-flying) .open-title__word,
+html.is-open.is-side:not(.is-flying) .open-title__sub,
+html.is-open.is-side:not(.is-flying) .open-title__hint {
+  opacity: 1; transform: none;
+  transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.2,1);
+}
+html.is-open.is-side:not(.is-flying) .open-title__word { transition-delay: 0.1s; }
+html.is-open.is-side:not(.is-flying) .open-title__sub { transition-delay: 0.4s; }
+html.is-open.is-side:not(.is-flying) .open-title__hint { transition-delay: 1s; }
+
+/* «Ловите букет!» и подсказка «листайте» — только когда камера встала перед аркой */
+.scene__title { transition: opacity 0.5s ease; }
+html.is-side .scene__title, html.is-flying .scene__title,
+html.is-side .scroll-hint, html.is-flying .scroll-hint { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .loader__env, .open-title__hint span { animation: none; }
+}
 
 /* ---------- Карточка в полёте (3D) ---------- */
 .card3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
@@ -689,18 +778,6 @@ html.is-writing .catch__line:nth-child(2) { animation-delay: 0.25s; }
 .sections { margin-top: -6vh; margin-top: -6svh; position: relative; z-index: 3; }
 
 .env-box { visibility: hidden; }
-
-/* пока «Ловите» крупно по центру — картинка слегка размыта и светлее; слово поднимается — кадр становится чётким */
-.scene__intro {
-  position: absolute; inset: 0; pointer-events: none;
-  background: rgba(255, 250, 243, 0.22);
-  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
-}
-html.is-revealed .scene__intro { animation: intro-clear 0.4s cubic-bezier(.6,0,.3,1) 0.05s both; }
-@keyframes intro-clear { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) {
-  html.is-revealed .scene__intro { animation: intro-clear 0.4s ease both; }
-}
 
 /* ---------- Приветствие: продолжение письма прямо на бумаге (без карточки) ---------- */
 .welcome {

@@ -4,6 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=12";
+import { initOpening } from "./opening.js?v=1";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -91,7 +92,7 @@ scene.add(bouquet);
 let model = makePlaceholderBouquet();
 bouquet.add(model);
 
-let modelReady;
+let modelReady, modelLoad = 0;          // modelLoad — доля скачанных байт модели (для кольца загрузки)
 const modelPromise = new Promise((r) => (modelReady = r));
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -116,10 +117,11 @@ loader.load(
     bouquet.remove(model);
     model = wrap;
     bouquet.add(model);
+    modelLoad = 1;
     modelReady();
   },
-  undefined,
-  () => modelReady() // модели нет — остаётся заглушка
+  (e) => { if (e.total) modelLoad = e.loaded / e.total; },
+  () => { modelLoad = 1; modelReady(); } // модели нет — остаётся заглушка
 );
 
 function makePetalMaterial(src) {
@@ -900,73 +902,8 @@ requestAnimationFrame(frame);
 window.__wedding = { bouquet, camera };
 
 
-/* =========================================================
-   Загрузочный экран: «Готовы?» → 3 → 2 → 1 → бросок
-   Пока идёт загрузка, висит «Готовы?»; отсчёт стартует, когда всё загрузилось.
-   ========================================================= */
-const intro = document.querySelector(".intro");
-if (!intro) document.fonts.ready.then(() => document.documentElement.classList.add("is-revealed"));
-if (intro) {
-  const html = document.documentElement;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const bgReady = new Promise((r) => {
-    const img = new Image();
-    img.onload = img.onerror = r;
-    img.src = getComputedStyle(document.querySelector(".scene__bg")).backgroundImage.slice(5, -2);
-  });
-  const fontsReady = Promise.all([
-    document.fonts.load('100px "bickham-script-pro-3"', "Ловите"),
-    document.fonts.load('100px "Great Vibes"', "Ловите"),
-    document.fonts.load('500 30px "Cormorant Garamond"', "ПРИГЛАШЕНИЕ"),
-  ]).then(() => document.fonts.ready);
-
-  html.classList.add("is-intro");
-  html.style.setProperty("--load", "0");
-  scrollTo(0, 0);
-
-  // группа надписи по центру экрана: смещение от её места на первом экране
-  const group = document.querySelector(".catch-group");
-  const place = () => {
-    const prev = group.style.transform;
-    group.style.transform = "none";
-    const r = group.getBoundingClientRect();
-    group.style.transform = prev;
-    html.style.setProperty("--catch-y", (innerHeight / 2 - (r.top + r.height / 2)).toFixed(1) + "px");
-  };
-
-  // прогресс загрузки: фон, шрифты, букет — линия растёт плавно, не быстрее чем за ~1.8 с
-  const tasks = [bgReady, fontsReady, modelPromise];
-  let done = 0;
-  tasks.forEach((t) => t.then(() => done++));
-  const t0 = performance.now();
-  let load = 0, finished = false;
-  const tickLoad = (now) => {
-    // линия идёт не быстрее надписи: строки (~1 с) + «Ловите» от руки (~2.5 с)
-    const target = Math.min(done / tasks.length, (now - t0) / 3900 + 0.02);
-    load += (target - load) * 0.08;
-    if (done === tasks.length && target >= 1 && load > 0.995) load = 1;
-    html.style.setProperty("--load", load.toFixed(4));
-    if (load < 1) requestAnimationFrame(tickLoad); else finished = true;
-  };
-
-  (async () => {
-    await fontsReady;
-    place();
-    addEventListener("resize", place);
-    html.classList.add("is-writing");       // «Ловите» пишется, строки проявляются
-    requestAnimationFrame(tickLoad);
-    await Promise.race([Promise.all(tasks), wait(12000)]);
-    done = tasks.length;
-    while (!finished) await wait(50);
-    await wait(80);                         // линия с бантом прорисовалась целиком — короткая пауза
-    intro.classList.add("is-done");         // фон загрузки растворяется, под ним поле
-    html.classList.add("is-revealed");      // надпись уменьшается и уезжает на место
-    html.classList.remove("is-intro");
-    removeEventListener("resize", place);
-    await wait(800);
-    intro.remove();
-  })();
-}
+/* ---------- Загрузка (конверт + кольцо) и открывающий облёт арки — opening.js ---------- */
+initOpening({ modelProgress: () => modelLoad, modelPromise });
 
 /* ---------- Приветствие: появляется один раз при прокрутке ---------- */
 {
