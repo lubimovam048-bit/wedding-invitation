@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/loader-envelope.webp?v=1" />
   <link rel="preload" as="image" href="assets/bg-portrait.jpg?v=23" media="(orientation: portrait)" />
   <link rel="preload" as="image" href="assets/bg-landscape.jpg?v=23" media="(orientation: landscape)" />
-  <link rel="stylesheet" href="style.css?v=145" />
+  <link rel="stylesheet" href="style.css?v=146" />
 
   <script type="importmap">
     {
@@ -48,14 +48,14 @@
   <div class="scene">
     <div class="scene__bg"></div>
     <div class="scene__bgblur"></div>
-    <canvas class="scene__canvas"></canvas>
-    <div class="scene__hand"></div>
-    <!-- Открывающая сцена: арка сбоку → облёт к арке (поверх кадра с парой, потом растворяется) -->
+    <!-- Открывающая сцена: арка сбоку → переход к виду спереди (копия фона сцены; в конце совпадает с ним) -->
     <div class="opening" aria-hidden="true">
       <img class="opening__side" alt="" decoding="async" />
-      <video class="opening__fly" muted playsinline preload="auto"></video>
-      <video class="opening__rev" muted playsinline preload="none"></video>
+      <img class="opening__front" alt="" decoding="async" />
     </div>
+    <!-- 3D-букет поверх открывающей сцены: он в руке невесты и сбоку, и спереди -->
+    <canvas class="scene__canvas"></canvas>
+    <div class="scene__hand"></div>
     <div class="open-title">
       <p class="open-title__head">
         <span class="open-title__word">Свадебное</span>
@@ -255,6 +255,6 @@
 
   <script defer src="palette-data.js?v=1"></script>
   <script defer src="venue.js?v=6"></script>
-  <script type="module" src="main.js?v=127"></script>
+  <script type="module" src="main.js?v=128"></script>
 </body>
 </html>

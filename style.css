@@ -40,7 +40,7 @@ body {
 }
 .scene__canvas {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  filter: sepia(var(--b-sep, 0.15)) saturate(var(--b-sat, 0.85)) contrast(var(--b-con, 1)) blur(var(--blur));
+  filter: sepia(var(--b-sep, 0.15)) saturate(var(--b-sat, 0.85)) contrast(var(--b-con, 1)) blur(calc(var(--blur) + var(--open-blur, 0px)));
   will-change: filter;
 }
 /* рука невесты поверх букета, пока он у неё в руке (слой совпадает с фоном пиксель в пиксель) */
@@ -268,14 +268,21 @@ html.is-flying, html.is-flying body { overflow: hidden; }
 
 /* ---------- Открывающая сцена: арка сбоку → облёт → арка с парой ---------- */
 .opening { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.8s ease; }
-.opening > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.opening__fly, .opening__rev { opacity: 0; }
+/* положение, наезд, размытие и прозрачность кадров задаёт opening.js */
+.opening > * {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 50%;
+  transform-origin: 0 0; will-change: transform, opacity, filter;
+}
+.opening__front { opacity: 0; }
 /* на узком экране арка на виде сбоку правее центра — сдвигаем кадр к ней */
 @media (orientation: portrait) {
-  /* --fx двигает opening.js: в начале облёта кадр сдвинут к арке, к концу — по центру */
-  .opening > * { object-position: var(--fx, 82%) 50%; }
+  .opening__side { object-position: 82% 50%; }
   .open-title__head { padding-top: max(11vh, 76px); }
 }
+/* пальцы невесты поверх букета — только на настоящем виде спереди */
+.scene__hand { transition: opacity 0.35s ease; }
+html.is-side .scene__hand, html.is-flying .scene__hand { opacity: 0; transition-duration: 0s; }
 
 .open-title { position: absolute; inset: 0; pointer-events: none; text-align: center; color: var(--catch-ink); }
 .open-title__head {

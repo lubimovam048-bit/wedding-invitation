@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { applyEmboss, embossImage } from "./emboss.js?v=56";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { createEnvelope, loadEnvelopeTextures } from "./envelope.js?v=12";
-import { initOpening } from "./opening.js?v=1";
+import { initOpening } from "./opening.js?v=2";
 
 /* =========================================================
    Настройки сцены — всё, что может понадобиться подкрутить
@@ -278,9 +278,11 @@ const Y = new THREE.Vector3(0, 1, 0);
 const tumbleAxis = new THREE.Vector3();
 const qTumble = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), qRock = new THREE.Quaternion();
 const rock = new THREE.Euler();
-const qHover = new THREE.Quaternion(), hoverEuler = new THREE.Euler();
+const qHover = new THREE.Quaternion(), hoverEuler = new THREE.Euler(), qYaw = new THREE.Quaternion();
 
 
+
+let opening = null;   // открывающая сцена (opening.js): пока она идёт, букет стоит в руке невесты на её кадрах
 
 /* ---------- scroll ---------- */
 const hero = document.querySelector(".hero");
@@ -701,8 +703,15 @@ function frame() {
   root.style.setProperty("--bg-scale", bgScale.toFixed(4));
 
   // — букет: левитирует в арке → его подбрасывает → летит к нам —
-  const [ax, ay] = anchorNDC(bgScale);
-  const d0 = startDistance();
+  let [ax, ay] = anchorNDC(bgScale);
+  let d0 = startDistance();
+  // открывающая сцена: букет в кулаке невесты на виде сбоку / в переходе
+  const oa = opening?.anchor();
+  if (oa) {
+    ax = (oa.x / innerWidth) * 2 - 1; ay = -((oa.y / innerHeight) * 2 - 1);
+    d0 /= oa.k;
+  }
+  root.style.setProperty("--open-blur", (oa ? oa.blur : 0).toFixed(2) + "px");
   ndcToWorld(ax, ay, d0, P0);
   landPoint(P1);
 
@@ -739,6 +748,7 @@ function frame() {
   ));
 
   bouquet.quaternion.copy(qRock).multiply(qHover).multiply(qTumble).multiply(qSpin);
+  if (oa) bouquet.quaternion.premultiply(qYaw.setFromAxisAngle(Y, oa.yaw));   // сбоку видим букет другим боком
 
   // воздушная перспектива: вдали букет как арка на фото — мягче, тусклее, менее насыщенный;
   // подлетая, плавно становится светлее, сочнее и чётче
@@ -903,7 +913,7 @@ window.__wedding = { bouquet, camera };
 
 
 /* ---------- Загрузка (конверт + кольцо) и открывающий облёт арки — opening.js ---------- */
-initOpening({ modelProgress: () => modelLoad, modelPromise });
+opening = initOpening({ modelProgress: () => modelLoad, modelPromise, anchors: CONFIG.anchor });
 
 /* ---------- Приветствие: появляется один раз при прокрутке ---------- */
 {
